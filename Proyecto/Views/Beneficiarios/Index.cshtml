@@ -17,7 +17,7 @@
 }
 @if (TempData["Mensaje"] is string mensaje)
 {
-    <div class="notice" role="status">@mensaje</div>
+    <div class="notice notice-success" role="status">@mensaje</div>
 }
 
 <form asp-action="Index" method="get" class="search-row">
@@ -49,7 +49,9 @@
             <div class="beneficiary-main">
                 <div class="beneficiary-title-row">
                     <h2>@beneficiario.Nombres @beneficiario.Apellidos</h2>
-                    <span class="status-tag">@(beneficiario.Activo ? "Activo" : "Inactivo")</span>
+                    <span class="status-tag @(beneficiario.Activo ? "status-active" : "status-inactive")">
+                        @(beneficiario.Activo ? "Activo" : "Inactivo")
+                    </span>
                 </div>
                 <div class="beneficiary-meta">
                     <div><span class="meta-label">DNI</span><span>@beneficiario.Dni</span></div>

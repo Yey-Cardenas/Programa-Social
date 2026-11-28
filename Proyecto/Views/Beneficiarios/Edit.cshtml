@@ -17,7 +17,9 @@
 <section class="detail-summary" aria-label="Resumen de beneficiaria">
     <div>
         <span class="meta-label">Estado</span>
-        <span class="status-tag">@(Model.Beneficiario.Activo ? "Activa" : "Inactiva")</span>
+        <span class="status-tag @(Model.Beneficiario.Activo ? "status-active" : "status-inactive")">
+            @(Model.Beneficiario.Activo ? "Activa" : "Inactiva")
+        </span>
     </div>
     <div>
         <span class="meta-label">Comité</span>

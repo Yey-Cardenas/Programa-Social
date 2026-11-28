@@ -1,9 +1,12 @@
 :root {
-  --acento: #E31C5F;
-  --texto: #34343A;
+  --azul: #2469A0;
+  --celeste: #10BCE3;
+  --turquesa: #3DD6AF;
+  --verde: #8BE27E;
+  --texto: #1F2937;
   --secundario: #77777F;
   --linea: #E9E8EB;
-  --fondo-suave: #F8F8F9;
+  --fondo-suave: #F7FAFC;
   --sombra-suave: 0 8px 28px rgba(28, 27, 35, 0.06);
 }
 
@@ -15,20 +18,25 @@ html {
 body {
   min-height: 100vh;
   margin: 0;
-  background: #fff;
+  background: var(--fondo-suave);
   color: var(--texto);
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, p {
-  color: inherit;
+h1, h2, h3 {
+  color: var(--azul);
+  font-family: "Poppins", system-ui, sans-serif;
+  font-weight: 700;
 }
 
 h1 {
   margin: 0;
   font-size: clamp(2rem, 4vw, 2.8rem);
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.045em;
 }
 
@@ -38,7 +46,7 @@ a {
 
 .site-header {
   border-bottom: 1px solid var(--linea);
-  background: #fff;
+  background: var(--azul);
 }
 
 .site-header .navbar {
@@ -47,33 +55,38 @@ a {
 }
 
 .navbar-brand {
-  color: var(--texto);
+  color: #fff;
+  font-family: "Poppins", system-ui, sans-serif;
   font-size: 1.15rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.025em;
 }
 
 .navbar-brand:hover {
-  color: var(--texto);
+  color: #fff;
 }
 
 .navbar-toggler {
-  border-color: var(--linea);
+  border-color: rgba(255, 255, 255, 0.45);
 }
 
 .navbar-toggler:focus {
-  box-shadow: 0 0 0 0.15rem rgba(52, 52, 58, 0.12);
+  box-shadow: 0 0 0 0.15rem var(--celeste);
 }
 
 .nav-link {
   margin-inline: 0.35rem;
-  color: var(--secundario);
-  font-weight: 550;
+  color: rgba(255, 255, 255, 0.86);
+  font-weight: 500;
 }
 
 .nav-link:hover,
 .nav-link.active {
-  color: var(--acento);
+  color: #fff;
+}
+
+.nav-link.active {
+  box-shadow: inset 0 -2px 0 var(--celeste);
 }
 
 .account-menu {
@@ -87,8 +100,13 @@ a {
 }
 
 .account-label {
+  color: #fff;
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 500;
+}
+
+.account-label .text-muted {
+  color: rgba(255, 255, 255, 0.78) !important;
 }
 
 .page-content {
@@ -119,7 +137,7 @@ a {
   margin-bottom: 0.5rem;
   color: var(--secundario);
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -128,7 +146,7 @@ a {
   min-height: 42px;
   border-radius: 999px;
   padding: 0.6rem 1.15rem;
-  font-weight: 650;
+  font-weight: 500;
   transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
 
@@ -138,14 +156,15 @@ a {
 
 .btn-primary {
   --bs-btn-color: #fff;
-  --bs-btn-bg: var(--acento);
-  --bs-btn-border-color: var(--acento);
-  --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: #C91652;
-  --bs-btn-hover-border-color: #C91652;
-  --bs-btn-active-bg: #B9134B;
-  --bs-btn-active-border-color: #B9134B;
-  --bs-btn-focus-shadow-rgb: 227, 28, 95;
+  --bs-btn-bg: var(--azul);
+  --bs-btn-border-color: var(--azul);
+  --bs-btn-hover-color: var(--texto);
+  --bs-btn-hover-bg: var(--celeste);
+  --bs-btn-hover-border-color: var(--celeste);
+  --bs-btn-active-color: var(--texto);
+  --bs-btn-active-bg: var(--celeste);
+  --bs-btn-active-border-color: var(--celeste);
+  --bs-btn-focus-shadow-rgb: 16, 188, 227;
 }
 
 .btn-quiet {
@@ -180,14 +199,52 @@ a {
 
 .form-control:focus,
 .form-select:focus {
-  border-color: #BDBCC2;
-  box-shadow: 0 0 0 0.2rem rgba(52, 52, 58, 0.08);
+  border-color: var(--celeste);
+  box-shadow: 0 0 0 0.2rem rgba(16, 188, 227, 0.2);
 }
 
 .form-label {
   color: var(--texto);
   font-size: 0.92rem;
-  font-weight: 650;
+  font-weight: 500;
+}
+
+a {
+  color: var(--azul);
+}
+
+a:hover {
+  color: var(--celeste);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--celeste);
+  outline-offset: 3px;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--azul);
+  --bs-btn-border-color: var(--azul);
+  --bs-btn-hover-color: var(--texto);
+  --bs-btn-hover-bg: var(--celeste);
+  --bs-btn-hover-border-color: var(--celeste);
+  --bs-btn-focus-shadow-rgb: 16, 188, 227;
+}
+
+.pagination {
+  --bs-pagination-color: var(--azul);
+  --bs-pagination-hover-color: var(--azul);
+  --bs-pagination-hover-bg: var(--fondo-suave);
+  --bs-pagination-focus-color: var(--azul);
+  --bs-pagination-focus-bg: var(--celeste);
+  --bs-pagination-focus-box-shadow: 0 0 0 0.2rem rgba(16, 188, 227, 0.2);
+  --bs-pagination-active-color: #fff;
+  --bs-pagination-active-bg: var(--azul);
+  --bs-pagination-active-border-color: var(--azul);
+}
+
+.page-link:focus {
+  box-shadow: 0 0 0 0.2rem rgba(16, 188, 227, 0.2);
 }
 
 .search-row {
@@ -292,10 +349,20 @@ a {
   align-items: center;
   border-radius: 999px;
   padding: 0.28rem 0.65rem;
-  background: var(--fondo-suave);
-  color: var(--secundario);
+  background: var(--turquesa);
+  color: var(--texto);
   font-size: 0.76rem;
-  font-weight: 650;
+  font-weight: 500;
+}
+
+.status-active {
+  background: var(--turquesa);
+  color: var(--texto);
+}
+
+.status-inactive {
+  background: #E8EDF2;
+  color: var(--secundario);
 }
 
 .beneficiary-meta {
@@ -315,7 +382,7 @@ a {
 .summary-label {
   color: var(--secundario);
   font-size: 0.76rem;
-  font-weight: 650;
+  font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -323,7 +390,7 @@ a {
 .beneficiary-meta > div > span:last-child,
 .detail-summary strong {
   font-size: 0.92rem;
-  font-weight: 650;
+  font-weight: 500;
 }
 
 .beneficiary-actions {
@@ -367,7 +434,7 @@ a {
 
 .page-control {
   color: var(--texto);
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
 }
 
@@ -404,7 +471,8 @@ a {
 .summary-number {
   margin: 0.7rem 0 0.15rem;
   font-size: 2.5rem;
-  font-weight: 750;
+  font-family: "Poppins", system-ui, sans-serif;
+  font-weight: 700;
   letter-spacing: -0.05em;
   line-height: 1;
 }
@@ -416,6 +484,7 @@ a {
 
 .summary-total .summary-number {
   font-size: 3.2rem;
+  color: var(--azul);
 }
 
 .home-action {
@@ -457,6 +526,10 @@ a {
 .detail-summary > div {
   padding: 0 1.5rem;
   border-right: 1px solid var(--linea);
+}
+
+.detail-summary > div:first-child {
+  border-left: 3px solid var(--turquesa);
 }
 
 .detail-summary > div:last-child {
@@ -506,6 +579,11 @@ a {
   padding: 0.9rem 1rem;
   border-radius: 12px;
   background: var(--fondo-suave);
+  color: var(--texto);
+}
+
+.notice-success {
+  background: var(--verde);
   color: var(--texto);
 }
 

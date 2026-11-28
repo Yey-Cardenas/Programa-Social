@@ -32,17 +32,21 @@ public static class DevelopmentDataSeeder
         context.Database.SetCommandTimeout(120);
         await context.Database.MigrateAsync();
 
-        var comiteA = await ObtenerComiteAsync(context, "Comité Central");
-        var comiteB = await ObtenerComiteAsync(context, "Comité Norte");
-
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-        await CrearUsuarioAsync(
-            userManager,
-            "dirigente.prueba",
-            "dirigente.prueba@local.test",
-            "Dirigente123!",
-            IdentityRoles.DirigenteComite,
-            comiteA.Id);
+        var comites = new List<Comite>(5);
+        for (var numero = 1; numero <= 5; numero++)
+        {
+            var comite = await ObtenerComiteAsync(context, $"Comité {numero}");
+            comites.Add(comite);
+            await CrearUsuarioAsync(
+                userManager,
+                $"dirigente{numero}",
+                $"dirigente{numero}@local.test",
+                "Dirigente123!",
+                IdentityRoles.DirigenteComite,
+                comite.Id);
+        }
+
         await CrearUsuarioAsync(
             userManager,
             "personal.prueba",
@@ -92,7 +96,7 @@ public static class DevelopmentDataSeeder
                     continue;
                 }
 
-                var comiteId = insertados % 2 == 0 ? comiteA.Id : comiteB.Id;
+                var comiteId = comites[insertados % 5].Id;
                 lote.Add(new Beneficiario
                 {
                     Dni = dni,
