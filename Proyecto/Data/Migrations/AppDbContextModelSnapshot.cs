@@ -397,6 +397,68 @@ namespace Proyecto.Data.Migrations
                     b.ToTable("Programas");
                 });
 
+            modelBuilder.Entity("Proyecto.Modules.Duplicados.Entities.AlertaDuplicado", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ApellidosSolicitados")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int>("BeneficiarioId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ComiteSolicitadoId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreadaUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("DireccionSolicitada")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Dni")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NombresSolicitados")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("ResueltaPorUsuarioId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTimeOffset?>("ResueltaUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UsuarioReportaId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BeneficiarioId");
+
+                    b.HasIndex("ComiteSolicitadoId");
+
+                    b.HasIndex("Estado", "CreadaUtc");
+
+                    b.ToTable("AlertasDuplicados");
+                });
+
             modelBuilder.Entity("Proyecto.Modules.Revalidacion.Entities.RevalidacionBeneficiario", b =>
                 {
                     b.Property<int>("Id")
@@ -520,6 +582,25 @@ namespace Proyecto.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Beneficiario");
+                });
+
+            modelBuilder.Entity("Proyecto.Modules.Duplicados.Entities.AlertaDuplicado", b =>
+                {
+                    b.HasOne("Proyecto.Modules.Beneficiarios.Entities.Beneficiario", "BeneficiarioExistente")
+                        .WithMany()
+                        .HasForeignKey("BeneficiarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Proyecto.Modules.Beneficiarios.Entities.Comite", "ComiteSolicitado")
+                        .WithMany()
+                        .HasForeignKey("ComiteSolicitadoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("BeneficiarioExistente");
+
+                    b.Navigation("ComiteSolicitado");
                 });
 
             modelBuilder.Entity("Proyecto.Modules.Revalidacion.Entities.RevalidacionBeneficiario", b =>

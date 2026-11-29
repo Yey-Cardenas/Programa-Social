@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Proyecto.Modules.Autenticacion.Entities;
 using Proyecto.Modules.Beneficiarios.Entities;
+using Proyecto.Modules.Duplicados.Entities;
 using Proyecto.Modules.Revalidacion.Entities;
 
 namespace Proyecto.Data;
@@ -13,6 +14,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<Programa> Programas => Set<Programa>();
     public DbSet<HistorialCambio> HistorialCambios => Set<HistorialCambio>();
     public DbSet<RevalidacionBeneficiario> Revalidaciones => Set<RevalidacionBeneficiario>();
+    public DbSet<AlertaDuplicado> AlertasDuplicados => Set<AlertaDuplicado>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -50,6 +52,49 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         modelBuilder.Entity<ApplicationUser>()
             .Property(usuario => usuario.ActualizadoPorUsuarioId)
             .HasMaxLength(450);
+
+        modelBuilder.Entity<AlertaDuplicado>()
+            .Property(alerta => alerta.Dni)
+            .HasMaxLength(8)
+            .IsRequired();
+
+        modelBuilder.Entity<AlertaDuplicado>()
+            .Property(alerta => alerta.NombresSolicitados)
+            .HasMaxLength(150)
+            .IsRequired();
+
+        modelBuilder.Entity<AlertaDuplicado>()
+            .Property(alerta => alerta.ApellidosSolicitados)
+            .HasMaxLength(150)
+            .IsRequired();
+
+        modelBuilder.Entity<AlertaDuplicado>()
+            .Property(alerta => alerta.DireccionSolicitada)
+            .HasMaxLength(500);
+
+        modelBuilder.Entity<AlertaDuplicado>()
+            .Property(alerta => alerta.UsuarioReportaId)
+            .HasMaxLength(450)
+            .IsRequired();
+
+        modelBuilder.Entity<AlertaDuplicado>()
+            .Property(alerta => alerta.ResueltaPorUsuarioId)
+            .HasMaxLength(450);
+
+        modelBuilder.Entity<AlertaDuplicado>()
+            .HasIndex(alerta => new { alerta.Estado, alerta.CreadaUtc });
+
+        modelBuilder.Entity<AlertaDuplicado>()
+            .HasOne(alerta => alerta.BeneficiarioExistente)
+            .WithMany()
+            .HasForeignKey(alerta => alerta.BeneficiarioId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<AlertaDuplicado>()
+            .HasOne(alerta => alerta.ComiteSolicitado)
+            .WithMany()
+            .HasForeignKey(alerta => alerta.ComiteSolicitadoId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Beneficiario>()
             .Property(beneficiario => beneficiario.Dni)

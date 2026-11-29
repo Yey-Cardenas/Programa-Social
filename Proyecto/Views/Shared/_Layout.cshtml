@@ -56,6 +56,18 @@
                                 <a class="nav-link @(controladorActual == "Dirigentes" ? "active" : "")"
                                    asp-controller="Dirigentes" asp-action="Index">Dirigentes</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(controladorActual == "Alertas" ? "active" : "")"
+                                   asp-controller="Alertas" asp-action="Index">Alertas</a>
+                            </li>
+                        }
+                        @if (User.IsInRole(IdentityRoles.PersonalSubGerencia)
+                            || User.IsInRole(IdentityRoles.DirigenteComite))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(controladorActual == "Reportes" ? "active" : "")"
+                                   asp-controller="Reportes" asp-action="Cobertura">Cobertura</a>
+                            </li>
                         }
                     </ul>
                     <div class="account-menu">

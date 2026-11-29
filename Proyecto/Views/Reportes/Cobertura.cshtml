@@ -1,0 +1,101 @@
+@model Proyecto.Modules.Reportes.Models.CoberturaViewModel
+@{
+    ViewData["Title"] = "Cobertura";
+}
+
+<section class="page-heading">
+    <div>
+        <h1>Cobertura</h1>
+        <p class="secondary-copy">
+            @(Model.EsDirigente ? "Cobertura de su comité" : "Beneficiarios activos e inactivos por comité y programa")
+        </p>
+    </div>
+    <a class="btn btn-primary"
+       asp-action="CoberturaCsv"
+       asp-route-comiteId="@Model.ComiteId">Exportar CSV</a>
+</section>
+
+@if (!Model.EsDirigente)
+{
+    <form asp-action="Cobertura" method="get" class="form-card row g-3 mb-4">
+        <div class="col-12 col-md-8">
+            <label for="comiteId" class="form-label">Filtrar por comité</label>
+            <select id="comiteId" name="comiteId" class="form-select">
+                <option value="">Todos los comités</option>
+                @foreach (var comite in Model.Comites)
+                {
+                    if (Model.ComiteId?.ToString() == comite.Value)
+                    {
+                        <option value="@comite.Value" selected>@comite.Text</option>
+                    }
+                    else
+                    {
+                        <option value="@comite.Value">@comite.Text</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-12 col-md-4 d-flex align-items-end gap-2">
+            <button type="submit" class="btn btn-primary">Filtrar</button>
+            <a asp-action="Cobertura" class="btn btn-quiet">Limpiar</a>
+        </div>
+    </form>
+}
+
+<section class="form-card mb-4">
+    <h2 class="h4 mb-3">Por comité</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Comité</th>
+                    <th scope="col">Activos</th>
+                    <th scope="col">Inactivos</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.PorComite.Count == 0)
+                {
+                    <tr><td colspan="3" class="text-muted">No hay comités para mostrar.</td></tr>
+                }
+                @foreach (var comite in Model.PorComite)
+                {
+                    <tr>
+                        <th scope="row">@comite.Comite</th>
+                        <td>@comite.Activos</td>
+                        <td>@comite.Inactivos</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="form-card">
+    <h2 class="h4 mb-3">Por programa</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Programa</th>
+                    <th scope="col">Activos</th>
+                    <th scope="col">Inactivos</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.PorPrograma.Count == 0)
+                {
+                    <tr><td colspan="3" class="text-muted">No hay programas para mostrar.</td></tr>
+                }
+                @foreach (var programa in Model.PorPrograma)
+                {
+                    <tr>
+                        <th scope="row">@programa.Programa</th>
+                        <td>@programa.Activos</td>
+                        <td>@programa.Inactivos</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

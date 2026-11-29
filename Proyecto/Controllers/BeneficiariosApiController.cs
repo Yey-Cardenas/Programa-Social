@@ -6,7 +6,6 @@ using Proyecto.Modules.Autenticacion.Entities;
 using Proyecto.Modules.Beneficiarios.Entities;
 using Proyecto.Modules.Beneficiarios.Interfaces;
 using Proyecto.Modules.Beneficiarios.Models;
-using Proyecto.Modules.Duplicados.Interfaces;
 
 namespace Proyecto.Controllers;
 
@@ -15,7 +14,6 @@ namespace Proyecto.Controllers;
 [Route("api/beneficiarios")]
 public sealed class BeneficiariosApiController(
     IBeneficiarioService beneficiarioService,
-    IDuplicateDetectionService duplicateDetectionService,
     UserManager<ApplicationUser> userManager) : ControllerBase
 {
     private const int ComiteSinAsignar = 0;
@@ -72,11 +70,6 @@ public sealed class BeneficiariosApiController(
         if (alcance != null && dto.ComiteId != alcance)
         {
             return Forbid();
-        }
-
-        if (await duplicateDetectionService.DniActivoExisteAsync(dto.Dni, cancellationToken))
-        {
-            return Conflict("Ya existe una inscripción activa con el DNI indicado.");
         }
 
         var beneficiario = Mapear(dto);

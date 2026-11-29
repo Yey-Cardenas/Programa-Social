@@ -3,6 +3,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Proyecto.Data.Interfaces;
 using Proyecto.Modules.Beneficiarios.Entities;
 using Proyecto.Modules.Beneficiarios.Interfaces;
+using Proyecto.Modules.Duplicados.Entities;
 using Proyecto.Shared.Auditoria;
 
 namespace Proyecto.Modules.Beneficiarios.Services;
@@ -62,10 +63,28 @@ public sealed class BeneficiarioService(
             IsolationLevel.Serializable);
 
         var repository = unitOfWork.Repository<Beneficiario>();
-        if (await repository.AnyAsync(
+        var existente = (await repository.ListAsync(
                 existente => existente.Dni == beneficiario.Dni && existente.Activo,
                 cancellationToken))
+            .FirstOrDefault();
+        if (existente is not null)
         {
+            await unitOfWork.Repository<AlertaDuplicado>().AddAsync(
+                new AlertaDuplicado
+                {
+                    BeneficiarioId = existente.Id,
+                    ComiteSolicitadoId = beneficiario.ComiteId,
+                    Dni = beneficiario.Dni,
+                    NombresSolicitados = beneficiario.Nombres,
+                    ApellidosSolicitados = beneficiario.Apellidos,
+                    DireccionSolicitada = beneficiario.Direccion,
+                    UsuarioReportaId = usuarioId,
+                    CreadaUtc = DateTimeOffset.UtcNow,
+                    Estado = EstadoAlertaDuplicado.Pendiente
+                },
+                cancellationToken);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
             return false;
         }
 

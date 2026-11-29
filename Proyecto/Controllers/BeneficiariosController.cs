@@ -9,7 +9,6 @@ using Proyecto.Modules.Autenticacion.Entities;
 using Proyecto.Modules.Beneficiarios.Entities;
 using Proyecto.Modules.Beneficiarios.Interfaces;
 using Proyecto.Modules.Beneficiarios.Models;
-using Proyecto.Modules.Duplicados.Interfaces;
 
 namespace Proyecto.Controllers;
 
@@ -17,7 +16,6 @@ namespace Proyecto.Controllers;
 public sealed class BeneficiariosController(
     AppDbContext context,
     IBeneficiarioService beneficiarioService,
-    IDuplicateDetectionService duplicateDetectionService,
     UserManager<ApplicationUser> userManager) : Controller
 {
     private const int PageSize = 20;
@@ -99,17 +97,6 @@ public sealed class BeneficiariosController(
         if (usuario is null)
         {
             return Challenge();
-        }
-
-        if (await duplicateDetectionService.DniActivoExisteAsync(
-                modelo.Beneficiario.Dni,
-                cancellationToken))
-        {
-            ModelState.AddModelError(
-                "Beneficiario.Dni",
-                "Ya existe una inscripción activa con este DNI. No se guardaron los datos.");
-            await PrepararFormularioAsync(modelo);
-            return View(modelo);
         }
 
         var beneficiario = Mapear(modelo.Beneficiario);

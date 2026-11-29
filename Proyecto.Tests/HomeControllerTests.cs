@@ -10,6 +10,7 @@ using Proyecto.Data;
 using Proyecto.Modules.Autenticacion.Entities;
 using Proyecto.Modules.Beneficiarios.Models;
 using Proyecto.Modules.Reportes.Interfaces;
+using Proyecto.Modules.Reportes.Models;
 using Xunit;
 
 namespace Proyecto.Tests;
@@ -60,6 +61,11 @@ public sealed class HomeControllerTests
             Llamadas++;
             return Task.FromResult(1);
         }
+
+        public Task<CoberturaReporte> ObtenerCoberturaAsync(
+            int? comiteId,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(new CoberturaReporte([], []));
     }
 
     private sealed class UnusedUserStore : IUserStore<ApplicationUser>

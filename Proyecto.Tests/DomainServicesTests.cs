@@ -1,8 +1,11 @@
 using System.Security.Claims;
 using System.Diagnostics;
+using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
@@ -16,10 +19,14 @@ using Proyecto.Modules.Beneficiarios.Entities;
 using Proyecto.Modules.Beneficiarios.Data;
 using Proyecto.Modules.Beneficiarios.Services;
 using Proyecto.Modules.Duplicados.Services;
+using Proyecto.Modules.Duplicados.Entities;
+using Proyecto.Modules.Duplicados.Interfaces;
 using Proyecto.Modules.Notificaciones.Services;
 using Proyecto.Modules.Revalidacion.Entities;
 using Proyecto.Modules.Revalidacion.Services;
 using Proyecto.Modules.Reportes.Services;
+using Proyecto.Modules.Reportes.Interfaces;
+using Proyecto.Modules.Reportes.Models;
 using Proyecto.Modules.Staging.Entities;
 using Proyecto.Modules.Staging.Services;
 using Proyecto.Shared.Auditoria;
@@ -178,6 +185,19 @@ public sealed class DomainServicesTests : IAsyncLifetime
         Assert.True(registrado);
         Assert.False(duplicado);
         Assert.Single(await _context.HistorialCambios.ToListAsync());
+        var alerta = await _context.AlertasDuplicados.SingleAsync();
+        Assert.Equal(EstadoAlertaDuplicado.Pendiente, alerta.Estado);
+        Assert.Equal("34567890", alerta.Dni);
+        Assert.Equal("usuario-1", alerta.UsuarioReportaId);
+        Assert.Equal(comite.Id, alerta.ComiteSolicitadoId);
+        Assert.Equal("Nombre", alerta.NombresSolicitados);
+        Assert.True(await new AlertasDuplicadosService(_context)
+            .ConfirmarDuplicadoAsync(alerta.Id, "personal-1"));
+        var confirmada = await _context.AlertasDuplicados.AsNoTracking()
+            .SingleAsync(item => item.Id == alerta.Id);
+        Assert.Equal(EstadoAlertaDuplicado.DuplicadoConfirmado, confirmada.Estado);
+        Assert.Equal("personal-1", confirmada.ResueltaPorUsuarioId);
+        Assert.NotNull(confirmada.ResueltaUtc);
     }
 
     [Fact]
@@ -190,11 +210,117 @@ public sealed class DomainServicesTests : IAsyncLifetime
 
         var unitOfWork = new UnitOfWork(_context);
         var duplicateService = new DuplicateDetectionService(unitOfWork);
-        var reportService = new ReportesService(unitOfWork);
+        var reportService = new ReportesService(_context);
 
         Assert.True(await duplicateService.DniActivoExisteAsync("45678901"));
         Assert.False(await duplicateService.DniActivoExisteAsync("56789012"));
         Assert.Equal(1, await reportService.ContarBeneficiariosActivosAsync());
+    }
+
+    [Fact]
+    public async Task AlertasDuplicadosService_StoresResolverAndResolutionTime()
+    {
+        var alerta = await CrearAlertaDuplicadoAsync("67891234");
+        var service = new AlertasDuplicadosService(_context);
+        var desde = DateTimeOffset.UtcNow;
+
+        Assert.True(await service.DescartarFalsoPositivoAsync(alerta.Id, "personal-2"));
+
+        var resuelta = await _context.AlertasDuplicados.AsNoTracking()
+            .SingleAsync(item => item.Id == alerta.Id);
+        Assert.Equal(EstadoAlertaDuplicado.FalsoPositivo, resuelta.Estado);
+        Assert.Equal("personal-2", resuelta.ResueltaPorUsuarioId);
+        Assert.InRange(resuelta.ResueltaUtc!.Value, desde, DateTimeOffset.UtcNow);
+        Assert.False(await service.ConfirmarDuplicadoAsync(alerta.Id, "personal-3"));
+    }
+
+    [Fact]
+    public async Task ReportesService_AggregatesCoverageAndFiltersByCommittee()
+    {
+        var comiteA = await CrearComiteAsync();
+        var comiteB = await CrearComiteAsync();
+        var programaA = new Programa { Nombre = $"Programa-A-{Guid.NewGuid():N}" };
+        var programaB = new Programa { Nombre = $"Programa-B-{Guid.NewGuid():N}" };
+        _context.Programas.AddRange(programaA, programaB);
+        await _context.SaveChangesAsync();
+
+        var activoA = CrearBeneficiario(comiteA.Id, "40123456");
+        activoA.Programas = [programaA];
+        var inactivoA = CrearBeneficiario(comiteA.Id, "40234567", activo: false);
+        inactivoA.Programas = [programaA, programaB];
+        var activoB = CrearBeneficiario(comiteB.Id, "40345678");
+        activoB.Programas = [programaB];
+        _context.Beneficiarios.AddRange(activoA, inactivoA, activoB);
+        await _context.SaveChangesAsync();
+
+        var service = new ReportesService(_context);
+        var completo = await service.ObtenerCoberturaAsync(null);
+        var filtrado = await service.ObtenerCoberturaAsync(comiteA.Id);
+
+        var filaA = Assert.Single(completo.PorComite, item => item.ComiteId == comiteA.Id);
+        Assert.Equal(1, filaA.Activos);
+        Assert.Equal(1, filaA.Inactivos);
+        var programaAFila = Assert.Single(completo.PorPrograma, item => item.ProgramaId == programaA.Id);
+        Assert.Equal(1, programaAFila.Activos);
+        Assert.Equal(1, programaAFila.Inactivos);
+        var programaBFila = Assert.Single(completo.PorPrograma, item => item.ProgramaId == programaB.Id);
+        Assert.Equal(1, programaBFila.Activos);
+        Assert.Equal(1, programaBFila.Inactivos);
+        Assert.Single(filtrado.PorComite);
+        Assert.Equal(2, filtrado.PorPrograma.Count);
+        Assert.Equal(1, Assert.Single(filtrado.PorPrograma, item => item.ProgramaId == programaA.Id).Activos);
+        Assert.Equal(0, Assert.Single(filtrado.PorPrograma, item => item.ProgramaId == programaB.Id).Activos);
+    }
+
+    [Fact]
+    public async Task ReportesController_RestrictsLeaderCoverageToAssignedCommittee()
+    {
+        var comiteA = await CrearComiteAsync();
+        var comiteB = await CrearComiteAsync();
+        var usuario = new ApplicationUser
+        {
+            UserName = $"dirigente-{Guid.NewGuid():N}",
+            ComiteId = comiteA.Id
+        };
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddDbContext<AppDbContext>(options => options.UseSqlServer(_connectionString));
+        services.AddIdentityCore<ApplicationUser>()
+            .AddRoles<IdentityRole>()
+            .AddEntityFrameworkStores<AppDbContext>();
+        await using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        Assert.True((await userManager.CreateAsync(usuario, "SecurePass!234")).Succeeded);
+
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+        [
+            new Claim(ClaimTypes.NameIdentifier, usuario.Id),
+            new Claim(ClaimTypes.Role, IdentityRoles.DirigenteComite)
+        ], "Test"));
+        var controller = new ReportesController(
+            _context,
+            new ReportesService(_context),
+            userManager)
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext { User = principal }
+            }
+        };
+
+        var result = Assert.IsType<ViewResult>(await controller.Cobertura(comiteB.Id, CancellationToken.None));
+        var modelo = Assert.IsType<CoberturaViewModel>(result.Model);
+        Assert.True(modelo.EsDirigente);
+        Assert.Equal(comiteA.Id, modelo.ComiteId);
+        Assert.Single(modelo.PorComite);
+        Assert.DoesNotContain(modelo.PorComite, item => item.ComiteId == comiteB.Id);
+
+        var exportResult = Assert.IsType<FileContentResult>(
+            await controller.CoberturaCsv(comiteB.Id, CancellationToken.None));
+        var csv = Encoding.UTF8.GetString(exportResult.FileContents);
+        Assert.Contains(comiteA.Nombre, csv);
+        Assert.DoesNotContain(comiteB.Nombre, csv);
     }
 
     [Fact]
@@ -372,6 +498,23 @@ public sealed class DomainServicesTests : IAsyncLifetime
         _context.Comites.Add(comite);
         await _context.SaveChangesAsync();
         return comite;
+    }
+
+    private async Task<AlertaDuplicado> CrearAlertaDuplicadoAsync(string dni)
+    {
+        var comite = await CrearComiteAsync();
+        _context.Beneficiarios.Add(CrearBeneficiario(comite.Id, dni));
+        await _context.SaveChangesAsync();
+
+        var service = new BeneficiarioService(
+            new UnitOfWork(_context),
+            new AuditoriaService(_context));
+        Assert.False(await service.RegistrarAsync(
+            CrearBeneficiario(comite.Id, dni),
+            "usuario-prueba",
+            "Alta duplicada"));
+
+        return await _context.AlertasDuplicados.SingleAsync();
     }
 
     private static Beneficiario CrearBeneficiario(int comiteId, string dni, bool activo = true) =>

@@ -1,0 +1,80 @@
+@using Proyecto.Modules.Duplicados.Entities
+@model IReadOnlyList<AlertaDuplicado>
+@{
+    ViewData["Title"] = "Alertas";
+    var pendientes = Model.Count(alerta => alerta.Estado == EstadoAlertaDuplicado.Pendiente);
+}
+
+<section class="page-heading">
+    <div>
+        <h1>Alertas de duplicados</h1>
+        <p class="secondary-copy">@pendientes pendiente(s) · @Model.Count total</p>
+    </div>
+</section>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="notice" role="alert">@error</div>
+}
+@if (TempData["Mensaje"] is string mensaje)
+{
+    <div class="notice notice-success" role="status">@mensaje</div>
+}
+
+<div class="beneficiary-list">
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">Todavía no hay alertas de duplicados.</div>
+    }
+    @foreach (var alerta in Model)
+    {
+        var estado = alerta.Estado switch
+        {
+            EstadoAlertaDuplicado.Pendiente => "Pendiente",
+            EstadoAlertaDuplicado.DuplicadoConfirmado => "Duplicado confirmado",
+            _ => "Falso positivo"
+        };
+        <article class="beneficiary-card">
+            <div class="beneficiary-main">
+                <div class="beneficiary-title-row">
+                    <h2>DNI @alerta.Dni</h2>
+                    <span class="status-tag @(alerta.Estado == EstadoAlertaDuplicado.Pendiente ? "status-active" : "status-inactive")">
+                        @estado
+                    </span>
+                </div>
+                <div class="beneficiary-meta">
+                    <div>
+                        <span class="meta-label">Inscripción solicitada</span>
+                        <span>@alerta.NombresSolicitados @alerta.ApellidosSolicitados · @alerta.ComiteSolicitado.Nombre</span>
+                    </div>
+                    <div>
+                        <span class="meta-label">Registro activo encontrado</span>
+                        <span>@alerta.BeneficiarioExistente.Nombres @alerta.BeneficiarioExistente.Apellidos · @alerta.BeneficiarioExistente.Comite.Nombre</span>
+                    </div>
+                    <div>
+                        <span class="meta-label">Reportada por</span>
+                        <span>@alerta.UsuarioReportaId · @alerta.CreadaUtc.ToLocalTime().ToString("g")</span>
+                    </div>
+                    @if (alerta.Estado != EstadoAlertaDuplicado.Pendiente)
+                    {
+                        <div>
+                            <span class="meta-label">Resuelta por</span>
+                            <span>@alerta.ResueltaPorUsuarioId · @alerta.ResueltaUtc?.ToLocalTime().ToString("g")</span>
+                        </div>
+                    }
+                </div>
+            </div>
+            @if (alerta.Estado == EstadoAlertaDuplicado.Pendiente)
+            {
+                <div class="beneficiary-actions">
+                    <form asp-action="ConfirmarDuplicado" asp-route-id="@alerta.Id" method="post">
+                        <button type="submit" class="btn btn-primary btn-sm">Confirmar duplicado</button>
+                    </form>
+                    <form asp-action="DescartarFalsoPositivo" asp-route-id="@alerta.Id" method="post">
+                        <button type="submit" class="btn btn-quiet btn-sm">Descartar (falso positivo)</button>
+                    </form>
+                </div>
+            }
+        </article>
+    }
+</div>

@@ -58,6 +58,7 @@ builder.Services.AddScoped<DirigenteAccountService>();
 builder.Services.AddScoped<IAuditoriaService, AuditoriaService>();
 builder.Services.AddScoped<IBeneficiarioService, BeneficiarioService>();
 builder.Services.AddScoped<IDuplicateDetectionService, DuplicateDetectionService>();
+builder.Services.AddScoped<IAlertasDuplicadosService, AlertasDuplicadosService>();
 builder.Services.AddScoped<IRevalidacionService, RevalidacionService>();
 builder.Services.AddScoped<IReportesService, ReportesService>();
 builder.Services.AddScoped<INotificacionService, NotificacionService>();
