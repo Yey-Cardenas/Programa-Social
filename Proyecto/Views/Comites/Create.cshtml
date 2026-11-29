@@ -1,0 +1,30 @@
+@model Proyecto.Modules.Comites.Models.ComiteFormViewModel
+@{
+    ViewData["Title"] = "Crear comité";
+}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Comités</p>
+        <h1>Crear comité</h1>
+    </div>
+</section>
+
+<section class="form-card">
+    <div asp-validation-summary="All" class="validation-summary" role="alert"></div>
+    <form asp-action="Create" method="post" class="row g-3">
+        <div class="col-12">
+            <label asp-for="Nombre" class="form-label">Nombre *</label>
+            <input asp-for="Nombre" class="form-control" maxlength="150" required />
+            <span asp-validation-for="Nombre" class="validation-message"></span>
+        </div>
+        <div class="col-12 form-actions">
+            <button type="submit" class="btn btn-primary">Crear comité</button>
+            <a asp-action="Index" class="btn btn-quiet">Cancelar</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

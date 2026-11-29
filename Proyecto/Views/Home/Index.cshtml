@@ -1,34 +1,173 @@
 @model Proyecto.Modules.Beneficiarios.Models.ResumenBeneficiariosViewModel
 @{
     ViewData["Title"] = "Inicio";
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var mostrarDatos = autenticado
+        && Model.TotalActivos.HasValue
+        && Model.PorComite is not null;
 }
 
-<section class="page-heading home-heading">
-    <div>
-        <p class="eyebrow">Programas Sociales</p>
-        <h1>Resumen de beneficiarios</h1>
-        <p class="secondary-copy">Información de inscripciones activas.</p>
+<section class="home-hero" aria-labelledby="hero-title">
+    <div class="hero-content">
+        @if (autenticado)
+        {
+            <p class="hero-eyebrow">Programas Sociales</p>
+            <h1 id="hero-title" class="hero-title">Acompañamos a quienes más lo necesitan</h1>
+        }
+        else
+        {
+            <h1 id="hero-title" class="hero-title">Programas Sociales</h1>
+        }
+        <p class="hero-description">
+            Registro y seguimiento de beneficiarios de Vaso de Leche.
+        </p>
+        @if (autenticado)
+        {
+            <a asp-controller="Beneficiarios" asp-action="Index" class="btn hero-button">Ver beneficiarios</a>
+        }
+        else
+        {
+            <a asp-controller="Account" asp-action="Login" class="btn hero-button">Iniciar sesión</a>
+        }
     </div>
 </section>
 
-<section class="summary-grid" aria-label="Resumen de beneficiarios activos">
-    <article class="summary-card summary-total">
-        <p class="summary-label">Beneficiarios activos</p>
-        <p class="summary-number">@Model.TotalActivos</p>
-        <p class="secondary-copy">Total registrado</p>
-    </article>
-    @foreach (var comite in Model.PorComite)
-    {
-        <article class="summary-card">
-            <p class="summary-label">Comité</p>
-            <h2>@comite.Comite</h2>
-            <p class="summary-number">@comite.Total</p>
-            <p class="secondary-copy">Beneficiarios activos</p>
-        </article>
-    }
-</section>
-
-@if (User.Identity?.IsAuthenticated == true)
+@if (TempData["Mensaje"] is string mensaje)
 {
-    <a asp-controller="Beneficiarios" asp-action="Index" class="btn btn-primary home-action">Ver beneficiarios</a>
+    <div class="container pt-3">
+        <div class="notice notice-success mb-0" role="status">@mensaje</div>
+    </div>
 }
+
+@if (mostrarDatos && Model.PorComite is not null && Model.TotalActivos is int totalActivos)
+{
+    var comites = Model.PorComite;
+    var maximoComite = Math.Max(1, comites.Select(comite => comite.Total).DefaultIfEmpty().Max());
+    <section class="home-statistics container" aria-label="Cifras de beneficiarios">
+        <div class="row g-3">
+            <div class="col-12 col-md-6 col-lg-4">
+                <article class="home-stat-card">
+                    <span class="stat-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                            <circle cx="9" cy="8" r="3.2"></circle>
+                            <path d="M3.5 19v-1.2a5.5 5.5 0 0 1 11 0V19zM16 5.2a3.2 3.2 0 0 1 0 6.1m1.1 2.4a5.3 5.3 0 0 1 3.4 4.9V19h-4"></path>
+                        </svg>
+                    </span>
+                    <div>
+                        <p class="stat-number" data-count="@totalActivos">@totalActivos</p>
+                        <p class="stat-label">Beneficiarios activos</p>
+                    </div>
+                </article>
+            </div>
+            <div class="col-12 col-md-6 col-lg-4">
+                <article class="home-stat-card">
+                    <span class="stat-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                            <path d="M4 20V8l8-4 8 4v12M8 20v-6h8v6M8 9h.01M12 9h.01M16 9h.01"></path>
+                        </svg>
+                    </span>
+                    <div>
+                        <p class="stat-number" data-count="@comites.Count">@comites.Count</p>
+                        <p class="stat-label">Comités</p>
+                    </div>
+                </article>
+            </div>
+            @if (Model.TotalProgramas is int totalProgramas)
+            {
+                <div class="col-12 col-md-6 col-lg-4">
+                    <article class="home-stat-card">
+                        <span class="stat-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                <path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5zM5 4.5v17m3-15h8m-8 4h8"></path>
+                            </svg>
+                        </span>
+                        <div>
+                            <p class="stat-number" data-count="@totalProgramas">@totalProgramas</p>
+                            <p class="stat-label">Programas</p>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="committee-section container" aria-labelledby="committee-title">
+        <div class="section-heading">
+            <div>
+                <p class="section-eyebrow">Resumen</p>
+                <h2 id="committee-title" class="home-section-title">Beneficiarios por comité</h2>
+            </div>
+            <p class="section-caption">Inscripciones activas por comunidad</p>
+        </div>
+
+        @if (comites.Count == 0)
+        {
+            <div class="empty-state">No hay comités disponibles para mostrar.</div>
+        }
+        else
+        {
+            <div class="committee-list">
+                @foreach (var comite in comites)
+                {
+                    var porcentaje = Math.Round(comite.Total * 100d / maximoComite, 1);
+                    <article class="committee-row">
+                        <div class="committee-row-heading">
+                            <h3>@comite.Comite</h3>
+                            <span>@comite.Total.ToString("N0") beneficiarios</span>
+                        </div>
+                        <div class="committee-progress" role="progressbar"
+                             aria-label="Beneficiarios activos de @comite.Comite"
+                             aria-valuemin="0" aria-valuemax="@maximoComite" aria-valuenow="@comite.Total">
+                            <span style="width: @porcentaje.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></span>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+}
+else
+{
+    <section class="visitor-features container" aria-label="Características del sistema">
+        <div class="row g-3">
+            <div class="col-12 col-md-4">
+                <article class="visitor-feature-card">
+                    <span class="stat-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                            <path d="M12 3 19 6v5c0 4.5-2.8 7.8-7 10-4.2-2.2-7-5.5-7-10V6l7-3Z"></path>
+                            <path d="m9 12 2 2 4-4"></path>
+                        </svg>
+                    </span>
+                    <h2>Registro sin duplicados</h2>
+                    <p>Validamos el DNI para avisar si ya tiene una inscripción activa.</p>
+                </article>
+            </div>
+            <div class="col-12 col-md-4">
+                <article class="visitor-feature-card">
+                    <span class="stat-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                            <path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"></path>
+                            <path d="m15 17 2 2 4-4"></path>
+                        </svg>
+                    </span>
+                    <h2>Historial de cambios</h2>
+                    <p>Las altas, ediciones e inactivaciones registran usuario, fecha y motivo.</p>
+                </article>
+            </div>
+            <div class="col-12 col-md-4">
+                <article class="visitor-feature-card">
+                    <span class="stat-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                            <circle cx="8" cy="8" r="3"></circle>
+                            <circle cx="17" cy="9" r="2.5"></circle>
+                            <path d="M2.5 20v-1.5a5.5 5.5 0 0 1 11 0V20zM14 15a4.8 4.8 0 0 1 7.5 3.9v1.1h-6"></path>
+                        </svg>
+                    </span>
+                    <h2>Acceso por roles</h2>
+                    <p>Cada dirigente consulta solo la información de su comité.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+}
+

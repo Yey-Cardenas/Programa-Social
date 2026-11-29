@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Proyecto.Data.Interfaces;
 using Proyecto.Modules.Autenticacion;
 using Proyecto.Modules.Autenticacion.Entities;
+using Proyecto.Modules.Autenticacion.Services;
 using Proyecto.Modules.Beneficiarios.Interfaces;
 using Proyecto.Modules.Beneficiarios.Services;
 using Proyecto.Modules.Duplicados.Interfaces;
@@ -19,11 +20,14 @@ using Proyecto.Modules.Staging.Services;
 using Proyecto.Data;
 using Proyecto.Shared.Auditoria;
 using Proyecto.Modules.Beneficiarios.Data;
+using Proyecto.Modules.Autenticacion.Filters;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<AccountStateFilter>();
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.AddService<AccountStateFilter>());
 builder.Services.AddMemoryCache();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -32,7 +36,8 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(connectionString));
 builder.Services
-    .AddIdentity<ApplicationUser, IdentityRole>()
+    .AddIdentity<ApplicationUser, IdentityRole>(options =>
+        options.User.RequireUniqueEmail = true)
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
 builder.Services.AddAuthorization(options =>
@@ -42,6 +47,7 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddScoped<IAuthorizationHandler, ComiteAccessHandler>();
 builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<DirigenteAccountService>();
 builder.Services.AddScoped<IAuditoriaService, AuditoriaService>();
 builder.Services.AddScoped<IBeneficiarioService, BeneficiarioService>();
 builder.Services.AddScoped<IDuplicateDetectionService, DuplicateDetectionService>();

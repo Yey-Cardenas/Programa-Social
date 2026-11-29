@@ -1,38 +1,89 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Proyecto.Data;
+using Proyecto.Modules.Autenticacion;
+using Proyecto.Modules.Autenticacion.Entities;
 using Proyecto.Modules.Beneficiarios.Models;
 using Proyecto.Models;
+using Proyecto.Modules.Reportes.Interfaces;
 
 namespace Proyecto.Controllers
 {
-    public class HomeController(AppDbContext context) : Controller
+    public class HomeController(
+        AppDbContext context,
+        UserManager<ApplicationUser> userManager,
+        IReportesService reportesService) : Controller
     {
         public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
-            var conteos = await context.Beneficiarios
+            if (User.Identity?.IsAuthenticated != true)
+            {
+                return View(new ResumenBeneficiariosViewModel
+                {
+                    TotalActivos = null,
+                    TotalProgramas = null,
+                    PorComite = null
+                });
+            }
+
+            var esPersonal = User.IsInRole(IdentityRoles.PersonalSubGerencia);
+            var esDirigente = !esPersonal && User.IsInRole(IdentityRoles.DirigenteComite);
+            int? comiteId = null;
+            if (esDirigente)
+            {
+                var dirigente = await userManager.GetUserAsync(User);
+                comiteId = dirigente?.ComiteId;
+            }
+
+            var consultaBeneficiarios = context.Beneficiarios
                 .AsNoTracking()
-                .Where(item => item.Activo)
+                .Where(item => item.Activo);
+            if (esDirigente)
+            {
+                consultaBeneficiarios = comiteId.HasValue
+                    ? consultaBeneficiarios.Where(item => item.ComiteId == comiteId.Value)
+                    : consultaBeneficiarios.Where(_ => false);
+            }
+
+            var conteos = await consultaBeneficiarios
                 .GroupBy(item => item.ComiteId)
                 .Select(grupo => new { ComiteId = grupo.Key, Total = grupo.Count() })
                 .ToDictionaryAsync(item => item.ComiteId, item => item.Total, cancellationToken);
-            var comites = await context.Comites
+            var consultaComites = context.Comites
                 .AsNoTracking()
-                .OrderBy(item => item.Nombre)
                 .Select(item => new { item.Id, item.Nombre })
+                .AsQueryable();
+            if (esDirigente)
+            {
+                consultaComites = comiteId.HasValue
+                    ? consultaComites.Where(comite => comite.Id == comiteId.Value)
+                    : consultaComites.Where(_ => false);
+            }
+
+            var comites = await consultaComites
+                .OrderBy(item => item.Nombre)
                 .ToListAsync(cancellationToken);
             var porComite = comites.Select(comite => new ResumenComiteViewModel
             {
                 Comite = comite.Nombre,
                 Total = conteos.GetValueOrDefault(comite.Id)
-            }).ToList();
+            })
+                .OrderByDescending(item => item.Total)
+                .ThenBy(item => item.Comite)
+                .ToList();
+            var totalActivos = esDirigente
+                ? porComite.Sum(item => item.Total)
+                : await reportesService.ContarBeneficiariosActivosAsync(cancellationToken);
+            var totalProgramas = await context.Programas.CountAsync(cancellationToken);
 
             return View(new ResumenBeneficiariosViewModel
             {
-                TotalActivos = porComite.Sum(item => item.Total),
-                PorComite = porComite
+                TotalActivos = totalActivos,
+                PorComite = porComite,
+                TotalProgramas = totalProgramas > 0 ? totalProgramas : null
             });
         }
 

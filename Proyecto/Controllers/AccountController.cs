@@ -6,7 +6,9 @@ using Proyecto.Modules.Autenticacion.Entities;
 
 namespace Proyecto.Controllers;
 
-public sealed class AccountController(SignInManager<ApplicationUser> signInManager) : Controller
+public sealed class AccountController(
+    SignInManager<ApplicationUser> signInManager,
+    UserManager<ApplicationUser> userManager) : Controller
 {
     [AllowAnonymous]
     [HttpGet]
@@ -23,6 +25,13 @@ public sealed class AccountController(SignInManager<ApplicationUser> signInManag
             return View(modelo);
         }
 
+        var usuario = await userManager.FindByNameAsync(modelo.Usuario);
+        if (usuario is null || !usuario.Activo)
+        {
+            ModelState.AddModelError(string.Empty, "Usuario o contraseña incorrectos.");
+            return View(modelo);
+        }
+
         var resultado = await signInManager.PasswordSignInAsync(
             modelo.Usuario,
             modelo.Contrasena,
@@ -30,6 +39,11 @@ public sealed class AccountController(SignInManager<ApplicationUser> signInManag
             lockoutOnFailure: false);
         if (resultado.Succeeded)
         {
+            if (usuario.DebeCambiarContrasena)
+            {
+                return RedirectToAction(nameof(ChangePassword));
+            }
+
             return Url.IsLocalUrl(modelo.ReturnUrl)
                 ? LocalRedirect(modelo.ReturnUrl!)
                 : RedirectToAction("Index", "Home");
@@ -37,6 +51,50 @@ public sealed class AccountController(SignInManager<ApplicationUser> signInManag
 
         ModelState.AddModelError(string.Empty, "Usuario o contraseña incorrectos.");
         return View(modelo);
+    }
+
+    [Authorize]
+    [HttpGet]
+    public IActionResult ChangePassword() => View(new ChangePasswordViewModel());
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangePassword(ChangePasswordViewModel modelo)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(modelo);
+        }
+
+        var usuario = await userManager.GetUserAsync(User);
+        if (usuario is null || !usuario.Activo)
+        {
+            await signInManager.SignOutAsync();
+            return Challenge();
+        }
+
+        usuario.DebeCambiarContrasena = false;
+        usuario.ActualizadoPorUsuarioId = usuario.Id;
+        usuario.ActualizadoUtc = DateTimeOffset.UtcNow;
+        var resultado = await userManager.ChangePasswordAsync(
+            usuario,
+            modelo.ContrasenaActual,
+            modelo.NuevaContrasena);
+        if (!resultado.Succeeded)
+        {
+            usuario.DebeCambiarContrasena = true;
+            foreach (var error in resultado.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+
+            return View(modelo);
+        }
+
+        await signInManager.RefreshSignInAsync(usuario);
+        TempData["Mensaje"] = "La contraseña se actualizó correctamente.";
+        return RedirectToAction("Index", "Home");
     }
 
     [Authorize]
@@ -59,4 +117,20 @@ public sealed class LoginViewModel
     public string Contrasena { get; set; } = string.Empty;
 
     public string? ReturnUrl { get; set; }
+}
+
+public sealed class ChangePasswordViewModel
+{
+    [Required(ErrorMessage = "Ingrese su contraseña temporal.")]
+    [DataType(DataType.Password)]
+    public string ContrasenaActual { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Ingrese una contraseña nueva.")]
+    [DataType(DataType.Password)]
+    public string NuevaContrasena { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Confirme la contraseña nueva.")]
+    [DataType(DataType.Password)]
+    [Compare(nameof(NuevaContrasena), ErrorMessage = "Las contraseñas no coinciden.")]
+    public string ConfirmarContrasena { get; set; } = string.Empty;
 }

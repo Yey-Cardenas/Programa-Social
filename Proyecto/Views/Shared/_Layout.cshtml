@@ -4,12 +4,19 @@
 @inject UserManager<ApplicationUser> UserManager
 @{
     var controladorActual = ViewContext.RouteData.Values["controller"]?.ToString();
+    var accionActual = ViewContext.RouteData.Values["action"]?.ToString();
+    var esInicio = controladorActual == "Home" && accionActual == "Index";
 }
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#2469A0" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Programas Sociales" />
+    <link rel="apple-touch-icon" href="/img/icon-180.png" />
     <title>@ViewData["Title"] - Programas Sociales</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -27,7 +34,7 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="menuPrincipal">
-                    <ul class="navbar-nav me-auto">
+                    <ul class="navbar-nav ms-lg-auto">
                         <li class="nav-item">
                             <a class="nav-link @(controladorActual == "Home" ? "active" : "")"
                                asp-controller="Home" asp-action="Index">Inicio</a>
@@ -37,6 +44,17 @@
                             <li class="nav-item">
                                 <a class="nav-link @(controladorActual == "Beneficiarios" ? "active" : "")"
                                    asp-controller="Beneficiarios" asp-action="Index">Beneficiarios</a>
+                            </li>
+                        }
+                        @if (User.IsInRole(IdentityRoles.PersonalSubGerencia))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(controladorActual == "Comites" ? "active" : "")"
+                                   asp-controller="Comites" asp-action="Index">Comités</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(controladorActual == "Dirigentes" ? "active" : "")"
+                                   asp-controller="Dirigentes" asp-action="Index">Dirigentes</a>
                             </li>
                         }
                     </ul>
@@ -52,7 +70,7 @@
                             <span class="account-label">
                                 @(usuario?.UserName ?? User.Identity.Name) <span class="text-muted">· @rol</span>
                             </span>
-                            <form asp-controller="Account" asp-action="Logout" method="post">
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="account-action">
                                 <button type="submit" class="btn btn-quiet btn-sm">Cerrar sesión</button>
                             </form>
                         }
@@ -65,11 +83,15 @@
             </div>
         </nav>
     </header>
-    <main class="container page-content">
+    <main class="@(esInicio ? "home-page" : "container page-content")">
         @RenderBody()
     </main>
+    <footer class="site-footer">
+        <div class="container">Programas Sociales · @DateTime.Now.Year</div>
+    </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -23,6 +23,34 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             .HasMaxLength(150)
             .IsRequired();
 
+        modelBuilder.Entity<Comite>()
+            .HasIndex(comite => comite.Nombre)
+            .IsUnique();
+
+        modelBuilder.Entity<Comite>()
+            .Property(comite => comite.Activo)
+            .HasDefaultValue(true);
+
+        modelBuilder.Entity<Comite>()
+            .Property(comite => comite.CreadoPorUsuarioId)
+            .HasMaxLength(450);
+
+        modelBuilder.Entity<Comite>()
+            .Property(comite => comite.ActualizadoPorUsuarioId)
+            .HasMaxLength(450);
+
+        modelBuilder.Entity<ApplicationUser>()
+            .Property(usuario => usuario.CreadoPorUsuarioId)
+            .HasMaxLength(450);
+
+        modelBuilder.Entity<ApplicationUser>()
+            .Property(usuario => usuario.Activo)
+            .HasDefaultValue(true);
+
+        modelBuilder.Entity<ApplicationUser>()
+            .Property(usuario => usuario.ActualizadoPorUsuarioId)
+            .HasMaxLength(450);
+
         modelBuilder.Entity<Beneficiario>()
             .Property(beneficiario => beneficiario.Dni)
             .HasMaxLength(8)

@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore;
@@ -10,6 +11,7 @@ using Proyecto.Data;
 using Proyecto.Data.Interfaces;
 using Proyecto.Modules.Autenticacion;
 using Proyecto.Modules.Autenticacion.Entities;
+using Proyecto.Modules.Autenticacion.Services;
 using Proyecto.Modules.Beneficiarios.Entities;
 using Proyecto.Modules.Beneficiarios.Data;
 using Proyecto.Modules.Beneficiarios.Services;
@@ -21,6 +23,7 @@ using Proyecto.Modules.Reportes.Services;
 using Proyecto.Modules.Staging.Entities;
 using Proyecto.Modules.Staging.Services;
 using Proyecto.Shared.Auditoria;
+using Proyecto.Controllers;
 using Xunit;
 
 namespace Proyecto.Tests;
@@ -72,6 +75,68 @@ public sealed class DomainServicesTests : IAsyncLifetime
 
         _context.Beneficiarios.Add(CrearBeneficiario(comite.Id, "12345678", activo: false));
         await _context.SaveChangesAsync();
+    }
+
+    [Fact]
+    public async Task Comite_RejectsDuplicateName()
+    {
+        var comite = await CrearComiteAsync();
+        _context.Comites.Add(new Comite { Nombre = comite.Nombre });
+
+        await Assert.ThrowsAsync<DbUpdateException>(() => _context.SaveChangesAsync());
+    }
+
+    [Fact]
+    public async Task DirigenteCreation_AssignsSelectedCommitteeAndRequiresPasswordChange()
+    {
+        var comite = await CrearComiteAsync();
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddDataProtection();
+        services.AddDbContext<AppDbContext>(options => options.UseSqlServer(_connectionString));
+        services.AddIdentityCore<ApplicationUser>()
+            .AddRoles<IdentityRole>()
+            .AddEntityFrameworkStores<AppDbContext>()
+            .AddDefaultTokenProviders();
+        await using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+        await RoleSeeder.EnsureRolesAsync(provider);
+
+        var service = new DirigenteAccountService(
+            scope.ServiceProvider.GetRequiredService<AppDbContext>(),
+            scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>());
+        var resultado = await service.CrearAsync(
+            "dirigente.nuevo",
+            "dirigente.nuevo@local.test",
+            comite.Id,
+            "personal-1");
+
+        Assert.True(resultado.Resultado.Succeeded);
+        Assert.NotNull(resultado.Usuario);
+        Assert.NotNull(resultado.ContrasenaTemporal);
+        Assert.Equal(comite.Id, resultado.Usuario.ComiteId);
+        Assert.True(resultado.Usuario.DebeCambiarContrasena);
+        Assert.True(await scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>()
+            .IsInRoleAsync(resultado.Usuario, IdentityRoles.DirigenteComite));
+    }
+
+    [Fact]
+    public async Task ComitesController_AllowsOnlyPersonalSubGerenciaRole()
+    {
+        var atributo = typeof(ComitesController).GetCustomAttributes(typeof(AuthorizeAttribute), true)
+            .Cast<AuthorizeAttribute>()
+            .Single();
+        var requisito = new RolesAuthorizationRequirement(atributo.Roles!.Split(','));
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddAuthorization();
+        await using var provider = services.BuildServiceProvider();
+        var authorization = provider.GetRequiredService<IAuthorizationService>();
+        var dirigente = CrearPrincipalConRol(IdentityRoles.DirigenteComite);
+        var personal = CrearPrincipalConRol(IdentityRoles.PersonalSubGerencia);
+
+        Assert.False((await authorization.AuthorizeAsync(dirigente, null, requisito)).Succeeded);
+        Assert.True((await authorization.AuthorizeAsync(personal, null, requisito)).Succeeded);
     }
 
     [Fact]
@@ -322,5 +387,10 @@ public sealed class DomainServicesTests : IAsyncLifetime
     private static ClaimsPrincipal CrearPrincipal(string usuarioId) =>
         new(new ClaimsIdentity(
             [new Claim(ClaimTypes.NameIdentifier, usuarioId)],
+            "Test"));
+
+    private static ClaimsPrincipal CrearPrincipalConRol(string rol) =>
+        new(new ClaimsIdentity(
+            [new Claim(ClaimTypes.Role, rol)],
             "Test"));
 }

@@ -1,0 +1,43 @@
+@model Proyecto.Modules.Autenticacion.Models.DirigenteCreateViewModel
+@{
+    ViewData["Title"] = "Crear dirigente";
+}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Dirigentes</p>
+        <h1>Crear cuenta</h1>
+        <p class="secondary-copy">El sistema generará una contraseña temporal que se mostrará una sola vez.</p>
+    </div>
+</section>
+
+<section class="form-card">
+    <div asp-validation-summary="All" class="validation-summary" role="alert"></div>
+    <form asp-action="Create" method="post" class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="Usuario" class="form-label">Usuario *</label>
+            <input asp-for="Usuario" class="form-control" autocomplete="username" required />
+            <span asp-validation-for="Usuario" class="validation-message"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Correo" class="form-label">Correo electrónico *</label>
+            <input asp-for="Correo" class="form-control" type="email" autocomplete="email" required />
+            <span asp-validation-for="Correo" class="validation-message"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ComiteId" class="form-label">Comité *</label>
+            <select asp-for="ComiteId" asp-items="Model.Comites" class="form-select" required>
+                <option value="">Seleccione un comité activo</option>
+            </select>
+            <span asp-validation-for="ComiteId" class="validation-message"></span>
+        </div>
+        <div class="col-12 form-actions">
+            <button type="submit" class="btn btn-primary">Crear cuenta</button>
+            <a asp-action="Index" class="btn btn-quiet">Cancelar</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
