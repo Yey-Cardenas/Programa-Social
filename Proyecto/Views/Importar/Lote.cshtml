@@ -1,0 +1,175 @@
+@model Proyecto.Modules.Staging.Models.ImportacionLoteViewModel
+@using Proyecto.Modules.Staging.Entities
+@{
+    ViewData["Title"] = $"Revisión del lote {Model.Lote.Id}";
+}
+
+<section class="page-heading">
+    <div>
+        <h1>Revisión del lote @Model.Lote.Id</h1>
+        <p class="secondary-copy">Verifique las filas y sus errores antes de importar.</p>
+    </div>
+    <a class="btn btn-quiet" asp-action="Index">Volver a lotes</a>
+</section>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="notice" role="alert">@error</div>
+}
+@if (TempData["Mensaje"] is string mensaje)
+{
+    <div class="notice notice-success" role="status">@mensaje</div>
+}
+@if (TempData["ResumenImportacion"] is string resumen)
+{
+    <div class="notice notice-success" role="status">
+        <span>Resultado: @resumen</span>
+        <a class="btn btn-quiet btn-sm ms-2" asp-controller="Beneficiarios" asp-action="Index">
+            Ver beneficiarios
+        </a>
+    </div>
+}
+
+<section class="card border-0 shadow-sm p-3 mb-4">
+    <div class="row g-3">
+        <div class="col-6 col-lg-3"><strong>Estado:</strong> @Model.Lote.Estado</div>
+        <div class="col-6 col-lg-3"><strong>Total:</strong> @Model.Lote.TotalFilas</div>
+        <div class="col-6 col-lg-3"><strong>Válidas:</strong> @Model.Lote.FilasValidas</div>
+        <div class="col-6 col-lg-3"><strong>Con error:</strong> @Model.Lote.FilasConError</div>
+        <div class="col-12"><strong>Cargado por:</strong> @Model.Lote.UsuarioCargaId · @Model.Lote.FechaCargaUtc.ToLocalTime().ToString("g")</div>
+        @if (Model.Lote.FechaAprobacionUtc.HasValue)
+        {
+            <div class="col-12"><strong>Aprobado por:</strong> @Model.Lote.UsuarioAprobacionId · @Model.Lote.FechaAprobacionUtc.Value.ToLocalTime().ToString("g")</div>
+        }
+        @if (Model.Lote.FechaDescarteUtc.HasValue)
+        {
+            <div class="col-12"><strong>Descartado por:</strong> @Model.Lote.UsuarioDescarteId · @Model.Lote.FechaDescarteUtc.Value.ToLocalTime().ToString("g")</div>
+        }
+    </div>
+</section>
+
+<form asp-action="Lote" method="get" class="search-row lot-filter mb-3">
+    <input type="hidden" name="id" value="@Model.Lote.Id" />
+    <label for="estado" class="form-label mb-0">Filtrar por estado</label>
+    <select id="estado" name="estado" class="form-select w-auto">
+        <option value="">Todas las filas</option>
+        @if (Model.Estado == EstadoFilaImportacion.Valida)
+        {
+            <option value="Valida" selected>Válida</option>
+        }
+        else
+        {
+            <option value="Valida">Válida</option>
+        }
+        @if (Model.Estado == EstadoFilaImportacion.ConError)
+        {
+            <option value="ConError" selected>Con error</option>
+        }
+        else
+        {
+            <option value="ConError">Con error</option>
+        }
+    </select>
+    <button type="submit" class="btn btn-primary">Filtrar</button>
+</form>
+
+<div class="table-responsive lot-rows-table">
+    <table class="table table-sm align-middle">
+        <thead>
+            <tr>
+                <th>Fila</th>
+                <th>DNI</th>
+                <th>Nombres</th>
+                <th>Apellidos</th>
+                <th>Dirección</th>
+                <th>Comité</th>
+                <th>Estado / motivo</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Filas.Count == 0)
+            {
+                <tr><td colspan="7">No hay filas para mostrar con este filtro.</td></tr>
+            }
+            @foreach (var fila in Model.Filas)
+            {
+                <tr>
+                    <td>@fila.NumeroFila</td>
+                    <td>@fila.Dni</td>
+                    <td>@fila.Nombres</td>
+                    <td>@fila.Apellidos</td>
+                    <td>@fila.Direccion</td>
+                    <td>@fila.Comite</td>
+                    <td>
+                        <span class="status-tag @(fila.Estado == EstadoFilaImportacion.Valida ? "status-active" : "status-inactive")">
+                            @(fila.Estado == EstadoFilaImportacion.Valida ? "Válida" : "Con error")
+                        </span>
+                        @if (!string.IsNullOrWhiteSpace(fila.MotivoError))
+                        {
+                            <div class="small mt-1">@fila.MotivoError</div>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="lot-rows-mobile" aria-label="Filas del lote">
+    @if (Model.Filas.Count == 0)
+    {
+        <div class="empty-state">No hay filas para mostrar con este filtro.</div>
+    }
+    @foreach (var fila in Model.Filas)
+    {
+        <article class="import-row-card">
+            <div class="import-row-card-heading">
+                <strong>DNI @fila.Dni</strong>
+                <span class="status-tag @(fila.Estado == EstadoFilaImportacion.Valida ? "status-active" : "status-inactive")">
+                    @(fila.Estado == EstadoFilaImportacion.Valida ? "Válida" : "Con error")
+                </span>
+            </div>
+            <dl class="import-row-fields">
+                <div><dt>Fila</dt><dd>@fila.NumeroFila</dd></div>
+                <div><dt>Nombres</dt><dd>@fila.Nombres</dd></div>
+                <div><dt>Apellidos</dt><dd>@fila.Apellidos</dd></div>
+                <div><dt>Dirección</dt><dd>@fila.Direccion</dd></div>
+                <div><dt>Comité</dt><dd>@fila.Comite</dd></div>
+                @if (!string.IsNullOrWhiteSpace(fila.MotivoError))
+                {
+                    <div><dt>Motivo</dt><dd>@fila.MotivoError</dd></div>
+                }
+            </dl>
+        </article>
+    }
+</div>
+
+@if (Model.TotalPaginas > 1)
+{
+    <nav aria-label="Paginación del lote" class="pagination-wrap">
+        <a class="page-control @(Model.Pagina <= 1 ? "disabled" : "")"
+           asp-action="Lote" asp-route-id="@Model.Lote.Id" asp-route-estado="@Model.Estado" asp-route-pagina="@(Model.Pagina - 1)">Anterior</a>
+        <span class="pagination-label">Página @Model.Pagina de @Model.TotalPaginas</span>
+        <a class="page-control @(Model.Pagina >= Model.TotalPaginas ? "disabled" : "")"
+           asp-action="Lote" asp-route-id="@Model.Lote.Id" asp-route-estado="@Model.Estado" asp-route-pagina="@(Model.Pagina + 1)">Siguiente</a>
+    </nav>
+}
+
+@if (Model.Lote.Estado == EstadoLoteImportacion.Cargado)
+{
+    <div class="d-flex flex-wrap gap-2 lot-actions mt-4">
+        <form asp-action="Aprobar" asp-route-id="@Model.Lote.Id" method="post">
+            <button type="submit" class="btn btn-primary" disabled="@(Model.Lote.FilasValidas > 500)">
+                Aprobar e importar (@Model.Lote.FilasValidas válidas)
+            </button>
+        </form>
+        @if (Model.Lote.FilasValidas > 500)
+        {
+            <span class="secondary-copy align-self-center">El límite de seguridad es 500 beneficiarios por lote.</span>
+        }
+        <form asp-action="Descartar" asp-route-id="@Model.Lote.Id" method="post"
+              onsubmit="return confirm('¿Descartar este lote y eliminar sus filas de staging?');">
+            <button type="submit" class="btn btn-quiet">Descartar lote</button>
+        </form>
+    </div>
+}

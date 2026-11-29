@@ -1241,3 +1241,135 @@ h2 {
     transition-duration: 0.01ms !important;
   }
 }
+
+img,
+table,
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
+.table-responsive {
+  width: 100%;
+  max-width: 100%;
+}
+
+th,
+td,
+.import-row-card,
+.import-row-fields dd {
+  overflow-wrap: anywhere;
+}
+
+body * {
+  min-width: 0;
+}
+
+.deactivate-form input {
+  width: min(100%, 175px);
+}
+
+.lot-rows-mobile {
+  display: none;
+}
+
+.import-row-card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--sombra-suave);
+}
+
+.import-row-card-heading {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.import-row-fields {
+  display: grid;
+  min-width: 0;
+  gap: 0.65rem;
+  margin: 0;
+}
+
+.import-row-fields > div {
+  min-width: 0;
+}
+
+.import-row-fields dt {
+  color: var(--secundario);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.import-row-fields dd {
+  min-width: 0;
+  margin: 0;
+}
+
+@media (max-width: 575.98px) {
+  .lot-rows-table {
+    display: none;
+  }
+
+  .lot-rows-mobile {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .lot-filter,
+  .filter-form,
+  .search-row,
+  .lot-actions,
+  .beneficiary-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .lot-filter > *,
+  .filter-form > *,
+  .filter-form .form-select,
+  .search-row > *,
+  .search-row .search-pill,
+  .lot-actions > form,
+  .beneficiary-actions > *,
+  .form-card.row .d-flex > * {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .lot-actions > form > .btn,
+  .beneficiary-actions > form > .btn,
+  .beneficiary-actions > .btn,
+  .form-card.row .d-flex > .btn {
+    min-height: 44px;
+    width: 100%;
+  }
+
+  .lot-actions > span {
+    align-self: flex-start !important;
+  }
+
+  .filter-form .form-select {
+    width: 100%;
+  }
+
+  .simulation-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .simulation-form > button {
+    width: 100%;
+  }
+}

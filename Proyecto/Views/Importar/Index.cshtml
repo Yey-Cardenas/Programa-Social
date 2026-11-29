@@ -1,0 +1,73 @@
+@model Proyecto.Modules.Staging.Models.ImportacionIndexViewModel
+@using Proyecto.Modules.Staging.Entities
+@{
+    ViewData["Title"] = "Importar";
+}
+
+<section class="page-heading">
+    <div>
+        <h1>Importar beneficiarios</h1>
+        <p class="secondary-copy">Cargue un CSV para validar sus filas en staging antes de incorporarlas al padrón.</p>
+    </div>
+</section>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="notice" role="alert">@error</div>
+}
+@if (TempData["Mensaje"] is string mensaje)
+{
+    <div class="notice notice-success" role="status">@mensaje</div>
+}
+
+<section class="card border-0 shadow-sm p-3 mb-4">
+    <h2 class="h4">Cargar archivo</h2>
+    <p>UTF-8, máximo 5 MB y 5 000 filas. Columnas requeridas: DNI, Nombres, Apellidos, Dirección y Comité.</p>
+    <form asp-action="Cargar" method="post" enctype="multipart/form-data" class="d-flex flex-column flex-sm-row gap-3 align-items-sm-end">
+        <div class="flex-grow-1">
+            <label for="archivo" class="form-label">Archivo CSV</label>
+            <input id="archivo" name="archivo" type="file" accept=".csv,text/csv" class="form-control" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Cargar y validar</button>
+    </form>
+</section>
+
+<section>
+    <h2 class="h4 mb-3">Lotes recientes</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Lote</th>
+                    <th>Estado</th>
+                    <th>Cargado por / fecha</th>
+                    <th>Total</th>
+                    <th>Válidas</th>
+                    <th>Con error</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Lotes.Count == 0)
+                {
+                    <tr><td colspan="7">Todavía no hay lotes de importación.</td></tr>
+                }
+                @foreach (var lote in Model.Lotes)
+                {
+                    <tr>
+                        <td>@lote.Id</td>
+                        <td>@lote.Estado</td>
+                        <td>
+                            <span>@lote.UsuarioCargaId</span><br />
+                            <time datetime="@lote.FechaCargaUtc.ToString("O")">@lote.FechaCargaUtc.ToLocalTime().ToString("g")</time>
+                        </td>
+                        <td>@lote.TotalFilas</td>
+                        <td>@lote.FilasValidas</td>
+                        <td>@lote.FilasConError</td>
+                        <td><a class="btn btn-quiet btn-sm" asp-action="Lote" asp-route-id="@lote.Id">Revisar</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

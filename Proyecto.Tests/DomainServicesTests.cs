@@ -638,12 +638,216 @@ public sealed class DomainServicesTests : IAsyncLifetime
     public void NotificationAndStagingServicesCreateDraftAndReportInvalidRows()
     {
         var borrador = new NotificacionService().CrearBorrador(1, "Revalidacion requerida");
-        var errores = new StagingService().ValidarRegistro(
-            new RegistroStaging("123", "", ""));
+        var errores = new StagingService(_context).ValidarRegistro(
+            new RegistroStaging(2, 5, 5, "123", "", "", "", ""));
 
         Assert.Equal(1, borrador.BeneficiarioId);
         Assert.Equal(TimeSpan.Zero, new DateTimeOffset(borrador.CreadaUtc).Offset);
-        Assert.Equal(3, errores.Count);
+        Assert.Equal(5, errores.Count);
+    }
+
+    [Fact]
+    public async Task ImportStaging_ImportsOnlyValidRowsAndIsIdempotent()
+    {
+        var comite = await CrearComiteAsync();
+        var service = new StagingService(_context);
+        var lote = await CargarCsvAsync(
+            $"DNI,Nombres,Apellidos,Dirección,Comité\n" +
+            $"12345678,Ana,Valida,Calle 1,{comite.Nombre}\n" +
+            $"no-es-dni,Nombre inválido,Apellido,Calle 2,{comite.Nombre}");
+
+        Assert.Equal(2, lote.TotalFilas);
+        Assert.Equal(1, lote.FilasValidas);
+        Assert.Equal(1, lote.FilasConError);
+        Assert.Equal(0, await _context.Beneficiarios.CountAsync());
+
+        var aprobacion = await service.AprobarAsync(lote.Id, "aprobador-1");
+        var segundaAprobacion = await service.AprobarAsync(lote.Id, "aprobador-1");
+        Assert.True(aprobacion.ImportacionRealizada);
+        Assert.Equal(1, aprobacion.Importadas);
+        Assert.Equal(1, aprobacion.Omitidas);
+        Assert.False(segundaAprobacion.ImportacionRealizada);
+        Assert.True(segundaAprobacion.YaAprobado);
+
+        var beneficiario = await _context.Beneficiarios.SingleAsync();
+        Assert.Equal("12345678", beneficiario.Dni);
+        Assert.Equal(comite.Id, beneficiario.ComiteId);
+        var historial = await _context.HistorialCambios.SingleAsync();
+        Assert.Equal("aprobador-1", historial.UsuarioId);
+        Assert.Equal($"Importación de lote {lote.Id}", historial.Motivo);
+        Assert.Equal(EstadoLoteImportacion.Aprobado,
+            (await _context.LotesImportacion.SingleAsync()).Estado);
+    }
+
+    [Fact]
+    public async Task ImportStaging_DiscardRemovesRowsWithoutAddingBeneficiaries()
+    {
+        var comite = await CrearComiteAsync();
+        var service = new StagingService(_context);
+        var lote = await CargarCsvAsync(
+            $"DNI,Nombres,Apellidos,Dirección,Comité\n12345678,Ana,Valida,Calle 1,{comite.Nombre}");
+
+        Assert.True(await service.DescartarAsync(lote.Id, "descartador-1"));
+        Assert.False(await service.DescartarAsync(lote.Id, "descartador-1"));
+        Assert.Equal(0, await _context.Beneficiarios.CountAsync());
+        Assert.Equal(0, await _context.FilasImportacionStaging.CountAsync());
+
+        var descartado = await _context.LotesImportacion.SingleAsync();
+        Assert.Equal(EstadoLoteImportacion.Descartado, descartado.Estado);
+        Assert.Equal("descartador-1", descartado.UsuarioDescarteId);
+        Assert.NotNull(descartado.FechaDescarteUtc);
+    }
+
+    [Fact]
+    public async Task ImportStaging_RechecksActiveDniAndRollsBackTheWholeBatch()
+    {
+        var comite = await CrearComiteAsync();
+        var service = new StagingService(_context);
+        var lote = await CargarCsvAsync(
+            $"DNI,Nombres,Apellidos,Dirección,Comité\n" +
+            $"12345678,Ana,Primera,Calle 1,{comite.Nombre}\n" +
+            $"87654321,Ana,Segunda,Calle 2,{comite.Nombre}");
+        _context.Beneficiarios.Add(CrearBeneficiario(comite.Id, "87654321"));
+        await _context.SaveChangesAsync();
+
+        await Assert.ThrowsAsync<ImportacionCsvException>(
+            () => service.AprobarAsync(lote.Id, "aprobador-1"));
+
+        Assert.Equal(1, await _context.Beneficiarios.CountAsync());
+        Assert.False(await _context.Beneficiarios.AnyAsync(item => item.Dni == "12345678"));
+        Assert.Equal(EstadoLoteImportacion.Cargado,
+            (await _context.LotesImportacion.SingleAsync()).Estado);
+    }
+
+    [Fact]
+    public async Task ImportStaging_RejectsMoreThan500ValidRowsAtomically()
+    {
+        var comite = await CrearComiteAsync();
+        var filas = Enumerable.Range(0, 501)
+            .Select(indice =>
+                $"{20000000 + indice},Nombre {indice},Apellido {indice},Calle,{comite.Nombre}");
+        var contenido = "DNI,Nombres,Apellidos,Dirección,Comité\n"
+            + string.Join('\n', filas);
+        var lote = await CargarCsvAsync(contenido);
+
+        var error = await Assert.ThrowsAsync<ImportacionCsvException>(
+            () => new StagingService(_context).AprobarAsync(lote.Id, "aprobador-1"));
+
+        Assert.Contains("500 beneficiarios", error.Message);
+        Assert.Equal(0, await _context.Beneficiarios.CountAsync());
+        Assert.Equal(EstadoLoteImportacion.Cargado,
+            (await _context.LotesImportacion.SingleAsync()).Estado);
+    }
+
+    [Fact]
+    public async Task ImportStaging_MarksRepeatedDniRowsAsInvalid()
+    {
+        var comite = await CrearComiteAsync();
+        var lote = await CargarCsvAsync(
+            $"DNI;Nombres;Apellidos;Dirección;Comité\n" +
+            $"12345678;Ana;Uno;Calle 1;{comite.Nombre}\n" +
+            $"12345678;Ana;Dos;Calle 2;{comite.Nombre}");
+
+        Assert.Equal(0, lote.FilasValidas);
+        Assert.Equal(2, lote.FilasConError);
+        Assert.All(
+            await _context.FilasImportacionStaging.ToListAsync(),
+            fila => Assert.Contains("repetido", fila.MotivoError, StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task ImportStaging_AcceptsUtf8BomAndTrimmedCaseAccentInsensitiveHeaders()
+    {
+        var comite = await CrearComiteAsync();
+        var lote = await CargarCsvAsync(
+            "\uFEFF DNI , NOMBRES , Apellidos , Direccion , COMITE \n" +
+            $"12345678,Ana,Valida,Calle 1,{comite.Nombre}");
+
+        Assert.Equal(1, lote.FilasValidas);
+        var fila = await _context.FilasImportacionStaging.SingleAsync();
+        Assert.Equal(EstadoFilaImportacion.Valida, fila.Estado);
+    }
+
+    [Fact]
+    public async Task ImportStaging_CommitteeLookupIgnoresCaseAccentsAndOuterSpaces()
+    {
+        var comite = new Comite { Nombre = "Comité Norte" };
+        _context.Comites.Add(comite);
+        await _context.SaveChangesAsync();
+
+        var lote = await CargarCsvAsync(
+            "DNI,Nombres,Apellidos,Dirección,Comité\n" +
+            "12345678,Ana,Valida,Calle 1,  COMITE NORTE  ");
+
+        Assert.Equal(1, lote.FilasValidas);
+        Assert.Equal(comite.Id, (await _context.FilasImportacionStaging.SingleAsync()).ComiteId);
+    }
+
+    [Fact]
+    public async Task ImportStaging_ApprovedBeneficiariesAreQueryableFromANewContext()
+    {
+        var comite = await CrearComiteAsync();
+        var lote = await CargarCsvAsync(
+            $"DNI,Nombres,Apellidos,Dirección,Comité\n" +
+            $"12345678,Ana,Valida,Calle 1,{comite.Nombre}");
+        var resultado = await new StagingService(_context)
+            .AprobarAsync(lote.Id, "aprobador-1");
+        Assert.True(resultado.ImportacionRealizada);
+
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseSqlServer(_connectionString)
+            .Options;
+        await using var contextoConsulta = new AppDbContext(options);
+        var beneficiarios = await new BeneficiarioService(
+            new UnitOfWork(contextoConsulta),
+            new AuditoriaService(contextoConsulta))
+            .ListarAsync(null);
+
+        Assert.Single(beneficiarios);
+        Assert.Equal("12345678", beneficiarios[0].Dni);
+    }
+
+    [Fact]
+    public async Task ImportStaging_ExplainsEmptyAndUnrecognizedCsvFiles()
+    {
+        var service = new StagingService(_context);
+        var archivoVacio = new MemoryStream(Array.Empty<byte>());
+        var errorVacio = await Assert.ThrowsAsync<ImportacionCsvException>(() =>
+            service.CargarAsync(archivoVacio, "vacio.csv", 0, "cargador-1"));
+        var bytesEncabezadosIncorrectos = Encoding.UTF8.GetBytes("Codigo,Nombre\n123,Persona");
+        var errorEncabezados = await Assert.ThrowsAsync<ImportacionCsvException>(() =>
+            service.CargarAsync(
+                new MemoryStream(bytesEncabezadosIncorrectos),
+                "incorrecto.csv",
+                bytesEncabezadosIncorrectos.Length,
+                "cargador-1"));
+
+        Assert.Contains("vacío", errorVacio.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Encabezados no reconocidos", errorEncabezados.Message);
+    }
+
+    [Fact]
+    public async Task ImportarController_DeniesCommitteeLeaders()
+    {
+        var atributo = typeof(ImportarController)
+            .GetCustomAttributes(typeof(AuthorizeAttribute), true)
+            .Cast<AuthorizeAttribute>()
+            .Single();
+        var requisito = new RolesAuthorizationRequirement(atributo.Roles!.Split(','));
+        var dirigente = new AuthorizationHandlerContext(
+            [requisito],
+            CrearPrincipalConRol(IdentityRoles.DirigenteComite),
+            null);
+        var personal = new AuthorizationHandlerContext(
+            [requisito],
+            CrearPrincipalConRol(IdentityRoles.PersonalSubGerencia),
+            null);
+
+        await requisito.HandleAsync(dirigente);
+        await requisito.HandleAsync(personal);
+
+        Assert.False(dirigente.HasSucceeded);
+        Assert.True(personal.HasSucceeded);
     }
 
     [Fact]
@@ -733,6 +937,16 @@ public sealed class DomainServicesTests : IAsyncLifetime
         _context.Comites.Add(comite);
         await _context.SaveChangesAsync();
         return comite;
+    }
+
+    private async Task<LoteImportacion> CargarCsvAsync(string contenido)
+    {
+        var bytes = Encoding.UTF8.GetBytes(contenido);
+        return await new StagingService(_context).CargarAsync(
+            new MemoryStream(bytes),
+            "beneficiarios.csv",
+            bytes.Length,
+            "cargador-1");
     }
 
     private RevalidacionService CrearServicioRevalidacion() =>

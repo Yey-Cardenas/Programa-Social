@@ -59,6 +59,10 @@
                                 <a class="nav-link @(controladorActual == "Alertas" ? "active" : "")"
                                    asp-controller="Alertas" asp-action="Index">Alertas</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(controladorActual == "Importar" ? "active" : "")"
+                                   asp-controller="Importar" asp-action="Index">Importar</a>
+                            </li>
                         }
                         @if (User.IsInRole(IdentityRoles.PersonalSubGerencia)
                             || User.IsInRole(IdentityRoles.DirigenteComite))

@@ -587,6 +587,109 @@ namespace Proyecto.Data.Migrations
                     b.ToTable("Revalidaciones");
                 });
 
+            modelBuilder.Entity("Proyecto.Modules.Staging.Entities.FilaImportacionStaging", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Apellidos")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Comite")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ComiteId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Direccion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Dni")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LoteImportacionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MotivoError")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Nombres")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("NumeroFila")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ComiteId");
+
+                    b.HasIndex("LoteImportacionId", "NumeroFila")
+                        .IsUnique();
+
+                    b.ToTable("FilasImportacionStaging");
+                });
+
+            modelBuilder.Entity("Proyecto.Modules.Staging.Entities.LoteImportacion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("FechaAprobacionUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("FechaCargaUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("FechaDescarteUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("FilasConError")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FilasValidas")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalFilas")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UsuarioAprobacionId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("UsuarioCargaId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("UsuarioDescarteId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Estado", "FechaCargaUtc");
+
+                    b.ToTable("LotesImportacion");
+                });
+
             modelBuilder.Entity("BeneficiarioPrograma", b =>
                 {
                     b.HasOne("Proyecto.Modules.Beneficiarios.Entities.Beneficiario", null)
@@ -745,6 +848,22 @@ namespace Proyecto.Data.Migrations
                     b.Navigation("Beneficiario");
                 });
 
+            modelBuilder.Entity("Proyecto.Modules.Staging.Entities.FilaImportacionStaging", b =>
+                {
+                    b.HasOne("Proyecto.Modules.Beneficiarios.Entities.Comite", null)
+                        .WithMany()
+                        .HasForeignKey("ComiteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Proyecto.Modules.Staging.Entities.LoteImportacion", "LoteImportacion")
+                        .WithMany("Filas")
+                        .HasForeignKey("LoteImportacionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("LoteImportacion");
+                });
+
             modelBuilder.Entity("Proyecto.Modules.Beneficiarios.Entities.Beneficiario", b =>
                 {
                     b.Navigation("HistorialCambios");
@@ -755,6 +874,11 @@ namespace Proyecto.Data.Migrations
                     b.Navigation("Beneficiarios");
 
                     b.Navigation("Dirigentes");
+                });
+
+            modelBuilder.Entity("Proyecto.Modules.Staging.Entities.LoteImportacion", b =>
+                {
+                    b.Navigation("Filas");
                 });
 #pragma warning restore 612, 618
         }

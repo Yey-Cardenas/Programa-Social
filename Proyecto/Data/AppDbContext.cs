@@ -5,6 +5,7 @@ using Proyecto.Modules.Beneficiarios.Entities;
 using Proyecto.Modules.Duplicados.Entities;
 using Proyecto.Modules.Notificaciones.Entities;
 using Proyecto.Modules.Revalidacion.Entities;
+using Proyecto.Modules.Staging.Entities;
 
 namespace Proyecto.Data;
 
@@ -19,6 +20,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<RevalidacionBeneficiario> Revalidaciones => Set<RevalidacionBeneficiario>();
     public DbSet<AlertaDuplicado> AlertasDuplicados => Set<AlertaDuplicado>();
     public DbSet<Notificacion> Notificaciones => Set<Notificacion>();
+    public DbSet<LoteImportacion> LotesImportacion => Set<LoteImportacion>();
+    public DbSet<FilaImportacionStaging> FilasImportacionStaging => Set<FilaImportacionStaging>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -220,5 +223,66 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
 
         modelBuilder.Entity<Notificacion>()
             .HasIndex(notificacion => new { notificacion.Estado, notificacion.CreadaUtc });
+
+        modelBuilder.Entity<LoteImportacion>()
+            .Property(lote => lote.UsuarioCargaId)
+            .HasMaxLength(450)
+            .IsRequired();
+
+        modelBuilder.Entity<LoteImportacion>()
+            .Property(lote => lote.UsuarioAprobacionId)
+            .HasMaxLength(450);
+
+        modelBuilder.Entity<LoteImportacion>()
+            .Property(lote => lote.UsuarioDescarteId)
+            .HasMaxLength(450);
+
+        modelBuilder.Entity<LoteImportacion>()
+            .HasIndex(lote => new { lote.Estado, lote.FechaCargaUtc });
+
+        modelBuilder.Entity<FilaImportacionStaging>()
+            .Property(fila => fila.Dni)
+            .HasColumnType("nvarchar(max)")
+            .IsRequired();
+
+        modelBuilder.Entity<FilaImportacionStaging>()
+            .Property(fila => fila.Nombres)
+            .HasColumnType("nvarchar(max)")
+            .IsRequired();
+
+        modelBuilder.Entity<FilaImportacionStaging>()
+            .Property(fila => fila.Apellidos)
+            .HasColumnType("nvarchar(max)")
+            .IsRequired();
+
+        modelBuilder.Entity<FilaImportacionStaging>()
+            .Property(fila => fila.Direccion)
+            .HasColumnType("nvarchar(max)")
+            .IsRequired();
+
+        modelBuilder.Entity<FilaImportacionStaging>()
+            .Property(fila => fila.Comite)
+            .HasColumnType("nvarchar(max)")
+            .IsRequired();
+
+        modelBuilder.Entity<FilaImportacionStaging>()
+            .Property(fila => fila.MotivoError)
+            .HasMaxLength(2000);
+
+        modelBuilder.Entity<FilaImportacionStaging>()
+            .HasIndex(fila => new { fila.LoteImportacionId, fila.NumeroFila })
+            .IsUnique();
+
+        modelBuilder.Entity<FilaImportacionStaging>()
+            .HasOne(fila => fila.LoteImportacion)
+            .WithMany(lote => lote.Filas)
+            .HasForeignKey(fila => fila.LoteImportacionId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<FilaImportacionStaging>()
+            .HasOne<Comite>()
+            .WithMany()
+            .HasForeignKey(fila => fila.ComiteId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
