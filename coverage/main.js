@@ -291,55 +291,107 @@ var assemblies = [
     "name": "Proyecto",
     "classes": [
       { "name": "AspNetCoreGeneratedDocument.Views__ViewStart", "rp": "Proyecto_Views__ViewStart.html", "cl": 0, "ucl": 1, "cal": 1, "tl": 3, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "AspNetCoreGeneratedDocument.Views_Account_AccessDenied", "rp": "Proyecto_Views_Account_AccessDenied.html", "cl": 0, "ucl": 1, "cal": 1, "tl": 11, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "AspNetCoreGeneratedDocument.Views_Account_ChangePassword", "rp": "Proyecto_Views_Account_ChangePassword.html", "cl": 0, "ucl": 1, "cal": 1, "tl": 40, "cb": 0, "tb": 4, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "AspNetCoreGeneratedDocument.Views_Account_Login", "rp": "Proyecto_Views_Account_Login.html", "cl": 0, "ucl": 1, "cal": 1, "tl": 31, "cb": 0, "tb": 4, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "AspNetCoreGeneratedDocument.Views_Beneficiarios_Create", "rp": "Proyecto_Views_Beneficiarios_Create.html", "cl": 0, "ucl": 1, "cal": 1, "tl": 52, "cb": 0, "tb": 4, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "AspNetCoreGeneratedDocument.Views_Alertas_Index", "rp": "Proyecto_Views_Alertas_Index.html", "cl": 0, "ucl": 37, "cal": 37, "tl": 80, "cb": 0, "tb": 28, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "AspNetCoreGeneratedDocument.Views_Beneficiarios_Create", "rp": "Proyecto_Views_Beneficiarios_Create.html", "cl": 0, "ucl": 1, "cal": 1, "tl": 60, "cb": 0, "tb": 4, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "AspNetCoreGeneratedDocument.Views_Beneficiarios_Edit", "rp": "Proyecto_Views_Beneficiarios_Edit.html", "cl": 0, "ucl": 9, "cal": 9, "tl": 75, "cb": 0, "tb": 20, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "AspNetCoreGeneratedDocument.Views_Beneficiarios_Historial", "rp": "Proyecto_Views_Beneficiarios_Historial.html", "cl": 0, "ucl": 17, "cal": 17, "tl": 38, "cb": 0, "tb": 10, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "AspNetCoreGeneratedDocument.Views_Beneficiarios_Index", "rp": "Proyecto_Views_Beneficiarios_Index.html", "cl": 0, "ucl": 35, "cal": 35, "tl": 86, "cb": 0, "tb": 48, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "AspNetCoreGeneratedDocument.Views_Home_Index", "rp": "Proyecto_Views_Home_Index.html", "cl": 0, "ucl": 10, "cal": 10, "tl": 34, "cb": 0, "tb": 8, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "AspNetCoreGeneratedDocument.Views_Comites_Create", "rp": "Proyecto_Views_Comites_Create.html", "cl": 0, "ucl": 1, "cal": 1, "tl": 30, "cb": 0, "tb": 4, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "AspNetCoreGeneratedDocument.Views_Comites_Edit", "rp": "Proyecto_Views_Comites_Edit.html", "cl": 0, "ucl": 2, "cal": 2, "tl": 30, "cb": 0, "tb": 6, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "AspNetCoreGeneratedDocument.Views_Comites_Index", "rp": "Proyecto_Views_Comites_Index.html", "cl": 0, "ucl": 28, "cal": 28, "tl": 66, "cb": 0, "tb": 30, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "AspNetCoreGeneratedDocument.Views_Dirigentes_Create", "rp": "Proyecto_Views_Dirigentes_Create.html", "cl": 0, "ucl": 1, "cal": 1, "tl": 43, "cb": 0, "tb": 4, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "AspNetCoreGeneratedDocument.Views_Dirigentes_Index", "rp": "Proyecto_Views_Dirigentes_Index.html", "cl": 0, "ucl": 41, "cal": 41, "tl": 81, "cb": 0, "tb": 38, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "AspNetCoreGeneratedDocument.Views_Home_Index", "rp": "Proyecto_Views_Home_Index.html", "cl": 0, "ucl": 43, "cal": 43, "tl": 173, "cb": 0, "tb": 32, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "AspNetCoreGeneratedDocument.Views_Home_Privacy", "rp": "Proyecto_Views_Home_Privacy.html", "cl": 0, "ucl": 2, "cal": 2, "tl": 6, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "AspNetCoreGeneratedDocument.Views_Shared__Layout", "rp": "Proyecto_Views_Shared__Layout.html", "cl": 0, "ucl": 19, "cal": 19, "tl": 75, "cb": 0, "tb": 54, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "AspNetCoreGeneratedDocument.Views_Importar_Index", "rp": "Proyecto_Views_Importar_Index.html", "cl": 0, "ucl": 23, "cal": 23, "tl": 73, "cb": 0, "tb": 14, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "AspNetCoreGeneratedDocument.Views_Importar_Lote", "rp": "Proyecto_Views_Importar_Lote.html", "cl": 0, "ucl": 86, "cal": 86, "tl": 175, "cb": 0, "tb": 76, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "AspNetCoreGeneratedDocument.Views_Notificaciones_Index", "rp": "Proyecto_Views_Notificaciones_Index.html", "cl": 0, "ucl": 36, "cal": 36, "tl": 65, "cb": 0, "tb": 32, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "AspNetCoreGeneratedDocument.Views_Offline_Pendientes", "rp": "Proyecto_Views_Offline_Pendientes.html", "cl": 0, "ucl": 1, "cal": 1, "tl": 16, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "AspNetCoreGeneratedDocument.Views_Reportes_Cobertura", "rp": "Proyecto_Views_Reportes_Cobertura.html", "cl": 0, "ucl": 34, "cal": 34, "tl": 101, "cb": 0, "tb": 32, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "AspNetCoreGeneratedDocument.Views_Revalidacion_Index", "rp": "Proyecto_Views_Revalidacion_Index.html", "cl": 0, "ucl": 47, "cal": 47, "tl": 108, "cb": 0, "tb": 38, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "AspNetCoreGeneratedDocument.Views_Shared__Layout", "rp": "Proyecto_Views_Shared__Layout.html", "cl": 0, "ucl": 32, "cal": 32, "tl": 147, "cb": 0, "tb": 118, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "AspNetCoreGeneratedDocument.Views_Shared_Error", "rp": "Proyecto_Views_Shared_Error.html", "cl": 0, "ucl": 5, "cal": 5, "tl": 25, "cb": 0, "tb": 2, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Program", "rp": "Proyecto_Program.html", "cl": 0, "ucl": 49, "cal": 49, "tl": 84, "cb": 0, "tb": 8, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Proyecto.Controllers.AccountController", "rp": "Proyecto_AccountController.html", "cl": 0, "ucl": 23, "cal": 23, "tl": 62, "cb": 0, "tb": 6, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Proyecto.Controllers.BeneficiariosApiController", "rp": "Proyecto_BeneficiariosApiController.html", "cl": 0, "ucl": 112, "cal": 112, "tl": 204, "cb": 0, "tb": 36, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Proyecto.Controllers.BeneficiariosController", "rp": "Proyecto_BeneficiariosController.html", "cl": 0, "ucl": 239, "cal": 239, "tl": 341, "cb": 0, "tb": 58, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Proyecto.Controllers.HomeController", "rp": "Proyecto_HomeController.html", "cl": 0, "ucl": 30, "cal": 30, "tl": 51, "cb": 0, "tb": 4, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Proyecto.Controllers.LoginViewModel", "rp": "Proyecto_LoginViewModel.html", "cl": 0, "ucl": 3, "cal": 3, "tl": 62, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Proyecto.Data.AppDbContext", "rp": "Proyecto_AppDbContext.html", "cl": 60, "ucl": 1, "cal": 61, "tl": 86, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Program", "rp": "Proyecto_Program.html", "cl": 0, "ucl": 67, "cal": 67, "tl": 106, "cb": 0, "tb": 8, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Controllers.AccountController", "rp": "Proyecto_AccountController.html", "cl": 64, "ucl": 37, "cal": 101, "tl": 182, "cb": 17, "tb": 30, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Controllers.AlertasController", "rp": "Proyecto_AlertasController.html", "cl": 0, "ucl": 26, "cal": 26, "tl": 62, "cb": 0, "tb": 4, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Controllers.BeneficiariosApiController", "rp": "Proyecto_BeneficiariosApiController.html", "cl": 94, "ucl": 62, "cal": 156, "tl": 260, "cb": 18, "tb": 46, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Controllers.BeneficiariosController", "rp": "Proyecto_BeneficiariosController.html", "cl": 0, "ucl": 229, "cal": 229, "tl": 328, "cb": 0, "tb": 56, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Controllers.ChangePasswordViewModel", "rp": "Proyecto_ChangePasswordViewModel.html", "cl": 0, "ucl": 3, "cal": 3, "tl": 182, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Controllers.ComitesController", "rp": "Proyecto_ComitesController.html", "cl": 0, "ucl": 105, "cal": 105, "tl": 176, "cb": 0, "tb": 28, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Controllers.DirigentesController", "rp": "Proyecto_DirigentesController.html", "cl": 0, "ucl": 105, "cal": 105, "tl": 163, "cb": 0, "tb": 24, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Controllers.HomeController", "rp": "Proyecto_HomeController.html", "cl": 14, "ucl": 58, "cal": 72, "tl": 102, "cb": 2, "tb": 26, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Controllers.ImportarController", "rp": "Proyecto_ImportarController.html", "cl": 0, "ucl": 91, "cal": 91, "tl": 140, "cb": 0, "tb": 22, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Controllers.LoginViewModel", "rp": "Proyecto_LoginViewModel.html", "cl": 3, "ucl": 0, "cal": 3, "tl": 182, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Controllers.NotificacionesController", "rp": "Proyecto_NotificacionesController.html", "cl": 0, "ucl": 44, "cal": 44, "tl": 72, "cb": 0, "tb": 20, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Controllers.OfflineController", "rp": "Proyecto_OfflineController.html", "cl": 0, "ucl": 1, "cal": 1, "tl": 11, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Controllers.ReportesController", "rp": "Proyecto_ReportesController.html", "cl": 57, "ucl": 16, "cal": 73, "tl": 115, "cb": 13, "tb": 22, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Controllers.RevalidacionController", "rp": "Proyecto_RevalidacionController.html", "cl": 0, "ucl": 109, "cal": 109, "tl": 167, "cb": 0, "tb": 38, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Data.AppDbContext", "rp": "Proyecto_AppDbContext.html", "cl": 217, "ucl": 0, "cal": 217, "tl": 288, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Proyecto.Data.AppDbContextFactory", "rp": "Proyecto_AppDbContextFactory.html", "cl": 0, "ucl": 19, "cal": 19, "tl": 32, "cb": 0, "tb": 4, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Proyecto.Data.Repository\u003CT\u003E", "rp": "Proyecto_Repository_1.html", "cl": 7, "ucl": 1, "cal": 8, "tl": 36, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Data.Repository\u003CT\u003E", "rp": "Proyecto_Repository_1.html", "cl": 6, "ucl": 2, "cal": 8, "tl": 36, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Proyecto.Data.UnitOfWork", "rp": "Proyecto_UnitOfWork.html", "cl": 12, "ucl": 0, "cal": 12, "tl": 30, "cb": 2, "tb": 2, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Proyecto.Models.ErrorViewModel", "rp": "Proyecto_ErrorViewModel.html", "cl": 0, "ucl": 2, "cal": 2, "tl": 9, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Proyecto.Modules.Autenticacion.ComiteAccessHandler", "rp": "Proyecto_ComiteAccessHandler.html", "cl": 12, "ucl": 2, "cal": 14, "tl": 28, "cb": 6, "tb": 8, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Proyecto.Modules.Autenticacion.Entities.ApplicationUser", "rp": "Proyecto_ApplicationUser.html", "cl": 1, "ucl": 1, "cal": 2, "tl": 10, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Autenticacion.Entities.ApplicationUser", "rp": "Proyecto_ApplicationUser.html", "cl": 5, "ucl": 3, "cal": 8, "tl": 16, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Autenticacion.Filters.AccountStateFilter", "rp": "Proyecto_AccountStateFilter.html", "cl": 0, "ucl": 28, "cal": 28, "tl": 46, "cb": 0, "tb": 20, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Autenticacion.Models.DirigenteCreateViewModel", "rp": "Proyecto_DirigenteCreateViewModel.html", "cl": 0, "ucl": 4, "cal": 4, "tl": 21, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Proyecto.Modules.Autenticacion.RoleSeeder", "rp": "Proyecto_RoleSeeder.html", "cl": 14, "ucl": 6, "cal": 20, "tl": 32, "cb": 4, "tb": 6, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Autenticacion.Services.CrearDirigenteResultado", "rp": "Proyecto_CrearDirigenteResultado.html", "cl": 4, "ucl": 0, "cal": 4, "tl": 210, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Autenticacion.Services.DirigenteAccountService", "rp": "Proyecto_DirigenteAccountService.html", "cl": 59, "ucl": 76, "cal": 135, "tl": 210, "cb": 12, "tb": 30, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Autenticacion.Services.RestablecerContrasenaResultado", "rp": "Proyecto_RestablecerContrasenaResultado.html", "cl": 0, "ucl": 3, "cal": 3, "tl": 210, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Proyecto.Modules.Beneficiarios.Data.DevelopmentDataSeeder", "rp": "Proyecto_DevelopmentDataSeeder.html", "cl": 0, "ucl": 146, "cal": 146, "tl": 189, "cb": 0, "tb": 32, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Proyecto.Modules.Beneficiarios.Entities.Beneficiario", "rp": "Proyecto_Beneficiario.html", "cl": 10, "ucl": 0, "cal": 10, "tl": 15, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Proyecto.Modules.Beneficiarios.Entities.Comite", "rp": "Proyecto_Comite.html", "cl": 4, "ucl": 0, "cal": 4, "tl": 11, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Beneficiarios.Entities.Beneficiario", "rp": "Proyecto_Beneficiario.html", "cl": 11, "ucl": 0, "cal": 11, "tl": 16, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Beneficiarios.Entities.Comite", "rp": "Proyecto_Comite.html", "cl": 5, "ucl": 4, "cal": 9, "tl": 16, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Proyecto.Modules.Beneficiarios.Entities.HistorialCambio", "rp": "Proyecto_HistorialCambio.html", "cl": 6, "ucl": 1, "cal": 7, "tl": 12, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Proyecto.Modules.Beneficiarios.Entities.Programa", "rp": "Proyecto_Programa.html", "cl": 0, "ucl": 3, "cal": 3, "tl": 8, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Proyecto.Modules.Beneficiarios.Models.BeneficiarioDto", "rp": "Proyecto_BeneficiarioDto.html", "cl": 0, "ucl": 8, "cal": 8, "tl": 38, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Beneficiarios.Entities.Programa", "rp": "Proyecto_Programa.html", "cl": 3, "ucl": 0, "cal": 3, "tl": 8, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Beneficiarios.Entities.RegistroOfflineBeneficiario", "rp": "Proyecto_RegistroOfflineBeneficiario.html", "cl": 6, "ucl": 1, "cal": 7, "tl": 12, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Beneficiarios.Models.BeneficiarioDto", "rp": "Proyecto_BeneficiarioDto.html", "cl": 8, "ucl": 0, "cal": 8, "tl": 38, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Proyecto.Modules.Beneficiarios.Models.BeneficiarioFormViewModel", "rp": "Proyecto_BeneficiarioFormViewModel.html", "cl": 0, "ucl": 2, "cal": 2, "tl": 33, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Proyecto.Modules.Beneficiarios.Models.BeneficiarioInactivarDto", "rp": "Proyecto_BeneficiarioInactivarDto.html", "cl": 0, "ucl": 1, "cal": 1, "tl": 38, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Proyecto.Modules.Beneficiarios.Models.BeneficiariosIndexViewModel", "rp": "Proyecto_BeneficiariosIndexViewModel.html", "cl": 0, "ucl": 5, "cal": 5, "tl": 33, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Proyecto.Modules.Beneficiarios.Models.HistorialBeneficiarioViewModel", "rp": "Proyecto_HistorialBeneficiarioViewModel.html", "cl": 0, "ucl": 2, "cal": 2, "tl": 33, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Proyecto.Modules.Beneficiarios.Models.HistorialCambioViewModel", "rp": "Proyecto_HistorialCambioViewModel.html", "cl": 0, "ucl": 4, "cal": 4, "tl": 33, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Proyecto.Modules.Beneficiarios.Models.ResumenBeneficiariosViewModel", "rp": "Proyecto_ResumenBeneficiariosViewModel.html", "cl": 0, "ucl": 2, "cal": 2, "tl": 13, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Proyecto.Modules.Beneficiarios.Models.ResumenComiteViewModel", "rp": "Proyecto_ResumenComiteViewModel.html", "cl": 0, "ucl": 2, "cal": 2, "tl": 13, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Proyecto.Modules.Beneficiarios.Services.BeneficiarioService", "rp": "Proyecto_BeneficiarioService.html", "cl": 85, "ucl": 32, "cal": 117, "tl": 189, "cb": 21, "tb": 44, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Beneficiarios.Models.ResumenBeneficiariosViewModel", "rp": "Proyecto_ResumenBeneficiariosViewModel.html", "cl": 3, "ucl": 0, "cal": 3, "tl": 14, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Beneficiarios.Models.ResumenComiteViewModel", "rp": "Proyecto_ResumenComiteViewModel.html", "cl": 0, "ucl": 2, "cal": 2, "tl": 14, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Beneficiarios.Services.BeneficiarioService", "rp": "Proyecto_BeneficiarioService.html", "cl": 121, "ucl": 32, "cal": 153, "tl": 229, "cb": 25, "tb": 48, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Comites.Models.ComiteFormViewModel", "rp": "Proyecto_ComiteFormViewModel.html", "cl": 0, "ucl": 1, "cal": 1, "tl": 10, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Duplicados.Entities.AlertaDuplicado", "rp": "Proyecto_AlertaDuplicado.html", "cl": 14, "ucl": 0, "cal": 14, "tl": 28, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Duplicados.Services.AlertasDuplicadosService", "rp": "Proyecto_AlertasDuplicadosService.html", "cl": 25, "ucl": 7, "cal": 32, "tl": 61, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Proyecto.Modules.Duplicados.Services.DuplicateDetectionService", "rp": "Proyecto_DuplicateDetectionService.html", "cl": 17, "ucl": 2, "cal": 19, "tl": 38, "cb": 8, "tb": 10, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Notificaciones.Entities.Notificacion", "rp": "Proyecto_Notificacion.html", "cl": 12, "ucl": 0, "cal": 12, "tl": 20, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Proyecto.Modules.Notificaciones.Entities.NotificacionPendiente", "rp": "Proyecto_NotificacionPendiente.html", "cl": 3, "ucl": 1, "cal": 4, "tl": 6, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Notificaciones.Models.NotificacionesIndexViewModel", "rp": "Proyecto_NotificacionesIndexViewModel.html", "cl": 0, "ucl": 1, "cal": 1, "tl": 8, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Notificaciones.Services.NotificacionesService", "rp": "Proyecto_NotificacionesService.html", "cl": 102, "ucl": 15, "cal": 117, "tl": 154, "cb": 23, "tb": 26, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Proyecto.Modules.Notificaciones.Services.NotificacionService", "rp": "Proyecto_NotificacionService.html", "cl": 5, "ucl": 2, "cal": 7, "tl": 18, "cb": 1, "tb": 2, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Proyecto.Modules.Reportes.Services.ReportesService", "rp": "Proyecto_ReportesService.html", "cl": 4, "ucl": 0, "cal": 4, "tl": 14, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Proyecto.Modules.Revalidacion.Entities.RevalidacionBeneficiario", "rp": "Proyecto_RevalidacionBeneficiario.html", "cl": 4, "ucl": 2, "cal": 6, "tl": 13, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Proyecto.Modules.Revalidacion.Services.RevalidacionService", "rp": "Proyecto_RevalidacionService.html", "cl": 4, "ucl": 0, "cal": 4, "tl": 14, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Proyecto.Modules.Staging.Entities.RegistroStaging", "rp": "Proyecto_RegistroStaging.html", "cl": 1, "ucl": 0, "cal": 1, "tl": 3, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "Proyecto.Modules.Staging.Services.StagingService", "rp": "Proyecto_StagingService.html", "cl": 18, "ucl": 0, "cal": 18, "tl": 57, "cb": 6, "tb": 6, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Notificaciones.Services.NotificadorSimulado", "rp": "Proyecto_NotificadorSimulado.html", "cl": 0, "ucl": 13, "cal": 13, "tl": 25, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Reportes.Models.CoberturaComite", "rp": "Proyecto_CoberturaComite.html", "cl": 5, "ucl": 0, "cal": 5, "tl": 28, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Reportes.Models.CoberturaPrograma", "rp": "Proyecto_CoberturaPrograma.html", "cl": 4, "ucl": 1, "cal": 5, "tl": 28, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Reportes.Models.CoberturaReporte", "rp": "Proyecto_CoberturaReporte.html", "cl": 3, "ucl": 0, "cal": 3, "tl": 28, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Reportes.Models.CoberturaViewModel", "rp": "Proyecto_CoberturaViewModel.html", "cl": 5, "ucl": 0, "cal": 5, "tl": 28, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Reportes.Services.ReportesService", "rp": "Proyecto_ReportesService.html", "cl": 63, "ucl": 0, "cal": 63, "tl": 82, "cb": 8, "tb": 10, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Revalidacion.Entities.RevalidacionBeneficiario", "rp": "Proyecto_RevalidacionBeneficiario.html", "cl": 7, "ucl": 0, "cal": 7, "tl": 14, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Revalidacion.Models.RevalidacionIndexViewModel", "rp": "Proyecto_RevalidacionIndexViewModel.html", "cl": 0, "ucl": 8, "cal": 8, "tl": 17, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Revalidacion.Services.RevalidacionBackgroundService", "rp": "Proyecto_RevalidacionBackgroundService.html", "cl": 0, "ucl": 30, "cal": 30, "tl": 45, "cb": 0, "tb": 4, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Revalidacion.Services.RevalidacionService", "rp": "Proyecto_RevalidacionService.html", "cl": 119, "ucl": 67, "cal": 186, "tl": 244, "cb": 16, "tb": 32, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Staging.Entities.FilaImportacionStaging", "rp": "Proyecto_FilaImportacionStaging.html", "cl": 10, "ucl": 2, "cal": 12, "tl": 17, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Staging.Entities.LoteImportacion", "rp": "Proyecto_LoteImportacion.html", "cl": 12, "ucl": 0, "cal": 12, "tl": 17, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Staging.Entities.RegistroStaging", "rp": "Proyecto_RegistroStaging.html", "cl": 9, "ucl": 0, "cal": 9, "tl": 11, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Staging.Models.ImportacionIndexViewModel", "rp": "Proyecto_ImportacionIndexViewModel.html", "cl": 0, "ucl": 1, "cal": 1, "tl": 8, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Staging.Models.ImportacionLoteViewModel", "rp": "Proyecto_ImportacionLoteViewModel.html", "cl": 0, "ucl": 5, "cal": 5, "tl": 12, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Staging.Models.ResultadoAprobacionImportacion", "rp": "Proyecto_ResultadoAprobacionImportacion.html", "cl": 5, "ucl": 1, "cal": 6, "tl": 10, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Staging.Services.ImportacionCsvException", "rp": "Proyecto_ImportacionCsvException.html", "cl": 1, "ucl": 0, "cal": 1, "tl": 3, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Staging.Services.ImportacionCsvParser", "rp": "Proyecto_ImportacionCsvParser.html", "cl": 118, "ucl": 57, "cal": 175, "tl": 239, "cb": 54, "tb": 88, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Staging.Services.ImportacionTexto", "rp": "Proyecto_ImportacionTexto.html", "cl": 12, "ucl": 0, "cal": 12, "tl": 22, "cb": 4, "tb": 4, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Modules.Staging.Services.StagingService", "rp": "Proyecto_StagingService.html", "cl": 233, "ucl": 62, "cal": 295, "tl": 442, "cb": 46, "tb": 68, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Proyecto.Shared.Auditoria.AuditEntry", "rp": "Proyecto_AuditEntry.html", "cl": 5, "ucl": 0, "cal": 5, "tl": 7, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "Proyecto.Shared.Auditoria.AuditoriaService", "rp": "Proyecto_AuditoriaService.html", "cl": 13, "ucl": 0, "cal": 13, "tl": 24, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "System.Text.RegularExpressions.Generated", "rp": "Proyecto_Generated.html", "cl": 22, "ucl": 36, "cal": 58, "tl": 155, "cb": 4, "tb": 36, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "System.Text.RegularExpressions.Generated.\u003CRegexGenerator_g\u003EFA205A7E187925CA03950D75CB0E7E8ABB771D60009A592E636AAE3EC747AA430__DniValido_0", "rp": "Proyecto__RegexGenerator_g_FA205A7E187925CA03950D760009A592E636AAE3EC747AA430__DniValido_0.html", "cl": 20, "ucl": 36, "cal": 56, "tl": 141, "cb": 3, "tb": 34, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "Proyecto.Shared.PwaStaticFiles", "rp": "Proyecto_PwaStaticFiles.html", "cl": 5, "ucl": 0, "cal": 5, "tl": 13, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "System.Text.RegularExpressions.Generated", "rp": "Proyecto_Generated.html", "cl": 91, "ucl": 17, "cal": 108, "tl": 272, "cb": 40, "tb": 50, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "System.Text.RegularExpressions.Generated.\u003CRegexGenerator_g\u003EFA205A7E187925CA03950D75CB0E7E8ABB771D60009A592E636AAE3EC747AA430__ControlCharacters_1", "rp": "Proyecto__RegexGenerator_g_FA205A7E187925CA03950D72E636AAE3EC747AA430__ControlCharacters_1.html", "cl": 24, "ucl": 8, "cal": 32, "tl": 229, "cb": 4, "tb": 6, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "System.Text.RegularExpressions.Generated.\u003CRegexGenerator_g\u003EFA205A7E187925CA03950D75CB0E7E8ABB771D60009A592E636AAE3EC747AA430__DniValido_0", "rp": "Proyecto__RegexGenerator_g_FA205A7E187925CA03950D760009A592E636AAE3EC747AA430__DniValido_0.html", "cl": 51, "ucl": 5, "cal": 56, "tl": 160, "cb": 29, "tb": 34, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
     ]},
 ];
 
@@ -354,25 +406,55 @@ var riskHotspotMetrics = [
 
 var riskHotspots = [
   {
+    "assembly": "Proyecto", "class": "AspNetCoreGeneratedDocument.Views_Shared__Layout", "reportPath": "Proyecto_Views_Shared__Layout.html", "methodName": "\u003CExecuteAsync()", "methodShortName": "\u003CExecuteAsync()", "fileIndex": 0, "line": 41,
+    "metrics": [
+      { "value": 10920, "exceeded": true },
+      { "value": 104, "exceeded": true },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "AspNetCoreGeneratedDocument.Views_Importar_Lote", "reportPath": "Proyecto_Views_Importar_Lote.html", "methodName": "ExecuteAsync()", "methodShortName": "ExecuteAsync()", "fileIndex": 0, "line": 4,
+    "metrics": [
+      { "value": 3906, "exceeded": true },
+      { "value": 62, "exceeded": true },
+    ]},
+  {
     "assembly": "Proyecto", "class": "AspNetCoreGeneratedDocument.Views_Beneficiarios_Index", "reportPath": "Proyecto_Views_Beneficiarios_Index.html", "methodName": "ExecuteAsync()", "methodShortName": "ExecuteAsync()", "fileIndex": 0, "line": 3,
     "metrics": [
       { "value": 1980, "exceeded": true },
       { "value": 44, "exceeded": true },
     ]},
   {
-    "assembly": "Proyecto", "class": "AspNetCoreGeneratedDocument.Views_Shared__Layout", "reportPath": "Proyecto_Views_Shared__Layout.html", "methodName": "\u003CExecuteAsync()", "methodShortName": "\u003CExecuteAsync()", "fileIndex": 0, "line": 35,
+    "assembly": "Proyecto", "class": "AspNetCoreGeneratedDocument.Views_Dirigentes_Index", "reportPath": "Proyecto_Views_Dirigentes_Index.html", "methodName": "ExecuteAsync()", "methodShortName": "ExecuteAsync()", "fileIndex": 0, "line": 3,
     "metrics": [
-      { "value": 1980, "exceeded": true },
-      { "value": 44, "exceeded": true },
+      { "value": 1482, "exceeded": true },
+      { "value": 38, "exceeded": true },
     ]},
   {
-    "assembly": "Proyecto", "class": "System.Text.RegularExpressions.Generated", "reportPath": "Proyecto_Generated.html", "methodName": "TryMatchAtCurrentPosition(System.ReadOnlySpan\u00601\u003CSystem.Char\u003E)", "methodShortName": "TryMatchAtCurrentPosition(...)", "fileIndex": 0, "line": 102,
+    "assembly": "Proyecto", "class": "AspNetCoreGeneratedDocument.Views_Home_Index", "reportPath": "Proyecto_Views_Home_Index.html", "methodName": "ExecuteAsync()", "methodShortName": "ExecuteAsync()", "fileIndex": 0, "line": 3,
     "metrics": [
-      { "value": 702, "exceeded": true },
-      { "value": 26, "exceeded": true },
+      { "value": 1056, "exceeded": true },
+      { "value": 32, "exceeded": true },
     ]},
   {
-    "assembly": "Proyecto", "class": "System.Text.RegularExpressions.Generated.\u003CRegexGenerator_g\u003EFA205A7E187925CA03950D75CB0E7E8ABB771D60009A592E636AAE3EC747AA430__DniValido_0", "reportPath": "Proyecto__RegexGenerator_g_FA205A7E187925CA03950D760009A592E636AAE3EC747AA430__DniValido_0.html", "methodName": "TryMatchAtCurrentPosition(System.ReadOnlySpan\u00601\u003CSystem.Char\u003E)", "methodShortName": "TryMatchAtCurrentPosition(...)", "fileIndex": 0, "line": 102,
+    "assembly": "Proyecto", "class": "AspNetCoreGeneratedDocument.Views_Notificaciones_Index", "reportPath": "Proyecto_Views_Notificaciones_Index.html", "methodName": "ExecuteAsync()", "methodShortName": "ExecuteAsync()", "fileIndex": 0, "line": 4,
+    "metrics": [
+      { "value": 1056, "exceeded": true },
+      { "value": 32, "exceeded": true },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "AspNetCoreGeneratedDocument.Views_Comites_Index", "reportPath": "Proyecto_Views_Comites_Index.html", "methodName": "ExecuteAsync()", "methodShortName": "ExecuteAsync()", "fileIndex": 0, "line": 3,
+    "metrics": [
+      { "value": 930, "exceeded": true },
+      { "value": 30, "exceeded": true },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "AspNetCoreGeneratedDocument.Views_Alertas_Index", "reportPath": "Proyecto_Views_Alertas_Index.html", "methodName": "ExecuteAsync()", "methodShortName": "ExecuteAsync()", "fileIndex": 0, "line": 4,
+    "metrics": [
+      { "value": 812, "exceeded": true },
+      { "value": 28, "exceeded": true },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "AspNetCoreGeneratedDocument.Views_Revalidacion_Index", "reportPath": "Proyecto_Views_Revalidacion_Index.html", "methodName": "ExecuteAsync()", "methodShortName": "ExecuteAsync()", "fileIndex": 0, "line": 4,
     "metrics": [
       { "value": 702, "exceeded": true },
       { "value": 26, "exceeded": true },
@@ -384,10 +466,52 @@ var riskHotspots = [
       { "value": 20, "exceeded": true },
     ]},
   {
+    "assembly": "Proyecto", "class": "Proyecto.Modules.Autenticacion.Filters.AccountStateFilter", "reportPath": "Proyecto_AccountStateFilter.html", "methodName": "OnActionExecutionAsync()", "methodShortName": "OnActionExecutionAsync()", "fileIndex": 0, "line": 15,
+    "metrics": [
+      { "value": 420, "exceeded": true },
+      { "value": 20, "exceeded": true },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "AspNetCoreGeneratedDocument.Views_Reportes_Cobertura", "reportPath": "Proyecto_Views_Reportes_Cobertura.html", "methodName": "ExecuteAsync()", "methodShortName": "ExecuteAsync()", "fileIndex": 0, "line": 3,
+    "metrics": [
+      { "value": 342, "exceeded": true },
+      { "value": 18, "exceeded": true },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.HomeController", "reportPath": "Proyecto_HomeController.html", "methodName": "Index()", "methodShortName": "Index()", "fileIndex": 0, "line": 21,
+    "metrics": [
+      { "value": 281, "exceeded": true },
+      { "value": 22, "exceeded": true },
+    ]},
+  {
     "assembly": "Proyecto", "class": "Proyecto.Modules.Beneficiarios.Data.DevelopmentDataSeeder", "reportPath": "Proyecto_DevelopmentDataSeeder.html", "methodName": "SeedAsync()", "methodShortName": "SeedAsync()", "fileIndex": 0, "line": 29,
     "metrics": [
       { "value": 272, "exceeded": true },
       { "value": 16, "exceeded": true },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Modules.Staging.Services.ImportacionCsvParser", "reportPath": "Proyecto_ImportacionCsvParser.html", "methodName": "ParsearRegistros(System.String,System.Char)", "methodShortName": "ParsearRegistros(...)", "fileIndex": 0, "line": 139,
+    "metrics": [
+      { "value": 248, "exceeded": true },
+      { "value": 48, "exceeded": true },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "AspNetCoreGeneratedDocument.Views_Importar_Index", "reportPath": "Proyecto_Views_Importar_Index.html", "methodName": "ExecuteAsync()", "methodShortName": "ExecuteAsync()", "fileIndex": 0, "line": 4,
+    "metrics": [
+      { "value": 210, "exceeded": true },
+      { "value": 14, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "AspNetCoreGeneratedDocument.Views_Importar_Lote", "reportPath": "Proyecto_Views_Importar_Lote.html", "methodName": "\u003CExecuteAsync()", "methodShortName": "\u003CExecuteAsync()", "fileIndex": 0, "line": 56,
+    "metrics": [
+      { "value": 210, "exceeded": true },
+      { "value": 14, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "AspNetCoreGeneratedDocument.Views_Reportes_Cobertura", "reportPath": "Proyecto_Views_Reportes_Cobertura.html", "methodName": "\u003CExecuteAsync()", "methodShortName": "\u003CExecuteAsync()", "fileIndex": 0, "line": 25,
+    "metrics": [
+      { "value": 210, "exceeded": true },
+      { "value": 14, "exceeded": false },
     ]},
   {
     "assembly": "Proyecto", "class": "Proyecto.Modules.Beneficiarios.Data.DevelopmentDataSeeder", "reportPath": "Proyecto_DevelopmentDataSeeder.html", "methodName": "CrearUsuarioAsync()", "methodShortName": "CrearUsuarioAsync()", "fileIndex": 0, "line": 146,
@@ -396,7 +520,13 @@ var riskHotspots = [
       { "value": 14, "exceeded": false },
     ]},
   {
-    "assembly": "Proyecto", "class": "Proyecto.Controllers.BeneficiariosController", "reportPath": "Proyecto_BeneficiariosController.html", "methodName": "Edit()", "methodShortName": "Edit()", "fileIndex": 0, "line": 156,
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.BeneficiariosController", "reportPath": "Proyecto_BeneficiariosController.html", "methodName": "Edit()", "methodShortName": "Edit()", "fileIndex": 0, "line": 143,
+    "metrics": [
+      { "value": 156, "exceeded": true },
+      { "value": 12, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.DirigentesController", "reportPath": "Proyecto_DirigentesController.html", "methodName": "Create()", "methodShortName": "Create()", "fileIndex": 0, "line": 46,
     "metrics": [
       { "value": 156, "exceeded": true },
       { "value": 12, "exceeded": false },
@@ -408,76 +538,238 @@ var riskHotspots = [
       { "value": 10, "exceeded": false },
     ]},
   {
-    "assembly": "Proyecto", "class": "Proyecto.Controllers.BeneficiariosApiController", "reportPath": "Proyecto_BeneficiariosApiController.html", "methodName": "Post()", "methodShortName": "Post()", "fileIndex": 0, "line": 64,
-    "metrics": [
-      { "value": 110, "exceeded": true },
-      { "value": 10, "exceeded": false },
-    ]},
-  {
-    "assembly": "Proyecto", "class": "Proyecto.Controllers.BeneficiariosApiController", "reportPath": "Proyecto_BeneficiariosApiController.html", "methodName": "Put()", "methodShortName": "Put()", "fileIndex": 0, "line": 105,
-    "metrics": [
-      { "value": 110, "exceeded": true },
-      { "value": 10, "exceeded": false },
-    ]},
-  {
-    "assembly": "Proyecto", "class": "Proyecto.Controllers.BeneficiariosController", "reportPath": "Proyecto_BeneficiariosController.html", "methodName": "Create()", "methodShortName": "Create()", "fileIndex": 0, "line": 84,
-    "metrics": [
-      { "value": 110, "exceeded": true },
-      { "value": 10, "exceeded": false },
-    ]},
-  {
-    "assembly": "Proyecto", "class": "Proyecto.Controllers.BeneficiariosController", "reportPath": "Proyecto_BeneficiariosController.html", "methodName": "Index()", "methodShortName": "Index()", "fileIndex": 0, "line": 30,
-    "metrics": [
-      { "value": 110, "exceeded": true },
-      { "value": 10, "exceeded": false },
-    ]},
-  {
-    "assembly": "Proyecto", "class": "AspNetCoreGeneratedDocument.Views_Home_Index", "reportPath": "Proyecto_Views_Home_Index.html", "methodName": "ExecuteAsync()", "methodShortName": "ExecuteAsync()", "fileIndex": 0, "line": 3,
-    "metrics": [
-      { "value": 72, "exceeded": true },
-      { "value": 8, "exceeded": false },
-    ]},
-  {
-    "assembly": "Proyecto", "class": "Program", "reportPath": "Proyecto_Program.html", "methodName": "\u003CMain\u003E$()", "methodShortName": "\u003CMain\u003E$()", "fileIndex": 0, "line": 23,
-    "metrics": [
-      { "value": 72, "exceeded": true },
-      { "value": 8, "exceeded": false },
-    ]},
-  {
-    "assembly": "Proyecto", "class": "Proyecto.Controllers.BeneficiariosController", "reportPath": "Proyecto_BeneficiariosController.html", "methodName": "Inactivar()", "methodShortName": "Inactivar()", "fileIndex": 0, "line": 206,
-    "metrics": [
-      { "value": 72, "exceeded": true },
-      { "value": 8, "exceeded": false },
-    ]},
-  {
     "assembly": "Proyecto", "class": "AspNetCoreGeneratedDocument.Views_Shared__Layout", "reportPath": "Proyecto_Views_Shared__Layout.html", "methodName": "ExecuteAsync()", "methodShortName": "ExecuteAsync()", "fileIndex": 0, "line": 6,
     "metrics": [
-      { "value": 42, "exceeded": true },
-      { "value": 6, "exceeded": false },
+      { "value": 110, "exceeded": true },
+      { "value": 10, "exceeded": false },
     ]},
   {
-    "assembly": "Proyecto", "class": "Proyecto.Controllers.AccountController", "reportPath": "Proyecto_AccountController.html", "methodName": "Login()", "methodShortName": "Login()", "fileIndex": 0, "line": 20,
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.AccountController", "reportPath": "Proyecto_AccountController.html", "methodName": "ChangePassword()", "methodShortName": "ChangePassword()", "fileIndex": 0, "line": 110,
+    "metrics": [
+      { "value": 110, "exceeded": true },
+      { "value": 10, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.BeneficiariosApiController", "reportPath": "Proyecto_BeneficiariosApiController.html", "methodName": "Put()", "methodShortName": "Put()", "fileIndex": 0, "line": 147,
+    "metrics": [
+      { "value": 110, "exceeded": true },
+      { "value": 10, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.BeneficiariosController", "reportPath": "Proyecto_BeneficiariosController.html", "methodName": "Index()", "methodShortName": "Index()", "fileIndex": 0, "line": 28,
+    "metrics": [
+      { "value": 110, "exceeded": true },
+      { "value": 10, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.RevalidacionController", "reportPath": "Proyecto_RevalidacionController.html", "methodName": "Index()", "methodShortName": "Index()", "fileIndex": 0, "line": 24,
+    "metrics": [
+      { "value": 110, "exceeded": true },
+      { "value": 10, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.RevalidacionController", "reportPath": "Proyecto_RevalidacionController.html", "methodName": "Revalidar()", "methodShortName": "Revalidar()", "fileIndex": 0, "line": 56,
+    "metrics": [
+      { "value": 110, "exceeded": true },
+      { "value": 10, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Modules.Revalidacion.Services.RevalidacionService", "reportPath": "Proyecto_RevalidacionService.html", "methodName": "SimularVencimientoAsync()", "methodShortName": "SimularVencimientoAsync()", "fileIndex": 0, "line": 126,
+    "metrics": [
+      { "value": 110, "exceeded": true },
+      { "value": 10, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "AspNetCoreGeneratedDocument.Views_Revalidacion_Index", "reportPath": "Proyecto_Views_Revalidacion_Index.html", "methodName": "\u003CExecuteAsync()", "methodShortName": "\u003CExecuteAsync()", "fileIndex": 0, "line": 29,
+    "metrics": [
+      { "value": 72, "exceeded": true },
+      { "value": 8, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Program", "reportPath": "Proyecto_Program.html", "methodName": "\u003CMain\u003E$()", "methodShortName": "\u003CMain\u003E$()", "fileIndex": 0, "line": 27,
+    "metrics": [
+      { "value": 72, "exceeded": true },
+      { "value": 8, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.BeneficiariosController", "reportPath": "Proyecto_BeneficiariosController.html", "methodName": "Create()", "methodShortName": "Create()", "fileIndex": 0, "line": 82,
+    "metrics": [
+      { "value": 72, "exceeded": true },
+      { "value": 8, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.BeneficiariosController", "reportPath": "Proyecto_BeneficiariosController.html", "methodName": "Inactivar()", "methodShortName": "Inactivar()", "fileIndex": 0, "line": 193,
+    "metrics": [
+      { "value": 72, "exceeded": true },
+      { "value": 8, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.ComitesController", "reportPath": "Proyecto_ComitesController.html", "methodName": "Edit()", "methodShortName": "Edit()", "fileIndex": 0, "line": 98,
+    "metrics": [
+      { "value": 72, "exceeded": true },
+      { "value": 8, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.ImportarController", "reportPath": "Proyecto_ImportarController.html", "methodName": "Cargar()", "methodShortName": "Cargar()", "fileIndex": 0, "line": 30,
+    "metrics": [
+      { "value": 72, "exceeded": true },
+      { "value": 8, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.NotificacionesController", "reportPath": "Proyecto_NotificacionesController.html", "methodName": "Reintentar()", "methodShortName": "Reintentar()", "fileIndex": 0, "line": 36,
+    "metrics": [
+      { "value": 72, "exceeded": true },
+      { "value": 8, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.RevalidacionController", "reportPath": "Proyecto_RevalidacionController.html", "methodName": "SimularVencimiento()", "methodShortName": "SimularVencimiento()", "fileIndex": 0, "line": 120,
+    "metrics": [
+      { "value": 72, "exceeded": true },
+      { "value": 8, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "AspNetCoreGeneratedDocument.Views_Comites_Edit", "reportPath": "Proyecto_Views_Comites_Edit.html", "methodName": "ExecuteAsync()", "methodShortName": "ExecuteAsync()", "fileIndex": 0, "line": 3,
     "metrics": [
       { "value": 42, "exceeded": true },
       { "value": 6, "exceeded": false },
     ]},
   {
-    "assembly": "Proyecto", "class": "Proyecto.Controllers.BeneficiariosController", "reportPath": "Proyecto_BeneficiariosController.html", "methodName": "ObtenerComiteAsync()", "methodShortName": "ObtenerComiteAsync()", "fileIndex": 0, "line": 273,
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.BeneficiariosController", "reportPath": "Proyecto_BeneficiariosController.html", "methodName": "ObtenerComiteAsync()", "methodShortName": "ObtenerComiteAsync()", "fileIndex": 0, "line": 260,
     "metrics": [
       { "value": 42, "exceeded": true },
       { "value": 6, "exceeded": false },
     ]},
   {
-    "assembly": "Proyecto", "class": "Proyecto.Modules.Beneficiarios.Services.BeneficiarioService", "reportPath": "Proyecto_BeneficiarioService.html", "methodName": "ObtenerAsync(System.Int32,System.Nullable\u00601\u003CSystem.Int32\u003E,System.Threading.CancellationToken)", "methodShortName": "ObtenerAsync(...)", "fileIndex": 0, "line": 28,
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.ComitesController", "reportPath": "Proyecto_ComitesController.html", "methodName": "EsViolacionDeUnicidad(Microsoft.EntityFrameworkCore.DbUpdateException)", "methodShortName": "EsViolacionDeUnicidad(...)", "fileIndex": 0, "line": 175,
     "metrics": [
       { "value": 42, "exceeded": true },
       { "value": 6, "exceeded": false },
     ]},
   {
-    "assembly": "Proyecto", "class": "Proyecto.Modules.Beneficiarios.Services.BeneficiarioService", "reportPath": "Proyecto_BeneficiarioService.html", "methodName": "ActualizarAsync()", "methodShortName": "ActualizarAsync()", "fileIndex": 0, "line": 93,
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.ComitesController", "reportPath": "Proyecto_ComitesController.html", "methodName": "Create()", "methodShortName": "Create()", "fileIndex": 0, "line": 36,
+    "metrics": [
+      { "value": 42, "exceeded": true },
+      { "value": 6, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.ComitesController", "reportPath": "Proyecto_ComitesController.html", "methodName": "Desactivar()", "methodShortName": "Desactivar()", "fileIndex": 0, "line": 146,
+    "metrics": [
+      { "value": 42, "exceeded": true },
+      { "value": 6, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.DirigentesController", "reportPath": "Proyecto_DirigentesController.html", "methodName": "RestablecerContrasena()", "methodShortName": "RestablecerContrasena()", "fileIndex": 0, "line": 91,
+    "metrics": [
+      { "value": 42, "exceeded": true },
+      { "value": 6, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.ImportarController", "reportPath": "Proyecto_ImportarController.html", "methodName": "Aprobar()", "methodShortName": "Aprobar()", "fileIndex": 0, "line": 79,
+    "metrics": [
+      { "value": 42, "exceeded": true },
+      { "value": 6, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.ImportarController", "reportPath": "Proyecto_ImportarController.html", "methodName": "Descartar()", "methodShortName": "Descartar()", "fileIndex": 0, "line": 127,
+    "metrics": [
+      { "value": 42, "exceeded": true },
+      { "value": 6, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.NotificacionesController", "reportPath": "Proyecto_NotificacionesController.html", "methodName": "Index()", "methodShortName": "Index()", "fileIndex": 0, "line": 18,
+    "metrics": [
+      { "value": 42, "exceeded": true },
+      { "value": 6, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.NotificacionesController", "reportPath": "Proyecto_NotificacionesController.html", "methodName": "ObtenerAlcanceAsync()", "methodShortName": "ObtenerAlcanceAsync()", "fileIndex": 0, "line": 58,
+    "metrics": [
+      { "value": 42, "exceeded": true },
+      { "value": 6, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.RevalidacionController", "reportPath": "Proyecto_RevalidacionController.html", "methodName": "ObtenerAlcanceAsync()", "methodShortName": "ObtenerAlcanceAsync()", "fileIndex": 0, "line": 153,
+    "metrics": [
+      { "value": 42, "exceeded": true },
+      { "value": 6, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Modules.Autenticacion.Services.DirigenteAccountService", "reportPath": "Proyecto_DirigenteAccountService.html", "methodName": "DesactivarAsync()", "methodShortName": "DesactivarAsync()", "fileIndex": 0, "line": 137,
+    "metrics": [
+      { "value": 42, "exceeded": true },
+      { "value": 6, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Modules.Autenticacion.Services.DirigenteAccountService", "reportPath": "Proyecto_DirigenteAccountService.html", "methodName": "RestablecerContrasenaAsync()", "methodShortName": "RestablecerContrasenaAsync()", "fileIndex": 0, "line": 101,
+    "metrics": [
+      { "value": 42, "exceeded": true },
+      { "value": 6, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Modules.Beneficiarios.Services.BeneficiarioService", "reportPath": "Proyecto_BeneficiarioService.html", "methodName": "ObtenerAsync(System.Int32,System.Nullable\u00601\u003CSystem.Int32\u003E,System.Threading.CancellationToken)", "methodShortName": "ObtenerAsync(...)", "fileIndex": 0, "line": 29,
+    "metrics": [
+      { "value": 42, "exceeded": true },
+      { "value": 6, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Modules.Autenticacion.Services.DirigenteAccountService", "reportPath": "Proyecto_DirigenteAccountService.html", "methodName": "CrearAsync()", "methodShortName": "CrearAsync()", "fileIndex": 0, "line": 26,
+    "metrics": [
+      { "value": 31, "exceeded": true },
+      { "value": 12, "exceeded": false },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Modules.Staging.Services.StagingService", "reportPath": "Proyecto_StagingService.html", "methodName": "CargarAsync()", "methodShortName": "CargarAsync()", "fileIndex": 0, "line": 52,
+    "metrics": [
+      { "value": 27, "exceeded": false },
+      { "value": 26, "exceeded": true },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "System.Text.RegularExpressions.Generated", "reportPath": "Proyecto_Generated.html", "methodName": "TryMatchAtCurrentPosition(System.ReadOnlySpan\u00601\u003CSystem.Char\u003E)", "methodShortName": "TryMatchAtCurrentPosition(...)", "fileIndex": 0, "line": 121,
+    "metrics": [
+      { "value": 28, "exceeded": false },
+      { "value": 26, "exceeded": true },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "System.Text.RegularExpressions.Generated.\u003CRegexGenerator_g\u003EFA205A7E187925CA03950D75CB0E7E8ABB771D60009A592E636AAE3EC747AA430__DniValido_0", "reportPath": "Proyecto__RegexGenerator_g_FA205A7E187925CA03950D760009A592E636AAE3EC747AA430__DniValido_0.html", "methodName": "TryMatchAtCurrentPosition(System.ReadOnlySpan\u00601\u003CSystem.Char\u003E)", "methodShortName": "TryMatchAtCurrentPosition(...)", "fileIndex": 0, "line": 121,
+    "metrics": [
+      { "value": 28, "exceeded": false },
+      { "value": 26, "exceeded": true },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.AccountController", "reportPath": "Proyecto_AccountController.html", "methodName": "Login()", "methodShortName": "Login()", "fileIndex": 0, "line": 27,
+    "metrics": [
+      { "value": 20, "exceeded": false },
+      { "value": 20, "exceeded": true },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Controllers.BeneficiariosApiController", "reportPath": "Proyecto_BeneficiariosApiController.html", "methodName": "Post()", "methodShortName": "Post()", "fileIndex": 0, "line": 69,
+    "metrics": [
+      { "value": 21, "exceeded": false },
+      { "value": 20, "exceeded": true },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Modules.Staging.Services.StagingService", "reportPath": "Proyecto_StagingService.html", "methodName": "AprobarAsync()", "methodShortName": "AprobarAsync()", "fileIndex": 0, "line": 217,
+    "metrics": [
+      { "value": 21, "exceeded": false },
+      { "value": 20, "exceeded": true },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Modules.Beneficiarios.Services.BeneficiarioService", "reportPath": "Proyecto_BeneficiarioService.html", "methodName": "ActualizarAsync()", "methodShortName": "ActualizarAsync()", "fileIndex": 0, "line": 133,
     "metrics": [
       { "value": 22, "exceeded": false },
       { "value": 18, "exceeded": true },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Modules.Staging.Services.ImportacionCsvParser", "reportPath": "Proyecto_ImportacionCsvParser.html", "methodName": "Parsear(System.Byte[])", "methodShortName": "Parsear(...)", "fileIndex": 0, "line": 18,
+    "metrics": [
+      { "value": 28, "exceeded": false },
+      { "value": 18, "exceeded": true },
+    ]},
+  {
+    "assembly": "Proyecto", "class": "Proyecto.Modules.Staging.Services.ImportacionCsvParser", "reportPath": "Proyecto_ImportacionCsvParser.html", "methodName": "SeleccionarFormato(System.String)", "methodShortName": "SeleccionarFormato(...)", "fileIndex": 0, "line": 87,
+    "metrics": [
+      { "value": 24, "exceeded": false },
+      { "value": 16, "exceeded": true },
     ]},
 ];
 

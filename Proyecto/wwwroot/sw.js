@@ -1,6 +1,6 @@
 const CACHE_PREFIX = "programas-sociales-";
-const STATIC_CACHE = `${CACHE_PREFIX}static-v1`;
-const DYNAMIC_CACHE = `${CACHE_PREFIX}dynamic-v1`;
+const STATIC_CACHE = `${CACHE_PREFIX}static-v2`;
+const DYNAMIC_CACHE = `${CACHE_PREFIX}dynamic-v2`;
 const CREATE_FORM_PATH = "/Beneficiarios/Create";
 const STATIC_ASSETS = [
     "/manifest.webmanifest",
@@ -12,6 +12,7 @@ const STATIC_ASSETS = [
     "/lib/jquery/dist/jquery.min.js",
     "/lib/jquery-validation/dist/jquery.validate.min.js",
     "/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js",
+    "/img/hero.svg",
     "/img/icon-180.png",
     "/img/icon-192.png",
     "/img/icon-512.png",
