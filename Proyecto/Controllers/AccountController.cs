@@ -8,12 +8,17 @@ namespace Proyecto.Controllers;
 
 public sealed class AccountController(
     SignInManager<ApplicationUser> signInManager,
-    UserManager<ApplicationUser> userManager) : Controller
+    UserManager<ApplicationUser> userManager,
+    ILogger<AccountController> logger) : Controller
 {
     [AllowAnonymous]
     [HttpGet]
     public IActionResult Login(string? returnUrl = null) =>
         View(new LoginViewModel { ReturnUrl = returnUrl });
+
+    [AllowAnonymous]
+    [HttpGet]
+    public IActionResult AccessDenied() => View();
 
     [AllowAnonymous]
     [HttpPost]
@@ -25,18 +30,32 @@ public sealed class AccountController(
             return View(modelo);
         }
 
-        var usuario = await userManager.FindByNameAsync(modelo.Usuario);
-        if (usuario is null || !usuario.Activo)
+        var identificador = modelo.Usuario.Trim();
+        var usuario = await userManager.FindByNameAsync(identificador)
+            ?? await userManager.FindByEmailAsync(identificador);
+        if (usuario is null)
         {
-            ModelState.AddModelError(string.Empty, "Usuario o contraseña incorrectos.");
+            logger.LogWarning(
+                "Inicio de sesión rechazado: no se encontró el usuario {Identificador}.",
+                identificador);
+            ModelState.AddModelError(string.Empty, "Usuario o contraseña incorrectos");
+            return View(modelo);
+        }
+
+        if (!usuario.Activo)
+        {
+            logger.LogWarning(
+                "Inicio de sesión rechazado: la cuenta {UserId} está desactivada.",
+                usuario.Id);
+            ModelState.AddModelError(string.Empty, "La cuenta está desactivada.");
             return View(modelo);
         }
 
         var resultado = await signInManager.PasswordSignInAsync(
-            modelo.Usuario,
+            usuario.UserName ?? identificador,
             modelo.Contrasena,
             isPersistent: false,
-            lockoutOnFailure: false);
+            lockoutOnFailure: true);
         if (resultado.Succeeded)
         {
             if (usuario.DebeCambiarContrasena)
@@ -49,7 +68,34 @@ public sealed class AccountController(
                 : RedirectToAction("Index", "Home");
         }
 
-        ModelState.AddModelError(string.Empty, "Usuario o contraseña incorrectos.");
+        if (resultado.IsLockedOut)
+        {
+            logger.LogWarning(
+                "Inicio de sesión rechazado: la cuenta {UserId} está bloqueada.",
+                usuario.Id);
+            ModelState.AddModelError(
+                string.Empty,
+                "Cuenta bloqueada temporalmente por intentos fallidos. Intente más tarde o comuníquese con Subgerencia.");
+        }
+        else if (resultado.IsNotAllowed)
+        {
+            logger.LogWarning(
+                "Inicio de sesión no permitido para {UserId}. EmailConfirmed: {EmailConfirmed}; Activo: {Activo}.",
+                usuario.Id,
+                usuario.EmailConfirmed,
+                usuario.Activo);
+            ModelState.AddModelError(
+                string.Empty,
+                "La cuenta no está habilitada. Comuníquese con Subgerencia.");
+        }
+        else
+        {
+            logger.LogWarning(
+                "Inicio de sesión rechazado: contraseña incorrecta para {UserId}.",
+                usuario.Id);
+            ModelState.AddModelError(string.Empty, "Usuario o contraseña incorrectos");
+        }
+
         return View(modelo);
     }
 

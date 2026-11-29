@@ -12,7 +12,7 @@
         <form asp-action="Login" method="post">
             <input asp-for="ReturnUrl" type="hidden" />
             <div class="mb-3">
-                <label asp-for="Usuario" class="form-label">Usuario</label>
+                <label asp-for="Usuario" class="form-label">Usuario o correo electrónico</label>
                 <input asp-for="Usuario" class="form-control" autocomplete="username" autofocus />
                 <span asp-validation-for="Usuario" class="validation-message"></span>
             </div>

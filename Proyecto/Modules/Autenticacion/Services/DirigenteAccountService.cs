@@ -15,6 +15,7 @@ public sealed class DirigenteAccountService(
     private const string Digitos = "23456789";
     private const string Simbolos = "!@$%*?";
     private const string Caracteres = Mayusculas + Minusculas + Digitos + Simbolos;
+    private const int LongitudContrasenaTemporal = 12;
 
     public async Task<CrearDirigenteResultado> CrearAsync(
         string usuario,
@@ -37,13 +38,25 @@ public sealed class DirigenteAccountService(
                 null);
         }
 
-        var contrasena = GenerarContrasenaTemporal();
+        if (userManager.Options.Password.RequiredLength > LongitudContrasenaTemporal
+            || userManager.Options.Password.RequiredUniqueChars > LongitudContrasenaTemporal)
+        {
+            return new CrearDirigenteResultado(
+                Error(
+                    "PasswordPolicyNotSupported",
+                    "La política de contraseñas configurada no permite generar una contraseña temporal de 12 caracteres."),
+                null,
+                null);
+        }
+
+        var contrasena = GenerarContrasenaTemporal(userManager.Options.Password);
         var ahora = DateTimeOffset.UtcNow;
         var dirigente = new ApplicationUser
         {
             UserName = usuario.Trim(),
             Email = correo.Trim(),
             EmailConfirmed = true,
+            LockoutEnabled = true,
             ComiteId = comiteId,
             Activo = true,
             DebeCambiarContrasena = true,
@@ -57,6 +70,17 @@ public sealed class DirigenteAccountService(
         {
             await transaccion.RollbackAsync(cancellationToken);
             return new CrearDirigenteResultado(resultado, null, null);
+        }
+
+        if (!await userManager.CheckPasswordAsync(dirigente, contrasena))
+        {
+            await transaccion.RollbackAsync(cancellationToken);
+            return new CrearDirigenteResultado(
+                Error(
+                    "GeneratedPasswordVerificationFailed",
+                    "No se pudo verificar la contraseña temporal generada. La cuenta no fue creada."),
+                null,
+                null);
         }
 
         resultado = await userManager.AddToRoleAsync(dirigente, IdentityRoles.DirigenteComite);
@@ -85,7 +109,7 @@ public sealed class DirigenteAccountService(
         }
 
         var token = await userManager.GeneratePasswordResetTokenAsync(dirigente);
-        var contrasena = GenerarContrasenaTemporal();
+        var contrasena = GenerarContrasenaTemporal(userManager.Options.Password);
         var ahora = DateTimeOffset.UtcNow;
         dirigente.DebeCambiarContrasena = true;
         dirigente.ActualizadoPorUsuarioId = actorId;
@@ -138,25 +162,41 @@ public sealed class DirigenteAccountService(
     private static IdentityResult Error(string code, string description) =>
         IdentityResult.Failed(new IdentityError { Code = code, Description = description });
 
-    private static string GenerarContrasenaTemporal()
+    private static string GenerarContrasenaTemporal(PasswordOptions politica)
     {
-        var caracteres = new char[20];
-        caracteres[0] = Mayusculas[RandomNumberGenerator.GetInt32(Mayusculas.Length)];
-        caracteres[1] = Minusculas[RandomNumberGenerator.GetInt32(Minusculas.Length)];
-        caracteres[2] = Digitos[RandomNumberGenerator.GetInt32(Digitos.Length)];
-        caracteres[3] = Simbolos[RandomNumberGenerator.GetInt32(Simbolos.Length)];
-        for (var index = 4; index < caracteres.Length; index++)
+        var caracteres = new List<char>(LongitudContrasenaTemporal);
+        AgregarCaracterRequerido(caracteres, politica.RequireUppercase, Mayusculas);
+        AgregarCaracterRequerido(caracteres, politica.RequireLowercase, Minusculas);
+        AgregarCaracterRequerido(caracteres, politica.RequireDigit, Digitos);
+        AgregarCaracterRequerido(caracteres, politica.RequireNonAlphanumeric, Simbolos);
+
+        var disponibles = Caracteres.ToList();
+        disponibles.RemoveAll(caracteres.Contains);
+        while (caracteres.Count < LongitudContrasenaTemporal)
         {
-            caracteres[index] = Caracteres[RandomNumberGenerator.GetInt32(Caracteres.Length)];
+            var indice = RandomNumberGenerator.GetInt32(disponibles.Count);
+            caracteres.Add(disponibles[indice]);
+            disponibles.RemoveAt(indice);
         }
 
-        for (var index = caracteres.Length - 1; index > 0; index--)
+        for (var index = caracteres.Count - 1; index > 0; index--)
         {
             var otherIndex = RandomNumberGenerator.GetInt32(index + 1);
             (caracteres[index], caracteres[otherIndex]) = (caracteres[otherIndex], caracteres[index]);
         }
 
-        return new string(caracteres);
+        return new string(caracteres.ToArray());
+    }
+
+    private static void AgregarCaracterRequerido(
+        ICollection<char> caracteres,
+        bool requerido,
+        string conjunto)
+    {
+        if (requerido)
+        {
+            caracteres.Add(conjunto[RandomNumberGenerator.GetInt32(conjunto.Length)]);
+        }
     }
 }
 
