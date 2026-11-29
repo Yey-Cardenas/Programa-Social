@@ -289,6 +289,11 @@ namespace Proyecto.Data.Migrations
                         .HasMaxLength(8)
                         .HasColumnType("nvarchar(8)");
 
+                    b.Property<DateTimeOffset>("FechaAltaUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
                     b.Property<string>("Nombres")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -459,6 +464,59 @@ namespace Proyecto.Data.Migrations
                     b.ToTable("AlertasDuplicados");
                 });
 
+            modelBuilder.Entity("Proyecto.Modules.Notificaciones.Entities.Notificacion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("BeneficiarioActivoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BeneficiarioId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreadaUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("FechaEnvioUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("Intentos")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Mensaje")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("RevalidacionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("UltimoIntentoUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BeneficiarioActivoId")
+                        .IsUnique()
+                        .HasFilter("[BeneficiarioActivoId] IS NOT NULL");
+
+                    b.HasIndex("BeneficiarioId");
+
+                    b.HasIndex("RevalidacionId")
+                        .IsUnique();
+
+                    b.HasIndex("Estado", "CreadaUtc");
+
+                    b.ToTable("Notificaciones");
+                });
+
             modelBuilder.Entity("Proyecto.Modules.Revalidacion.Entities.RevalidacionBeneficiario", b =>
                 {
                     b.Property<int>("Id")
@@ -479,9 +537,15 @@ namespace Proyecto.Data.Migrations
                     b.Property<DateTime?>("FechaResultadoUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("UsuarioId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("BeneficiarioId");
+                    b.HasIndex("BeneficiarioId")
+                        .IsUnique()
+                        .HasFilter("[Estado] = 0");
 
                     b.ToTable("Revalidaciones");
                 });
@@ -601,6 +665,25 @@ namespace Proyecto.Data.Migrations
                     b.Navigation("BeneficiarioExistente");
 
                     b.Navigation("ComiteSolicitado");
+                });
+
+            modelBuilder.Entity("Proyecto.Modules.Notificaciones.Entities.Notificacion", b =>
+                {
+                    b.HasOne("Proyecto.Modules.Beneficiarios.Entities.Beneficiario", "Beneficiario")
+                        .WithMany()
+                        .HasForeignKey("BeneficiarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Proyecto.Modules.Revalidacion.Entities.RevalidacionBeneficiario", "Revalidacion")
+                        .WithMany()
+                        .HasForeignKey("RevalidacionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Beneficiario");
+
+                    b.Navigation("Revalidacion");
                 });
 
             modelBuilder.Entity("Proyecto.Modules.Revalidacion.Entities.RevalidacionBeneficiario", b =>

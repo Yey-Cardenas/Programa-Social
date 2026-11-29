@@ -9,5 +9,6 @@ public class RevalidacionBeneficiario
     public Beneficiario Beneficiario { get; set; } = null!;
     public DateTime FechaProgramadaUtc { get; set; }
     public DateTime? FechaResultadoUtc { get; set; }
+    public string? UsuarioId { get; set; }
     public EstadoRevalidacion Estado { get; set; } = EstadoRevalidacion.Pendiente;
 }

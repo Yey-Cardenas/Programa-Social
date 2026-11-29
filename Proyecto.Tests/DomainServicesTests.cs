@@ -22,8 +22,11 @@ using Proyecto.Modules.Duplicados.Services;
 using Proyecto.Modules.Duplicados.Entities;
 using Proyecto.Modules.Duplicados.Interfaces;
 using Proyecto.Modules.Notificaciones.Services;
+using Proyecto.Modules.Notificaciones.Entities;
+using Proyecto.Modules.Notificaciones.Interfaces;
 using Proyecto.Modules.Revalidacion.Entities;
 using Proyecto.Modules.Revalidacion.Services;
+using Microsoft.Extensions.Logging.Abstractions;
 using Proyecto.Modules.Reportes.Services;
 using Proyecto.Modules.Reportes.Interfaces;
 using Proyecto.Modules.Reportes.Models;
@@ -392,11 +395,169 @@ public sealed class DomainServicesTests : IAsyncLifetime
             });
         await _context.SaveChangesAsync();
 
-        var pendientes = await new RevalidacionService(new UnitOfWork(_context))
+        var pendientes = await CrearServicioRevalidacion()
             .ObtenerPendientesAsync();
 
         Assert.Single(pendientes);
         Assert.Equal(EstadoRevalidacion.Pendiente, pendientes[0].Estado);
+    }
+
+    [Fact]
+    public async Task RevalidationService_CalculatesPendingFromBeneficiaryAge()
+    {
+        var comite = await CrearComiteAsync();
+        var beneficiario = CrearBeneficiario(comite.Id, "67890124");
+        var revalidado = CrearBeneficiario(comite.Id, "67890130");
+        beneficiario.FechaAltaUtc = DateTimeOffset.UtcNow.AddMonths(-7);
+        revalidado.FechaAltaUtc = DateTimeOffset.UtcNow.AddMonths(-12);
+        _context.Beneficiarios.AddRange(beneficiario, revalidado);
+        await _context.SaveChangesAsync();
+        _context.Revalidaciones.Add(new RevalidacionBeneficiario
+        {
+            BeneficiarioId = revalidado.Id,
+            FechaProgramadaUtc = DateTime.UtcNow.AddMonths(-1),
+            FechaResultadoUtc = DateTime.UtcNow.AddMonths(-1),
+            Estado = EstadoRevalidacion.Completa
+        });
+        await _context.SaveChangesAsync();
+
+        var pendientes = await CrearServicioRevalidacion().ObtenerPendientesAsync();
+
+        var pendiente = Assert.Single(pendientes);
+        Assert.Equal(beneficiario.Id, pendiente.BeneficiarioId);
+        Assert.Equal(beneficiario.FechaAltaUtc.UtcDateTime.AddMonths(6), pendiente.FechaProgramadaUtc);
+    }
+
+    [Fact]
+    public async Task RevalidationService_InactivatesOnlyAfterGraceAndAuditsTheReason()
+    {
+        var comite = await CrearComiteAsync();
+        var beneficiario = CrearBeneficiario(comite.Id, "67890131");
+        beneficiario.FechaAltaUtc = DateTimeOffset.UtcNow.AddMonths(-8);
+        _context.Beneficiarios.Add(beneficiario);
+        await _context.SaveChangesAsync();
+        var service = CrearServicioRevalidacion();
+
+        Assert.True(await service.InactivarPorFaltaRevalidacionAsync(
+            beneficiario.Id,
+            "usuario-personal",
+            null));
+
+        Assert.False(beneficiario.Activo);
+        var cambio = await _context.HistorialCambios.SingleAsync();
+        Assert.Equal("Falta de revalidación", cambio.Motivo);
+    }
+
+    [Fact]
+    public async Task RevalidationService_RevalidatingRecordsUserAndClearsPending()
+    {
+        var comite = await CrearComiteAsync();
+        var beneficiario = CrearBeneficiario(comite.Id, "67890125");
+        beneficiario.FechaAltaUtc = DateTimeOffset.UtcNow.AddMonths(-7);
+        _context.Beneficiarios.Add(beneficiario);
+        await _context.SaveChangesAsync();
+        var service = CrearServicioRevalidacion();
+
+        var pendiente = Assert.Single(await service.ObtenerPendientesAsync());
+        var notificacionFallida = new Notificacion
+        {
+            BeneficiarioId = beneficiario.Id,
+            BeneficiarioActivoId = beneficiario.Id,
+            RevalidacionId = pendiente.Id,
+            Mensaje = "Revalidación pendiente",
+            CreadaUtc = DateTimeOffset.UtcNow,
+            Intentos = 1,
+            Estado = EstadoNotificacion.Fallida
+        };
+        _context.Notificaciones.Add(notificacionFallida);
+        await _context.SaveChangesAsync();
+
+        Assert.True(await service.RevalidarAsync(beneficiario.Id, "usuario-revalida", null));
+        Assert.Empty(await service.ObtenerPendientesAsync());
+        var historial = await _context.Revalidaciones.SingleAsync();
+        Assert.Equal(EstadoRevalidacion.Completa, historial.Estado);
+        Assert.Equal("usuario-revalida", historial.UsuarioId);
+        Assert.NotNull(historial.FechaResultadoUtc);
+        Assert.Null(notificacionFallida.BeneficiarioActivoId);
+    }
+
+    [Fact]
+    public async Task NotificationsService_DoesNotDuplicateForAnExistingRevalidation()
+    {
+        var comite = await CrearComiteAsync();
+        var beneficiario = CrearBeneficiario(comite.Id, "67890126");
+        beneficiario.FechaAltaUtc = DateTimeOffset.UtcNow.AddMonths(-7);
+        _context.Beneficiarios.Add(beneficiario);
+        await _context.SaveChangesAsync();
+        var service = CrearServicioNotificaciones(new FakeNotificador(true));
+
+        Assert.Equal(1, await service.ProcesarCicloAsync());
+        Assert.Equal(0, await service.ProcesarCicloAsync());
+        Assert.Single(await _context.Notificaciones.ToListAsync());
+    }
+
+    [Fact]
+    public async Task NotificationsService_AllowsThreeRetriesAfterInitialFailure()
+    {
+        var comite = await CrearComiteAsync();
+        var beneficiario = CrearBeneficiario(comite.Id, "67890127");
+        beneficiario.FechaAltaUtc = DateTimeOffset.UtcNow.AddMonths(-7);
+        _context.Beneficiarios.Add(beneficiario);
+        await _context.SaveChangesAsync();
+        var service = CrearServicioNotificaciones(new FakeNotificador(false));
+        await service.ProcesarCicloAsync();
+        var notificacion = await _context.Notificaciones.SingleAsync();
+
+        Assert.True(await service.ReintentarAsync(notificacion.Id, null));
+        Assert.True(await service.ReintentarAsync(notificacion.Id, null));
+        Assert.True(await service.ReintentarAsync(notificacion.Id, null));
+        Assert.False(await service.ReintentarAsync(notificacion.Id, null));
+
+        Assert.Equal(4, notificacion.Intentos);
+        Assert.Equal(EstadoNotificacion.Fallida, notificacion.Estado);
+    }
+
+    [Fact]
+    public async Task NotificationsService_LimitsCreationToTwoHundredPerCycle()
+    {
+        var comite = await CrearComiteAsync();
+        var beneficiarios = Enumerable.Range(1, 205)
+            .Select(i =>
+            {
+                var beneficiario = CrearBeneficiario(comite.Id, (20000000 + i).ToString());
+                beneficiario.FechaAltaUtc = DateTimeOffset.UtcNow.AddMonths(-7);
+                return beneficiario;
+            })
+            .ToList();
+        _context.Beneficiarios.AddRange(beneficiarios);
+        await _context.SaveChangesAsync();
+        var service = CrearServicioNotificaciones(new FakeNotificador(true));
+
+        Assert.Equal(200, await service.ProcesarCicloAsync());
+        Assert.Equal(200, await _context.Notificaciones.CountAsync());
+        Assert.Equal(5, await service.ProcesarCicloAsync());
+        Assert.Equal(205, await _context.Notificaciones.CountAsync());
+    }
+
+    [Fact]
+    public async Task NotificationsService_CommitteeFilterHidesOtherCommittees()
+    {
+        var comiteA = await CrearComiteAsync();
+        var comiteB = await CrearComiteAsync();
+        var beneficiarioA = CrearBeneficiario(comiteA.Id, "67890128");
+        var beneficiarioB = CrearBeneficiario(comiteB.Id, "67890129");
+        beneficiarioA.FechaAltaUtc = DateTimeOffset.UtcNow.AddMonths(-7);
+        beneficiarioB.FechaAltaUtc = DateTimeOffset.UtcNow.AddMonths(-7);
+        _context.Beneficiarios.AddRange(beneficiarioA, beneficiarioB);
+        await _context.SaveChangesAsync();
+        var service = CrearServicioNotificaciones(new FakeNotificador(true));
+        await service.ProcesarCicloAsync();
+
+        var visibles = await service.ListarAsync(comiteA.Id);
+
+        Assert.Single(visibles);
+        Assert.Equal(comiteA.Id, visibles[0].Beneficiario.ComiteId);
+        Assert.DoesNotContain(visibles, item => item.Beneficiario.ComiteId == comiteB.Id);
     }
 
     [Fact]
@@ -500,6 +661,27 @@ public sealed class DomainServicesTests : IAsyncLifetime
         return comite;
     }
 
+    private RevalidacionService CrearServicioRevalidacion() =>
+        new(_context, CrearConfiguracion(), new BeneficiarioService(
+            new UnitOfWork(_context),
+            new AuditoriaService(_context)));
+
+    private NotificacionesService CrearServicioNotificaciones(FakeNotificador notificador) =>
+        new(
+            _context,
+            CrearServicioRevalidacion(),
+            notificador,
+            NullLogger<NotificacionesService>.Instance);
+
+    private static IConfiguration CrearConfiguracion() =>
+        new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Revalidacion:Meses"] = "6",
+                ["Revalidacion:DiasGracia"] = "30"
+            })
+            .Build();
+
     private async Task<AlertaDuplicado> CrearAlertaDuplicadoAsync(string dni)
     {
         var comite = await CrearComiteAsync();
@@ -536,4 +718,12 @@ public sealed class DomainServicesTests : IAsyncLifetime
         new(new ClaimsIdentity(
             [new Claim(ClaimTypes.Role, rol)],
             "Test"));
+
+    private sealed class FakeNotificador(bool resultado) : INotificador
+    {
+        public Task<bool> EnviarAsync(
+            Notificacion notificacion,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(resultado);
+    }
 }

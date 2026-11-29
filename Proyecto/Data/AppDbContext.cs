@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Proyecto.Modules.Autenticacion.Entities;
 using Proyecto.Modules.Beneficiarios.Entities;
 using Proyecto.Modules.Duplicados.Entities;
+using Proyecto.Modules.Notificaciones.Entities;
 using Proyecto.Modules.Revalidacion.Entities;
 
 namespace Proyecto.Data;
@@ -15,6 +16,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<HistorialCambio> HistorialCambios => Set<HistorialCambio>();
     public DbSet<RevalidacionBeneficiario> Revalidaciones => Set<RevalidacionBeneficiario>();
     public DbSet<AlertaDuplicado> AlertasDuplicados => Set<AlertaDuplicado>();
+    public DbSet<Notificacion> Notificaciones => Set<Notificacion>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -116,6 +118,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             .HasMaxLength(150)
             .IsRequired();
 
+        modelBuilder.Entity<Beneficiario>()
+            .Property(beneficiario => beneficiario.FechaAltaUtc)
+            .HasDefaultValueSql("SYSUTCDATETIME()");
+
         modelBuilder.Entity<Programa>()
             .Property(programa => programa.Nombre)
             .HasMaxLength(150)
@@ -155,5 +161,42 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             .HasOne(revalidacion => revalidacion.Beneficiario)
             .WithMany()
             .HasForeignKey(revalidacion => revalidacion.BeneficiarioId);
+
+        modelBuilder.Entity<RevalidacionBeneficiario>()
+            .Property(revalidacion => revalidacion.UsuarioId)
+            .HasMaxLength(450);
+
+        modelBuilder.Entity<RevalidacionBeneficiario>()
+            .HasIndex(revalidacion => revalidacion.BeneficiarioId)
+            .IsUnique()
+            .HasFilter("[Estado] = 0");
+
+        modelBuilder.Entity<Notificacion>()
+            .Property(notificacion => notificacion.Mensaje)
+            .HasMaxLength(500)
+            .IsRequired();
+
+        modelBuilder.Entity<Notificacion>()
+            .HasOne(notificacion => notificacion.Beneficiario)
+            .WithMany()
+            .HasForeignKey(notificacion => notificacion.BeneficiarioId);
+
+        modelBuilder.Entity<Notificacion>()
+            .HasOne(notificacion => notificacion.Revalidacion)
+            .WithMany()
+            .HasForeignKey(notificacion => notificacion.RevalidacionId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Notificacion>()
+            .HasIndex(notificacion => notificacion.RevalidacionId)
+            .IsUnique();
+
+        modelBuilder.Entity<Notificacion>()
+            .HasIndex(notificacion => notificacion.BeneficiarioActivoId)
+            .IsUnique()
+            .HasFilter("[BeneficiarioActivoId] IS NOT NULL");
+
+        modelBuilder.Entity<Notificacion>()
+            .HasIndex(notificacion => new { notificacion.Estado, notificacion.CreadaUtc });
     }
 }

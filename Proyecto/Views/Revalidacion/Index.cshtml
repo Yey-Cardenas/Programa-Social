@@ -1,0 +1,108 @@
+@using Proyecto.Modules.Revalidacion.Entities
+@model Proyecto.Modules.Revalidacion.Models.RevalidacionIndexViewModel
+@{
+    ViewData["Title"] = "Revalidación";
+}
+
+<section class="page-heading">
+    <div>
+        <h1>Revalidación</h1>
+        <p class="secondary-copy">Pendientes al cumplir @Model.Meses meses desde el alta o la última revalidación.</p>
+    </div>
+</section>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="notice" role="alert">@error</div>
+}
+@if (TempData["Mensaje"] is string mensaje)
+{
+    <div class="notice notice-success" role="status">@mensaje</div>
+}
+
+@if (Model.EsPersonal)
+{
+    <form asp-action="Index" method="get" class="filter-form">
+        <label for="comiteId">Comité</label>
+        <select id="comiteId" name="comiteId" class="form-select">
+            <option value="">Todos los comités</option>
+            @foreach (var comite in Model.Comites)
+            {
+                <option value="@comite.Value" selected="@(Model.ComiteId?.ToString() == comite.Value)">
+                    @comite.Text
+                </option>
+            }
+        </select>
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+    </form>
+}
+
+<div class="beneficiary-list">
+    @if (Model.Pendientes.Count == 0)
+    {
+        <div class="empty-state">No hay beneficiarios pendientes de revalidación.</div>
+    }
+    @foreach (var revalidacion in Model.Pendientes)
+    {
+        var puedeInactivar = DateTime.UtcNow >= revalidacion.FechaProgramadaUtc.AddDays(Model.DiasGracia);
+        <article class="beneficiary-card">
+            <div class="beneficiary-main">
+                <div class="beneficiary-title-row">
+                    <h2>@revalidacion.Beneficiario.Nombres @revalidacion.Beneficiario.Apellidos</h2>
+                    <span class="status-tag status-inactive">Pendiente</span>
+                </div>
+                <div class="beneficiary-meta">
+                    <div><span class="meta-label">DNI</span><span>@revalidacion.Beneficiario.Dni</span></div>
+                    <div><span class="meta-label">Comité</span><span>@revalidacion.Beneficiario.Comite.Nombre</span></div>
+                    <div><span class="meta-label">Vencimiento</span><span>@revalidacion.FechaProgramadaUtc.ToLocalTime().ToString("g")</span></div>
+                    <div>
+                        <span class="meta-label">Inactivación disponible</span>
+                        <span>@revalidacion.FechaProgramadaUtc.AddDays(Model.DiasGracia).ToLocalTime().ToString("g")</span>
+                    </div>
+                </div>
+            </div>
+            <div class="beneficiary-actions">
+                <form asp-action="Revalidar" asp-route-id="@revalidacion.BeneficiarioId" method="post">
+                    <button type="submit" class="btn btn-primary btn-sm">Revalidar</button>
+                </form>
+                @if (Model.EsPersonal && puedeInactivar)
+                {
+                    <form asp-action="InactivarPorFaltaRevalidacion"
+                          asp-route-id="@revalidacion.BeneficiarioId"
+                          method="post"
+                          onsubmit="return confirm('¿Inactivar al beneficiario por falta de revalidación?');">
+                        <button type="submit" class="btn btn-quiet btn-sm">Inactivar por falta de revalidación</button>
+                    </form>
+                }
+            </div>
+        </article>
+    }
+</div>
+
+@if (Model.PuedeSimular)
+{
+    <section class="section-block">
+        <h2>Demostración de vencimiento</h2>
+        <p class="secondary-copy">Disponible solo en Development. Seleccione hasta 20 beneficiarios activos.</p>
+        <form asp-action="SimularVencimiento" method="post" class="simulation-form">
+            <input type="hidden" name="comiteId" value="@Model.ComiteId" />
+            @if (Model.BeneficiariosActivos.Count == 0)
+            {
+                <p class="empty-state">No hay beneficiarios activos para simular.</p>
+            }
+            else
+            {
+                <div class="simulation-list">
+                    @foreach (var beneficiario in Model.BeneficiariosActivos)
+                    {
+                        <label class="simulation-option">
+                            <input type="checkbox" name="beneficiarioIds" value="@beneficiario.Id" />
+                            <span>@beneficiario.Dni · @beneficiario.Nombres @beneficiario.Apellidos · @beneficiario.Comite.Nombre</span>
+                        </label>
+                    }
+                </div>
+                <button type="submit" class="btn btn-quiet">Simular vencimiento</button>
+            }
+        </form>
+    </section>
+}

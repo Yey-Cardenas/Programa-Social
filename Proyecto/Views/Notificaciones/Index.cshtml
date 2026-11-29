@@ -1,0 +1,65 @@
+@using Proyecto.Modules.Notificaciones.Entities
+@model Proyecto.Modules.Notificaciones.Models.NotificacionesIndexViewModel
+@{
+    ViewData["Title"] = "Notificaciones";
+}
+
+<section class="page-heading">
+    <div>
+        <h1>Notificaciones</h1>
+        <p class="secondary-copy">@Model.Notificaciones.Count notificación(es) registradas.</p>
+    </div>
+</section>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="notice" role="alert">@error</div>
+}
+@if (TempData["Mensaje"] is string mensaje)
+{
+    <div class="notice notice-success" role="status">@mensaje</div>
+}
+
+<div class="beneficiary-list">
+    @if (Model.Notificaciones.Count == 0)
+    {
+        <div class="empty-state">Todavía no hay notificaciones.</div>
+    }
+    @foreach (var notificacion in Model.Notificaciones)
+    {
+        var etiqueta = notificacion.Estado switch
+        {
+            EstadoNotificacion.Pendiente => "Pendiente",
+            EstadoNotificacion.Enviada => "Enviada",
+            _ => "Fallida"
+        };
+        <article class="beneficiary-card">
+            <div class="beneficiary-main">
+                <div class="beneficiary-title-row">
+                    <h2>@notificacion.Beneficiario.Nombres @notificacion.Beneficiario.Apellidos</h2>
+                    <span class="status-tag @(notificacion.Estado == EstadoNotificacion.Enviada ? "status-active" : "status-inactive")">
+                        @etiqueta
+                    </span>
+                </div>
+                <div class="beneficiary-meta">
+                    <div><span class="meta-label">DNI</span><span>@notificacion.Beneficiario.Dni</span></div>
+                    <div><span class="meta-label">Comité</span><span>@notificacion.Beneficiario.Comite.Nombre</span></div>
+                    <div><span class="meta-label">Creada</span><span>@notificacion.CreadaUtc.ToLocalTime().ToString("g")</span></div>
+                    <div><span class="meta-label">Enviada</span><span>@(notificacion.FechaEnvioUtc?.ToLocalTime().ToString("g") ?? "—")</span></div>
+                    <div><span class="meta-label">Último intento</span><span>@(notificacion.UltimoIntentoUtc?.ToLocalTime().ToString("g") ?? "Sin intentos")</span></div>
+                    <div><span class="meta-label">Intentos</span><span>@notificacion.Intentos</span></div>
+                </div>
+            </div>
+            @if (notificacion.Estado == EstadoNotificacion.Fallida
+                && notificacion.BeneficiarioActivoId != null
+                && notificacion.Intentos <= 3)
+            {
+                <div class="beneficiary-actions">
+                    <form asp-action="Reintentar" asp-route-id="@notificacion.Id" method="post">
+                        <button type="submit" class="btn btn-primary btn-sm">Reintentar</button>
+                    </form>
+                </div>
+            }
+        </article>
+    }
+</div>

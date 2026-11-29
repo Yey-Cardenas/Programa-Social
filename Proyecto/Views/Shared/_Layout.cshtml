@@ -65,6 +65,14 @@
                             || User.IsInRole(IdentityRoles.DirigenteComite))
                         {
                             <li class="nav-item">
+                                <a class="nav-link @(controladorActual == "Revalidacion" ? "active" : "")"
+                                   asp-controller="Revalidacion" asp-action="Index">Revalidación</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(controladorActual == "Notificaciones" ? "active" : "")"
+                                   asp-controller="Notificaciones" asp-action="Index">Notificaciones</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link @(controladorActual == "Reportes" ? "active" : "")"
                                    asp-controller="Reportes" asp-action="Cobertura">Cobertura</a>
                             </li>

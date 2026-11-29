@@ -7,6 +7,7 @@ public class Beneficiario
     public required string Nombres { get; set; }
     public required string Apellidos { get; set; }
     public string? Direccion { get; set; }
+    public DateTimeOffset FechaAltaUtc { get; set; }
     public bool Activo { get; set; } = true;
     public int ComiteId { get; set; }
     public Comite Comite { get; set; } = null!;

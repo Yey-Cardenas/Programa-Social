@@ -62,6 +62,9 @@ builder.Services.AddScoped<IAlertasDuplicadosService, AlertasDuplicadosService>(
 builder.Services.AddScoped<IRevalidacionService, RevalidacionService>();
 builder.Services.AddScoped<IReportesService, ReportesService>();
 builder.Services.AddScoped<INotificacionService, NotificacionService>();
+builder.Services.AddScoped<INotificador, NotificadorSimulado>();
+builder.Services.AddScoped<INotificacionesService, NotificacionesService>();
+builder.Services.AddHostedService<RevalidacionBackgroundService>();
 builder.Services.AddScoped<IStagingService, StagingService>();
 
 var app = builder.Build();
