@@ -10,6 +10,10 @@
   --sombra-suave: 0 8px 28px rgba(28, 27, 35, 0.06);
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   font-size: 16px;
   min-height: 100%;
@@ -57,6 +61,21 @@ a {
 .site-header .navbar {
   min-height: 76px;
   padding-block: 0.75rem;
+}
+
+.pwa-toolbar {
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  background: var(--azul);
+}
+
+.pwa-toolbar > .container {
+  display: flex;
+  min-height: 48px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  padding-block: 0.4rem;
 }
 
 .navbar-brand {
@@ -129,6 +148,85 @@ a {
   display: flex;
   align-items: flex-start;
   gap: 0.65rem;
+}
+
+.connection-status,
+.pending-sync-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.75rem;
+  padding: 0.15rem 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.connection-status {
+  background: #7A261A;
+}
+
+.pending-sync-link {
+  color: #fff;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.pending-sync-link:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.pending-sync-count {
+  min-width: 1.75rem;
+  border-color: var(--celeste);
+  background: var(--azul);
+}
+
+.ios-install-hint {
+  color: #fff;
+  font-size: 0.8rem;
+}
+
+.offline-queue-list {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.offline-queue-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--linea);
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: var(--sombra-suave);
+}
+
+.offline-queue-item h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.offline-queue-item p {
+  margin: 0.25rem 0 0;
+  color: var(--secundario);
+}
+
+.offline-queue-status {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: #E8F4FB;
+  color: var(--azul);
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .account-menu {
@@ -851,7 +949,6 @@ h2 {
   background-color: #102E4B;
   background-image:
     linear-gradient(125deg, rgba(36, 105, 160, 0.78), rgba(11, 28, 45, 0.82)),
-    url("/img/hero.jpg"),
     url("/img/hero.svg");
   background-position: center;
   background-size: cover;

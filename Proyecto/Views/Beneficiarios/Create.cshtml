@@ -13,7 +13,8 @@
 
 <section class="form-card">
     <div asp-validation-summary="All" class="validation-summary" role="alert"></div>
-    <form asp-action="Create" method="post" class="row g-3">
+    <form asp-action="Create" method="post" class="row g-3"
+          id="beneficiario-create-form" data-offline-registration>
         <div class="col-md-6">
             <label asp-for="Beneficiario.Dni" class="form-label">DNI *</label>
             <input asp-for="Beneficiario.Dni" class="form-control" inputmode="numeric" maxlength="8" required />
@@ -39,6 +40,13 @@
         <div class="col-12">
             <label asp-for="Beneficiario.Direccion" class="form-label">Dirección (opcional)</label>
             <input asp-for="Beneficiario.Direccion" class="form-control" />
+        </div>
+        <div class="col-12">
+            <div class="notice notice-success" id="offline-registration-message" role="status" hidden></div>
+            <div class="notice" id="offline-registration-error" role="alert" hidden></div>
+            <p class="secondary-copy" id="ios-install-instructions" hidden>
+                Para instalar en iOS: Compartir → Añadir a pantalla de inicio.
+            </p>
         </div>
         <div class="col-12 form-actions">
             <button type="submit" class="btn btn-primary">Registrar</button>

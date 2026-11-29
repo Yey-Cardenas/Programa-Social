@@ -17,6 +17,7 @@ using Proyecto.Modules.Autenticacion.Entities;
 using Proyecto.Modules.Autenticacion.Services;
 using Proyecto.Modules.Beneficiarios.Entities;
 using Proyecto.Modules.Beneficiarios.Data;
+using Proyecto.Modules.Beneficiarios.Interfaces;
 using Proyecto.Modules.Beneficiarios.Services;
 using Proyecto.Modules.Duplicados.Services;
 using Proyecto.Modules.Duplicados.Entities;
@@ -34,6 +35,7 @@ using Proyecto.Modules.Staging.Entities;
 using Proyecto.Modules.Staging.Services;
 using Proyecto.Shared.Auditoria;
 using Proyecto.Controllers;
+using Proyecto.Modules.Beneficiarios.Models;
 using Xunit;
 
 namespace Proyecto.Tests;
@@ -561,6 +563,78 @@ public sealed class DomainServicesTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task BeneficiariosApi_PostRequiresSessionRejectsDuplicatesAndIsIdempotent()
+    {
+        var comite = await CrearComiteAsync();
+        _context.Beneficiarios.Add(CrearBeneficiario(comite.Id, "67890132"));
+        await _context.SaveChangesAsync();
+
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddDbContext<AppDbContext>(options => options.UseSqlServer(_connectionString));
+        services.AddIdentityCore<ApplicationUser>()
+            .AddRoles<IdentityRole>()
+            .AddEntityFrameworkStores<AppDbContext>();
+        await using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        Assert.True((await roleManager.CreateAsync(
+            new IdentityRole(IdentityRoles.PersonalSubGerencia))).Succeeded);
+        var usuario = new ApplicationUser
+        {
+            UserName = $"personal-{Guid.NewGuid():N}",
+            Email = $"personal-{Guid.NewGuid():N}@local.test",
+            EmailConfirmed = true
+        };
+        Assert.True((await userManager.CreateAsync(usuario, "SecurePass!234")).Succeeded);
+        Assert.True((await userManager.AddToRoleAsync(
+            usuario,
+            IdentityRoles.PersonalSubGerencia)).Succeeded);
+
+        var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var service = new BeneficiarioService(
+            new UnitOfWork(context),
+            new AuditoriaService(context));
+        var dtoDuplicado = new BeneficiarioDto
+        {
+            Dni = "67890132",
+            Nombres = "Nombre duplicado",
+            Apellidos = "Apellido",
+            ComiteId = comite.Id
+        };
+        var sinSesion = CrearApiController(
+            service,
+            userManager,
+            context,
+            new ClaimsPrincipal(new ClaimsIdentity()));
+        Assert.IsType<UnauthorizedResult>(
+            (await sinSesion.Post(dtoDuplicado, CancellationToken.None)).Result);
+
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [new Claim(ClaimTypes.NameIdentifier, usuario.Id)],
+            "Test"));
+        var controller = CrearApiController(service, userManager, context, principal);
+        Assert.IsType<ConflictObjectResult>(
+            (await controller.Post(dtoDuplicado, CancellationToken.None)).Result);
+
+        var dtoNuevo = new BeneficiarioDto
+        {
+            Dni = "67890133",
+            Nombres = "Nombre offline",
+            Apellidos = "Apellido",
+            ComiteId = comite.Id
+        };
+        var idLocal = Guid.NewGuid().ToString("D");
+        Assert.IsType<CreatedAtActionResult>(
+            (await controller.Post(dtoNuevo, CancellationToken.None, idLocal)).Result);
+        Assert.IsType<CreatedAtActionResult>(
+            (await controller.Post(dtoNuevo, CancellationToken.None, idLocal)).Result);
+        Assert.Equal(1, await context.Beneficiarios.CountAsync(item => item.Dni == dtoNuevo.Dni));
+        Assert.Equal(1, await context.RegistrosOfflineBeneficiarios.CountAsync());
+    }
+
+    [Fact]
     public void NotificationAndStagingServicesCreateDraftAndReportInvalidRows()
     {
         var borrador = new NotificacionService().CrearBorrador(1, "Revalidacion requerida");
@@ -672,6 +746,19 @@ public sealed class DomainServicesTests : IAsyncLifetime
             CrearServicioRevalidacion(),
             notificador,
             NullLogger<NotificacionesService>.Instance);
+
+    private static BeneficiariosApiController CrearApiController(
+        IBeneficiarioService beneficiarioService,
+        UserManager<ApplicationUser> userManager,
+        AppDbContext context,
+        ClaimsPrincipal principal) =>
+        new(beneficiarioService, userManager, context)
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext { User = principal }
+            }
+        };
 
     private static IConfiguration CrearConfiguracion() =>
         new ConfigurationBuilder()

@@ -402,6 +402,43 @@ namespace Proyecto.Data.Migrations
                     b.ToTable("Programas");
                 });
 
+            modelBuilder.Entity("Proyecto.Modules.Beneficiarios.Entities.RegistroOfflineBeneficiario", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BeneficiarioId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreadoUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("HuellaContenido")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<Guid>("IdLocal")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BeneficiarioId");
+
+                    b.HasIndex("UsuarioId", "IdLocal")
+                        .IsUnique();
+
+                    b.ToTable("RegistrosOfflineBeneficiarios");
+                });
+
             modelBuilder.Entity("Proyecto.Modules.Duplicados.Entities.AlertaDuplicado", b =>
                 {
                     b.Property<int>("Id")
@@ -643,6 +680,17 @@ namespace Proyecto.Data.Migrations
                         .WithMany("HistorialCambios")
                         .HasForeignKey("BeneficiarioId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Beneficiario");
+                });
+
+            modelBuilder.Entity("Proyecto.Modules.Beneficiarios.Entities.RegistroOfflineBeneficiario", b =>
+                {
+                    b.HasOne("Proyecto.Modules.Beneficiarios.Entities.Beneficiario", "Beneficiario")
+                        .WithMany()
+                        .HasForeignKey("BeneficiarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Beneficiario");

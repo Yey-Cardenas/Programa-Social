@@ -20,6 +20,7 @@ using Proyecto.Modules.Staging.Interfaces;
 using Proyecto.Modules.Staging.Services;
 using Proyecto.Data;
 using Proyecto.Shared.Auditoria;
+using Proyecto.Shared;
 using Proyecto.Modules.Beneficiarios.Data;
 using Proyecto.Modules.Autenticacion.Filters;
 
@@ -85,6 +86,10 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+app.UseStaticFiles(new StaticFileOptions
+{
+    ContentTypeProvider = PwaStaticFiles.CreateContentTypeProvider()
+});
 app.UseRouting();
 
 app.UseAuthentication();

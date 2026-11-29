@@ -14,13 +14,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#2469A0" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Programas Sociales" />
     <link rel="apple-touch-icon" href="/img/icon-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <title>@ViewData["Title"] - Programas Sociales</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
@@ -90,7 +89,8 @@
                             <span class="account-label">
                                 @(usuario?.UserName ?? User.Identity.Name) <span class="text-muted">· @rol</span>
                             </span>
-                            <form asp-controller="Account" asp-action="Logout" method="post" class="account-action">
+                            <form asp-controller="Account" asp-action="Logout" method="post"
+                                  class="account-action" data-offline-logout>
                                 <button type="submit" class="btn btn-quiet btn-sm">Cerrar sesión</button>
                             </form>
                         }
@@ -102,7 +102,33 @@
                 </div>
             </div>
         </nav>
+        <div class="pwa-toolbar">
+            <div class="container">
+                <span class="connection-status" id="connection-status" role="status" hidden>
+                    Sin conexión
+                </span>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="pending-sync-link" asp-controller="Offline" asp-action="Pendientes">
+                        Pendientes de sincronizar
+                        <span class="pending-sync-count" id="pending-sync-count" aria-live="polite">0</span>
+                    </a>
+                    <button type="button" class="btn btn-quiet btn-sm" id="sync-now-button" hidden>
+                        Sincronizar ahora
+                    </button>
+                }
+                <button type="button" class="btn btn-quiet btn-sm" id="install-app-button" hidden>
+                    Instalar
+                </button>
+                <span class="ios-install-hint" id="ios-install-hint" hidden>
+                    iOS: Compartir → Añadir a pantalla de inicio
+                </span>
+            </div>
+        </div>
     </header>
+    <div class="container">
+        <div class="notice" id="offline-global-error" role="alert" hidden></div>
+    </div>
     <main class="@(esInicio ? "home-page" : "container page-content")">
         @RenderBody()
     </main>

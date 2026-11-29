@@ -12,6 +12,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
 {
     public DbSet<Comite> Comites => Set<Comite>();
     public DbSet<Beneficiario> Beneficiarios => Set<Beneficiario>();
+    public DbSet<RegistroOfflineBeneficiario> RegistrosOfflineBeneficiarios =>
+        Set<RegistroOfflineBeneficiario>();
     public DbSet<Programa> Programas => Set<Programa>();
     public DbSet<HistorialCambio> HistorialCambios => Set<HistorialCambio>();
     public DbSet<RevalidacionBeneficiario> Revalidaciones => Set<RevalidacionBeneficiario>();
@@ -121,6 +123,26 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         modelBuilder.Entity<Beneficiario>()
             .Property(beneficiario => beneficiario.FechaAltaUtc)
             .HasDefaultValueSql("SYSUTCDATETIME()");
+
+        modelBuilder.Entity<RegistroOfflineBeneficiario>()
+            .Property(registro => registro.UsuarioId)
+            .HasMaxLength(450)
+            .IsRequired();
+
+        modelBuilder.Entity<RegistroOfflineBeneficiario>()
+            .Property(registro => registro.HuellaContenido)
+            .HasMaxLength(64)
+            .IsRequired();
+
+        modelBuilder.Entity<RegistroOfflineBeneficiario>()
+            .HasIndex(registro => new { registro.UsuarioId, registro.IdLocal })
+            .IsUnique();
+
+        modelBuilder.Entity<RegistroOfflineBeneficiario>()
+            .HasOne(registro => registro.Beneficiario)
+            .WithMany()
+            .HasForeignKey(registro => registro.BeneficiarioId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Programa>()
             .Property(programa => programa.Nombre)

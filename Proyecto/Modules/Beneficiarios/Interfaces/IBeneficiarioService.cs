@@ -19,7 +19,9 @@ public interface IBeneficiarioService
         Beneficiario beneficiario,
         string usuarioId,
         string motivo,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        Guid? idLocal = null,
+        string? huellaContenido = null);
     Task<bool> ActualizarAsync(
         int id,
         Beneficiario datos,

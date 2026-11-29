@@ -52,11 +52,18 @@ public sealed class BeneficiarioService(
         Beneficiario beneficiario,
         string usuarioId,
         string motivo,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        Guid? idLocal = null,
+        string? huellaContenido = null)
     {
         ValidarDni(beneficiario.Dni);
         ArgumentException.ThrowIfNullOrWhiteSpace(usuarioId);
         ArgumentException.ThrowIfNullOrWhiteSpace(motivo);
+        if (idLocal.HasValue != !string.IsNullOrWhiteSpace(huellaContenido))
+        {
+            throw new ArgumentException(
+                "La clave local y la huella del contenido deben proporcionarse juntas.");
+        }
 
         await using var transaction = await unitOfWork.BeginTransactionAsync(
             cancellationToken,
@@ -92,6 +99,20 @@ public sealed class BeneficiarioService(
 
         await repository.AddAsync(beneficiario, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        if (idLocal.HasValue)
+        {
+            await unitOfWork.Repository<RegistroOfflineBeneficiario>().AddAsync(
+                new RegistroOfflineBeneficiario
+                {
+                    UsuarioId = usuarioId,
+                    IdLocal = idLocal.Value,
+                    BeneficiarioId = beneficiario.Id,
+                    HuellaContenido = huellaContenido!,
+                    CreadoUtc = DateTimeOffset.UtcNow
+                },
+                cancellationToken);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
 
         await auditoriaService.RegistrarCambioAsync(
             new AuditEntry(usuarioId, beneficiario.Id, "Alta", motivo),

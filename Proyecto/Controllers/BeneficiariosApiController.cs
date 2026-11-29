@@ -1,6 +1,11 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Proyecto.Data;
 using Proyecto.Modules.Autenticacion;
 using Proyecto.Modules.Autenticacion.Entities;
 using Proyecto.Modules.Beneficiarios.Entities;
@@ -14,7 +19,8 @@ namespace Proyecto.Controllers;
 [Route("api/beneficiarios")]
 public sealed class BeneficiariosApiController(
     IBeneficiarioService beneficiarioService,
-    UserManager<ApplicationUser> userManager) : ControllerBase
+    UserManager<ApplicationUser> userManager,
+    AppDbContext context) : ControllerBase
 {
     private const int ComiteSinAsignar = 0;
 
@@ -58,7 +64,8 @@ public sealed class BeneficiariosApiController(
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<BeneficiarioDto>> Post(
         BeneficiarioDto dto,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey = null)
     {
         var usuario = await userManager.GetUserAsync(User);
         if (usuario is null)
@@ -67,6 +74,46 @@ public sealed class BeneficiariosApiController(
         }
 
         var alcance = await ObtenerComiteAsync();
+        Guid? idLocal = null;
+        string? huellaContenido = null;
+        if (idempotencyKey is not null)
+        {
+            if (!Guid.TryParseExact(idempotencyKey, "D", out var clave))
+            {
+                return BadRequest("La clave Idempotency-Key debe ser un UUID válido.");
+            }
+
+            idLocal = clave;
+            huellaContenido = CalcularHuella(dto);
+            var registroExistente = await context.RegistrosOfflineBeneficiarios
+                .AsNoTracking()
+                .Include(registro => registro.Beneficiario)
+                .SingleOrDefaultAsync(
+                    registro => registro.UsuarioId == usuario.Id && registro.IdLocal == clave,
+                    cancellationToken);
+            if (registroExistente is not null)
+            {
+                if (alcance != null
+                    && registroExistente.Beneficiario.ComiteId != alcance.Value)
+                {
+                    return Forbid();
+                }
+                if (!string.Equals(
+                    registroExistente.HuellaContenido,
+                    huellaContenido,
+                    StringComparison.Ordinal))
+                {
+                    return Conflict("La clave local ya fue utilizada con otros datos.");
+                }
+
+                var resultadoGuardado = Mapear(registroExistente.Beneficiario);
+                return CreatedAtAction(
+                    nameof(GetPorId),
+                    new { id = registroExistente.BeneficiarioId },
+                    resultadoGuardado);
+            }
+        }
+
         if (alcance != null && dto.ComiteId != alcance)
         {
             return Forbid();
@@ -77,7 +124,9 @@ public sealed class BeneficiariosApiController(
             beneficiario,
             usuario.Id,
             "Alta mediante API",
-            cancellationToken);
+            cancellationToken,
+            idLocal,
+            huellaContenido);
 
         if (!registrado)
         {
@@ -194,4 +243,18 @@ public sealed class BeneficiariosApiController(
             ProgramaId = beneficiario.Programas.FirstOrDefault()?.Id,
             Activo = beneficiario.Activo
         };
+
+    private static string CalcularHuella(BeneficiarioDto dto)
+    {
+        var contenido = JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            dto.Dni,
+            dto.Nombres,
+            dto.Apellidos,
+            dto.Direccion,
+            dto.ComiteId,
+            dto.ProgramaId
+        });
+        return Convert.ToHexString(SHA256.HashData(contenido));
+    }
 }

@@ -46,3 +46,520 @@
         }
     });
 })();
+
+(() => {
+    const databaseName = "programas-sociales-offline";
+    const databaseVersion = 1;
+    const registrationStore = "registrations";
+    const connectionStatus = document.getElementById("connection-status");
+    const pendingCount = document.getElementById("pending-sync-count");
+    const pendingLink = document.querySelector(".pending-sync-link");
+    const syncNowButton = document.getElementById("sync-now-button");
+    const installButton = document.getElementById("install-app-button");
+    const registrationForm = document.querySelector("[data-offline-registration]");
+    const queueList = document.getElementById("offline-queue-list");
+    const iosHint = document.getElementById("ios-install-hint");
+    const iosRegistrationHint = document.getElementById("ios-install-instructions");
+    let databasePromise;
+    let offlineEnabled = false;
+    let syncInProgress = false;
+    let deferredInstallPrompt;
+    let serviceWorkerRegistration;
+
+    const crearIdLocal = () => {
+        if (window.crypto?.randomUUID) {
+            return window.crypto.randomUUID();
+        }
+
+        const bytes = new Uint8Array(16);
+        if (window.crypto?.getRandomValues) {
+            window.crypto.getRandomValues(bytes);
+        } else {
+            bytes.forEach((_, index) => {
+                bytes[index] = Math.floor(Math.random() * 256);
+            });
+        }
+        bytes[6] = (bytes[6] & 0x0f) | 0x40;
+        bytes[8] = (bytes[8] & 0x3f) | 0x80;
+        const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+        return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    };
+
+    const isIosSafari = () => {
+        const userAgent = navigator.userAgent;
+        const isIos = /iPad|iPhone|iPod/.test(userAgent)
+            || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        return isIos && /Safari/.test(userAgent)
+            && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(userAgent);
+    };
+
+    const updateConnectionStatus = () => {
+        if (connectionStatus) {
+            connectionStatus.hidden = navigator.onLine;
+        }
+    };
+
+    const notify = (selector, message, isError = false) => {
+        const element = document.querySelector(selector);
+        if (!element) {
+            return;
+        }
+        element.textContent = message;
+        element.hidden = false;
+        element.classList.toggle("notice-success", !isError);
+    };
+
+    const showLoginPrompt = () => {
+        const element = document.querySelector(
+            "#offline-sync-error, #offline-registration-error, #offline-global-error");
+        if (!element) {
+            return;
+        }
+        element.replaceChildren(document.createTextNode("La sesión expiró. La cola se conserva; "));
+        const loginLink = document.createElement("a");
+        loginLink.href = "/Account/Login?returnUrl=%2FOffline%2FPendientes";
+        loginLink.textContent = "inicia sesión para continuar";
+        element.append(loginLink);
+        element.hidden = false;
+        element.classList.remove("notice-success");
+    };
+
+    const openDatabase = () => {
+        if (databasePromise) {
+            return databasePromise;
+        }
+        databasePromise = new Promise((resolve, reject) => {
+            const request = indexedDB.open(databaseName, databaseVersion);
+            request.onupgradeneeded = () => {
+                const database = request.result;
+                if (!database.objectStoreNames.contains(registrationStore)) {
+                    database.createObjectStore(registrationStore, { keyPath: "localId" });
+                }
+            };
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+            request.onblocked = () => reject(new Error("La base offline está bloqueada."));
+        });
+        return databasePromise;
+    };
+
+    const readQueue = async () => {
+        const database = await openDatabase();
+        return new Promise((resolve, reject) => {
+            const transaction = database.transaction(registrationStore, "readonly");
+            const request = transaction.objectStore(registrationStore).getAll();
+            request.onsuccess = () => resolve(request.result.sort(
+                (left, right) => left.createdAt.localeCompare(right.createdAt)));
+            request.onerror = () => reject(request.error);
+        });
+    };
+
+    const saveQueueItem = async (item) => {
+        const database = await openDatabase();
+        return new Promise((resolve, reject) => {
+            const transaction = database.transaction(registrationStore, "readwrite");
+            transaction.objectStore(registrationStore).put(item);
+            transaction.oncomplete = () => resolve();
+            transaction.onerror = () => reject(transaction.error);
+            transaction.onabort = () => reject(transaction.error);
+        });
+    };
+
+    const removeQueueItem = async (localId) => {
+        const database = await openDatabase();
+        return new Promise((resolve, reject) => {
+            const transaction = database.transaction(registrationStore, "readwrite");
+            transaction.objectStore(registrationStore).delete(localId);
+            transaction.oncomplete = () => resolve();
+            transaction.onerror = () => reject(transaction.error);
+            transaction.onabort = () => reject(transaction.error);
+        });
+    };
+
+    const clearQueue = async () => {
+        if (!("indexedDB" in window)) {
+            return;
+        }
+        const database = await openDatabase();
+        await new Promise((resolve, reject) => {
+            const transaction = database.transaction(registrationStore, "readwrite");
+            transaction.objectStore(registrationStore).clear();
+            transaction.oncomplete = () => resolve();
+            transaction.onerror = () => reject(transaction.error);
+            transaction.onabort = () => reject(transaction.error);
+        });
+    };
+
+    const updateQueueCount = async () => {
+        if (!offlineEnabled) {
+            return [];
+        }
+        const items = await readQueue();
+        if (pendingCount) {
+            pendingCount.textContent = String(items.length);
+        }
+        return items;
+    };
+
+    const renderQueue = async () => {
+        if (!offlineEnabled) {
+            return;
+        }
+
+        const items = await updateQueueCount();
+        if (!queueList) {
+            return;
+        }
+        queueList.replaceChildren();
+        if (items.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "empty-state";
+            empty.textContent = "No hay registros pendientes de sincronización.";
+            queueList.append(empty);
+            return;
+        }
+
+        for (const item of items) {
+            const card = document.createElement("article");
+            card.className = "offline-queue-item";
+            const details = document.createElement("div");
+            const title = document.createElement("h2");
+            title.textContent = `${item.fields.nombres} ${item.fields.apellidos}`;
+            const info = document.createElement("p");
+            info.textContent = `DNI ${item.fields.dni} · Comité ${item.fields.comiteId}`;
+            const status = document.createElement("span");
+            status.className = "offline-queue-status";
+            status.textContent = item.status === "review"
+                ? "Requiere revisión"
+                : "Pendiente de sincronizar";
+            details.append(title, info, status);
+            if (item.lastError) {
+                const error = document.createElement("p");
+                error.textContent = item.lastError;
+                details.append(error);
+            }
+
+            const discard = document.createElement("button");
+            discard.type = "button";
+            discard.className = "btn btn-quiet btn-sm";
+            discard.textContent = "Descartar";
+            discard.addEventListener("click", async () => {
+                await removeQueueItem(item.localId);
+                await renderQueue();
+            });
+            card.append(details, discard);
+            queueList.append(card);
+        }
+    };
+
+    const syncQueue = async () => {
+        if (!offlineEnabled || syncInProgress || !navigator.onLine) {
+            return;
+        }
+        syncInProgress = true;
+        if (syncNowButton) {
+            syncNowButton.disabled = true;
+        }
+        try {
+            const items = (await readQueue())
+                .filter((item) => item.status === "pending")
+                .slice(0, 50);
+            let completed = 0;
+            for (const item of items) {
+                let response;
+                try {
+                    response = await fetch("/api/beneficiarios", {
+                        method: "POST",
+                        credentials: "same-origin",
+                        redirect: "error",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Accept": "application/json",
+                            "Idempotency-Key": item.localId
+                        },
+                        body: JSON.stringify(item.fields)
+                    });
+                } catch {
+                    item.attempts++;
+                    item.lastError = "Sin conexión con el servidor.";
+                    await saveQueueItem(item);
+                    notify("#offline-sync-error", item.lastError, true);
+                    break;
+                }
+
+                if (response.status === 201 || response.status === 200) {
+                    await removeQueueItem(item.localId);
+                    completed++;
+                    continue;
+                }
+                if (response.status === 401) {
+                    item.attempts++;
+                    item.lastError = "La sesión expiró.";
+                    await saveQueueItem(item);
+                    showLoginPrompt();
+                    break;
+                }
+                if (response.status === 409) {
+                    item.status = "review";
+                    item.lastError = "El DNI ya está registrado. Requiere revisión.";
+                    await saveQueueItem(item);
+                    continue;
+                }
+
+                if (response.status >= 500) {
+                    item.attempts++;
+                    item.lastError = `Error del servidor (${response.status}).`;
+                    await saveQueueItem(item);
+                    notify("#offline-sync-error", item.lastError, true);
+                    break;
+                }
+
+                item.status = "review";
+                item.lastError = `El servidor rechazó el registro (${response.status}).`;
+                await saveQueueItem(item);
+            }
+
+            if (completed > 0) {
+                notify("#offline-sync-message", `${completed} registro(s) sincronizado(s).`);
+            }
+            await renderQueue();
+        } catch (error) {
+            console.error("No se pudo sincronizar la cola offline.", error);
+            notify("#offline-sync-error", "No se pudo leer la cola offline.", true);
+        } finally {
+            syncInProgress = false;
+            if (syncNowButton) {
+                syncNowButton.disabled = false;
+            }
+        }
+    };
+
+    const payloadFromForm = () => ({
+        dni: registrationForm.elements.namedItem("Beneficiario.Dni").value.trim(),
+        nombres: registrationForm.elements.namedItem("Beneficiario.Nombres").value.trim(),
+        apellidos: registrationForm.elements.namedItem("Beneficiario.Apellidos").value.trim(),
+        direccion: registrationForm.elements.namedItem("Beneficiario.Direccion").value.trim() || null,
+        comiteId: Number.parseInt(
+            registrationForm.elements.namedItem("Beneficiario.ComiteId").value,
+            10)
+    });
+
+    const queueRegistration = async (localId, fields) => {
+        await saveQueueItem({
+            localId,
+            fields,
+            status: "pending",
+            attempts: 0,
+            createdAt: new Date().toISOString(),
+            lastError: null
+        });
+        await updateQueueCount();
+    };
+
+    const submitRegistration = async (event) => {
+        event.preventDefault();
+        if (registrationForm.dataset.submitting === "true"
+            || !registrationForm.reportValidity()
+            || (window.jQuery
+                && typeof window.jQuery.fn.valid === "function"
+                && !window.jQuery(registrationForm).valid())) {
+            return;
+        }
+
+        registrationForm.dataset.submitting = "true";
+        const submitButton = registrationForm.querySelector('button[type="submit"]');
+        if (submitButton) {
+            submitButton.disabled = true;
+        }
+        const fields = payloadFromForm();
+        const localId = crearIdLocal();
+        try {
+            if (!navigator.onLine) {
+                await queueRegistration(localId, fields);
+                notify("#offline-registration-message", "Guardado sin conexión.");
+                registrationForm.reset();
+                return;
+            }
+
+            let response;
+            try {
+                response = await fetch("/api/beneficiarios", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    redirect: "error",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json",
+                        "Idempotency-Key": localId
+                    },
+                    body: JSON.stringify(fields)
+                });
+            } catch {
+                await queueRegistration(localId, fields);
+                notify("#offline-registration-message", "Guardado sin conexión.");
+                registrationForm.reset();
+                return;
+            }
+
+            if (response.status === 201 || response.status === 200) {
+                window.location.assign("/Beneficiarios");
+                return;
+            }
+            if (response.status === 401) {
+                showLoginPrompt();
+                return;
+            }
+            if (response.status === 409) {
+                notify(
+                    "#offline-registration-error",
+                    "El DNI ya tiene una inscripción activa. Revise los datos.",
+                    true);
+                return;
+            }
+            notify(
+                "#offline-registration-error",
+                `No se pudo guardar el registro (respuesta ${response.status}).`,
+                true);
+        } catch (error) {
+            console.error("No se pudo guardar el registro offline.", error);
+            notify("#offline-registration-error", "No se pudo guardar el registro.", true);
+        } finally {
+            registrationForm.dataset.submitting = "false";
+            if (submitButton) {
+                submitButton.disabled = false;
+            }
+        }
+    };
+
+    const clearDynamicCache = async (registration) => {
+        if (!("serviceWorker" in navigator)) {
+            return;
+        }
+        const worker = navigator.serviceWorker.controller
+            || registration?.active
+            || serviceWorkerRegistration?.active;
+        if (!worker) {
+            return;
+        }
+        await new Promise((resolve) => {
+            const channel = new MessageChannel();
+            const timeout = window.setTimeout(resolve, 750);
+            channel.port1.onmessage = () => {
+                window.clearTimeout(timeout);
+                channel.port1.close();
+                resolve();
+            };
+            worker.postMessage({ type: "CLEAR_PRIVATE_CACHE" }, [channel.port2]);
+        });
+    };
+
+    const bindLogoutForms = () => {
+        document.querySelectorAll("[data-offline-logout]").forEach((form) => {
+            form.addEventListener("submit", async (event) => {
+                if (form.dataset.offlineLogout === "true") {
+                    return;
+                }
+                event.preventDefault();
+                form.dataset.offlineLogout = "true";
+                try {
+                    await clearQueue();
+                } catch (error) {
+                    console.error("No se pudo limpiar la cola offline al cerrar sesión.", error);
+                }
+                try {
+                    await clearDynamicCache(serviceWorkerRegistration);
+                } catch (error) {
+                    console.error("No se pudo limpiar la caché al cerrar sesión.", error);
+                }
+                form.submit();
+            });
+        });
+    };
+
+    const initialize = async () => {
+        updateConnectionStatus();
+        window.addEventListener("online", updateConnectionStatus);
+        window.addEventListener("offline", updateConnectionStatus);
+
+        if (isIosSafari()) {
+            if (iosHint) {
+                iosHint.hidden = false;
+            }
+            if (iosRegistrationHint) {
+                iosRegistrationHint.hidden = false;
+            }
+        }
+        bindLogoutForms();
+
+        window.addEventListener("beforeinstallprompt", (event) => {
+            event.preventDefault();
+            deferredInstallPrompt = event;
+            if (installButton) {
+                installButton.hidden = false;
+            }
+        });
+        installButton?.addEventListener("click", async () => {
+            if (!deferredInstallPrompt) {
+                return;
+            }
+            await deferredInstallPrompt.prompt();
+            deferredInstallPrompt = null;
+            installButton.hidden = true;
+        });
+
+        if (!("serviceWorker" in navigator)) {
+            return;
+        }
+
+        try {
+            serviceWorkerRegistration = await navigator.serviceWorker.register(
+                "/sw.js",
+                { scope: "/" });
+            serviceWorkerRegistration.update().catch((error) =>
+                console.warn("No se pudo comprobar una actualización PWA.", error));
+            if (pendingLink && navigator.onLine) {
+                navigator.serviceWorker.ready.then((readyRegistration) => {
+                    readyRegistration.active?.postMessage({ type: "CACHE_CREATE_FORM" });
+                }).catch((error) =>
+                    console.warn("No se pudo precargar el formulario offline.", error));
+            }
+        } catch (error) {
+            console.warn("No se pudo registrar el service worker; modo offline desactivado.", error);
+            return;
+        }
+
+        if (!("indexedDB" in window)) {
+            return;
+        }
+        try {
+            await openDatabase();
+            offlineEnabled = true;
+        } catch (error) {
+            console.warn("No se pudo abrir IndexedDB; modo offline desactivado.", error);
+            return;
+        }
+
+        if (pendingLink) {
+            pendingLink.hidden = false;
+        }
+        if (syncNowButton) {
+            syncNowButton.hidden = false;
+            syncNowButton.addEventListener("click", syncQueue);
+        }
+        registrationForm?.addEventListener("submit", submitRegistration);
+        await updateQueueCount();
+        await renderQueue();
+        syncQueue();
+        window.addEventListener("online", syncQueue);
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") {
+                syncQueue();
+            }
+        });
+
+    };
+
+    initialize().catch((error) => {
+        console.error("No se pudo inicializar el modo offline.", error);
+    });
+})();
