@@ -9,7 +9,7 @@ Los atributos de calidad permiten describir las condiciones que deberá cumplir 
 
 Para que estos atributos puedan verificarse, cada uno debe relacionarse con un método de evaluación, un criterio de aceptación y una evidencia que permita revisar el resultado.
 
-**Estado actual:** este documento define un plan de evaluación. Como el repositorio corresponde a una propuesta académica de arquitectura y documentación, los resultados de las pruebas de la aplicación quedan pendientes de una implementación funcional.
+**Estado actual:** el repositorio contiene una aplicación funcional y pruebas automatizadas. La ejecución de la suite aporta una línea base, pero no demuestra por sí sola el cumplimiento de todos los atributos ni de sus objetivos cuantitativos. Los resultados de aceptación permanecen pendientes cuando no existe una medición específica y evidencia suficiente.
 
 ## 2. Objetivos
 
@@ -94,7 +94,9 @@ Como información adicional, se recomienda registrar la mediana y el percentil 9
 
 **Evidencia:** resultados de la herramienta de pruebas, configuración del entorno y resumen de tiempos.
 
-**Estado inicial:** Pendiente. No existen resultados de rendimiento medidos en esta propuesta documental.
+**Verificación existente en el repositorio:** `DuplicateDetection_WithConfiguredBeneficiaryCount_UsesIndexAndCache` prueba la detección con la cantidad configurada en `appsettings.Development.json` (actualmente 1 000 beneficiarios). Comprueba límites de hasta 10 segundos para una consulta sin caché y 1 segundo con caché. Es una comprobación automatizada básica: no equivale al objetivo de menos de 500 ms, no mide p95 ni concurrencia y no prueba el volumen de 15 000 beneficiarios. Su aprobación no debe registrarse como cumplimiento del criterio de rendimiento.
+
+**Estado de aceptación:** Pendiente. La prueba existente no produce una medición suficientemente precisa para validar el objetivo de 500 ms.
 
 ### 4.3. AC-03: Usabilidad
 
@@ -239,6 +241,8 @@ Esta cifra representa un volumen de datos de referencia; por sí sola no demuest
 
 **Evidencia:** conjunto de datos de prueba, configuración del entorno e informe de carga.
 
+**Verificación existente en el repositorio:** la prueba de detección de duplicados usa la cantidad configurada, actualmente 1 000 beneficiarios. Esta cantidad no alcanza la referencia de 15 000; por lo tanto, el criterio de crecimiento sigue pendiente.
+
 **Estado inicial:** Pendiente. La capacidad de crecimiento no se considera demostrada por la sola definición de una arquitectura modular.
 
 ### 4.8. AC-08: Mantenibilidad y evolución
@@ -342,7 +346,7 @@ La siguiente tabla se utilizará para registrar las evaluaciones cuando puedan e
 | AC-08 | Pendiente de revisión técnica | Pendiente | Por generar |
 | AC-09 | Pendiente de prueba de restauración | Pendiente | Por generar |
 
-Los estados de esta tabla describen la situación inicial de la propuesta documental, no el resultado de una prueba de la aplicación.
+Los estados de esta tabla indican si cada atributo cuenta con un resultado válido frente a su criterio de aceptación. La línea base de la suite automatizada y la cobertura parcial de algunos atributos se detallan en la sección 9.
 
 ## 7. Herramientas de evaluación
 
@@ -367,7 +371,39 @@ Las decisiones de arquitectura deberán justificar cómo contribuyen a los atrib
 
 Los resultados deberán utilizarse para identificar desviaciones y proponer mejoras en el diseño o en la implementación.
 
-## 9. Conclusión
+## 9. Línea base de verificación ejecutada
+
+El 30 de noviembre de 2026 se ejecutó la suite automatizada del proyecto con el comando:
+
+```text
+dotnet test Proyecto.Tests\Proyecto.Tests.csproj --no-restore
+```
+
+| Dato | Resultado |
+|---|---|
+| SDK | .NET SDK 11.0.100 |
+| Framework objetivo | .NET 10.0 |
+| Pruebas | 44 aprobadas, 0 fallidas, 0 omitidas |
+| Duración reportada por el runner | 1 min 46 s |
+| Resultado | Suite aprobada |
+
+Las pruebas abarcan comportamientos de autenticación y autorización, registro y detección de duplicados, auditoría, revalidación, notificaciones, importación y recursos PWA. Esta ejecución confirma que los casos automatizados existentes pasaron en ese entorno; no es una medición de disponibilidad, usabilidad, compatibilidad entre dispositivos, seguridad integral, recuperación ni rendimiento bajo la carga objetivo.
+
+| Atributo | Evidencia actual | Estado de medición del atributo |
+|---|---|---|
+| AC-01 Disponibilidad | No hay un periodo de monitoreo de un despliegue. | Pendiente |
+| AC-02 Rendimiento | Prueba automatizada con 1 000 registros y límites de 10 s / 1 s; no comprueba el objetivo de 500 ms. | Pendiente |
+| AC-03 Usabilidad | No hay estudio con usuarios ni registro de tareas y tiempos. | Pendiente |
+| AC-04 Seguridad y privacidad | Hay pruebas de autenticación y autorización por rol/comité; no cubren todos los controles de seguridad. | Parcial; aceptación pendiente |
+| AC-05 Compatibilidad | Se verifica el tipo de contenido de recursos PWA; no hay matriz de navegadores/dispositivos. | Parcial; aceptación pendiente |
+| AC-06 Auditoría | Hay pruebas de persistencia de cambios y sus datos asociados; no se demuestra cobertura de todos los eventos. | Parcial; aceptación pendiente |
+| AC-07 Capacidad de crecimiento | La prueba automatizada usa 1 000 registros, frente a la referencia de 15 000. | Pendiente |
+| AC-08 Mantenibilidad | La suite funcional no mide por sí sola mantenibilidad ni dependencias. | Pendiente |
+| AC-09 Respaldo y recuperación | No se ejecutó una restauración de respaldo como parte de esta suite. | Pendiente |
+
+Para convertir las mediciones pendientes en resultados de aceptación, se deberán ejecutar pruebas específicas, registrar entorno y datos, conservar los informes y comparar los valores obtenidos con criterios aprobados previamente. No se debe cambiar el estado a **Cumple** basándose únicamente en que la suite general haya pasado.
+
+## 10. Conclusión
 
 Este plan establece una base para evaluar los atributos de calidad del Sistema de Gestión de Programas Sociales de Huamanga de forma verificable y trazable.
 

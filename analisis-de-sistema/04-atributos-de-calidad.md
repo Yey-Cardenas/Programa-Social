@@ -210,7 +210,7 @@ La evaluación de mantenibilidad, correspondiente al atributo AC-08, también co
 
 Los criterios que todavía no tengan un umbral definido deberán acordarse antes de ejecutar las pruebas. Los objetivos de rendimiento, disponibilidad y demás atributos no se considerarán cumplidos hasta contar con resultados verificables.
 
-Mientras no exista una implementación funcional, los resultados permanecerán pendientes de evaluación.
+El repositorio ya contiene una implementación y una suite de pruebas automatizadas. La ejecución satisfactoria de pruebas funcionales verifica únicamente los comportamientos cubiertos; no demuestra automáticamente que se cumplan los objetivos de disponibilidad, rendimiento, usabilidad, compatibilidad, capacidad de crecimiento o recuperación. La línea base ejecutada y las mediciones que todavía faltan se registran en el [Plan de medición de atributos de calidad](08-medicion-de-calidad.md).
 
 ## 7. Referencias relacionadas
 
