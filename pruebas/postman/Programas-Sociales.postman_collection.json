@@ -1,0 +1,437 @@
+{
+  "info": {
+    "_postman_id": "e5dfcb54-d98f-4ca8-8508-ae5a450190b4",
+    "name": "Programas Sociales - API de beneficiarios",
+    "description": "Pruebas de contrato y calidad para la API local. Selecciona un usuario dirigente asociado a comiteId y completa cookie en Postman.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.info.requestName === '201 - POST /api/beneficiarios - Crear beneficiario de prueba') {",
+          "  pm.environment.set('testDni', String(60000000 + Math.floor(Math.random() * 10000000)));",
+          "  pm.environment.unset('beneficiaryId');",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const expectedStatus = Number(pm.info.requestName.slice(0, 3));",
+          "const contentType = pm.response.headers.get('Content-Type') || '';",
+          "",
+          "pm.test(`HTTP status is ${expectedStatus}`, function () {",
+          "  pm.expect(pm.response.code).to.eql(expectedStatus);",
+          "});",
+          "",
+          "pm.test('Content-Type matches the response contract', function () {",
+          "  if (expectedStatus === 200 || expectedStatus === 201 || expectedStatus === 400) {",
+          "    pm.expect(contentType).to.match(/application\\/(json|problem\\+json)(;|$)/i);",
+          "  } else {",
+          "    pm.expect(contentType).to.match(/^(|application\\/(json|problem\\+json)|text\\/plain)(;|$)/i);",
+          "  }",
+          "});",
+          "",
+          "if (expectedStatus === 200 || expectedStatus === 201) {",
+          "  const body = pm.response.json();",
+          "  const validateBeneficiary = function (beneficiary) {",
+          "    ['id', 'dni', 'nombres', 'apellidos', 'comiteId', 'activo'].forEach(function (field) {",
+          "      pm.expect(beneficiary).to.have.property(field);",
+          "    });",
+          "  };",
+          "",
+          "  pm.test('Successful response contains beneficiary fields', function () {",
+          "    if (Array.isArray(body)) {",
+          "      pm.expect(body.length).to.be.greaterThan(0);",
+          "      validateBeneficiary(body[0]);",
+          "    } else {",
+          "      validateBeneficiary(body);",
+          "    }",
+          "  });",
+          "",
+          "  if (pm.info.requestName === '201 - POST /api/beneficiarios - Crear beneficiario de prueba') {",
+          "    pm.environment.set('beneficiaryId', String(body.id));",
+          "    pm.test('Created beneficiary matches the generated DNI', function () {",
+          "      pm.expect(body.dni).to.eql(pm.environment.get('testDni'));",
+          "    });",
+          "  }",
+          "}",
+          "",
+          "if (expectedStatus === 400) {",
+          "  pm.test('Validation response contains field errors', function () {",
+          "    pm.expect(pm.response.json()).to.have.property('errors');",
+          "  });",
+          "}",
+          "",
+          "if (expectedStatus === 409) {",
+          "  pm.test('Conflict response explains the duplicate DNI', function () {",
+          "    pm.expect(pm.response.text().toLowerCase()).to.include('dni');",
+          "  });",
+          "}",
+          "",
+          "if (expectedStatus === 204) {",
+          "  pm.test('No-content response has an empty body', function () {",
+          "    pm.expect(pm.response.text()).to.eql('');",
+          "  });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5288" },
+    { "key": "cookie", "value": "" },
+    { "key": "comiteId", "value": "1" },
+    { "key": "comiteAjenoId", "value": "2" },
+    { "key": "programaId", "value": "1" },
+    { "key": "dniExistente", "value": "10000001" },
+    { "key": "dniInexistente", "value": "99999999" },
+    { "key": "testDni", "value": "" },
+    { "key": "beneficiaryId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Flujo - Crear, editar e inactivar",
+      "item": [
+        {
+          "name": "201 - POST /api/beneficiarios - Crear beneficiario de prueba",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Cookie", "value": "{{cookie}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 0,\n  \"dni\": \"{{testDni}}\",\n  \"nombres\": \"Prueba Postman\",\n  \"apellidos\": \"Beneficiario Temporal\",\n  \"direccion\": \"Registro local de prueba\",\n  \"comiteId\": {{comiteId}},\n  \"programaId\": {{programaId}},\n  \"activo\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiarios",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beneficiarios"]
+            }
+          }
+        },
+        {
+          "name": "200 - GET /api/beneficiarios/{{beneficiaryId}} - Consultar creado",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Cookie", "value": "{{cookie}}" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiarios/{{beneficiaryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beneficiarios", "{{beneficiaryId}}"]
+            }
+          }
+        },
+        {
+          "name": "204 - PUT /api/beneficiarios/{{beneficiaryId}} - Editar creado",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Cookie", "value": "{{cookie}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 0,\n  \"dni\": \"{{testDni}}\",\n  \"nombres\": \"Prueba Postman Editada\",\n  \"apellidos\": \"Beneficiario Temporal\",\n  \"direccion\": \"Dirección actualizada localmente\",\n  \"comiteId\": {{comiteId}},\n  \"programaId\": {{programaId}},\n  \"activo\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiarios/{{beneficiaryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beneficiarios", "{{beneficiaryId}}"]
+            }
+          }
+        },
+        {
+          "name": "409 - PUT /api/beneficiarios/{{beneficiaryId}} - DNI duplicado",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Cookie", "value": "{{cookie}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 0,\n  \"dni\": \"{{dniExistente}}\",\n  \"nombres\": \"Prueba Postman\",\n  \"apellidos\": \"Beneficiario Temporal\",\n  \"direccion\": \"Registro local de prueba\",\n  \"comiteId\": {{comiteId}},\n  \"programaId\": {{programaId}},\n  \"activo\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiarios/{{beneficiaryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beneficiarios", "{{beneficiaryId}}"]
+            }
+          }
+        },
+        {
+          "name": "204 - PATCH /api/beneficiarios/{{beneficiaryId}}/inactivar - Inactivar creado",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Cookie", "value": "{{cookie}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Prueba Postman completada\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiarios/{{beneficiaryId}}/inactivar",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beneficiarios", "{{beneficiaryId}}", "inactivar"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Casos de respuesta",
+      "item": [
+        {
+          "name": "200 - GET /api/beneficiarios - Listar",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Cookie", "value": "{{cookie}}" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiarios",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beneficiarios"]
+            }
+          }
+        },
+        {
+          "name": "200 - GET /api/beneficiarios/dni/{{dniExistente}} - DNI existente",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Cookie", "value": "{{cookie}}" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiarios/dni/{{dniExistente}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beneficiarios", "dni", "{{dniExistente}}"]
+            }
+          }
+        },
+        {
+          "name": "404 - GET /api/beneficiarios/dni/{{dniInexistente}} - DNI inexistente",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Cookie", "value": "{{cookie}}" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiarios/dni/{{dniInexistente}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beneficiarios", "dni", "{{dniInexistente}}"]
+            }
+          }
+        },
+        {
+          "name": "404 - GET /api/beneficiarios/99999999 - Id inexistente",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Cookie", "value": "{{cookie}}" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiarios/99999999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beneficiarios", "99999999"]
+            }
+          }
+        },
+        {
+          "name": "400 - PUT /api/beneficiarios/{{beneficiaryId}} - Datos inválidos",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Cookie", "value": "{{cookie}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 0,\n  \"dni\": \"123\",\n  \"nombres\": \"Prueba\",\n  \"apellidos\": \"Inválida\",\n  \"comiteId\": {{comiteId}},\n  \"programaId\": {{programaId}},\n  \"activo\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiarios/{{beneficiaryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beneficiarios", "{{beneficiaryId}}"]
+            }
+          }
+        },
+        {
+          "name": "404 - PUT /api/beneficiarios/99999999 - Id inexistente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Cookie", "value": "{{cookie}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 0,\n  \"dni\": \"70000001\",\n  \"nombres\": \"Prueba inexistente\",\n  \"apellidos\": \"Beneficiario\",\n  \"comiteId\": {{comiteId}},\n  \"programaId\": {{programaId}},\n  \"activo\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiarios/99999999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beneficiarios", "99999999"]
+            }
+          }
+        },
+        {
+          "name": "400 - POST /api/beneficiarios - DNI inválido",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Cookie", "value": "{{cookie}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 0,\n  \"dni\": \"123\",\n  \"nombres\": \"Prueba\",\n  \"apellidos\": \"Inválida\",\n  \"direccion\": \"\",\n  \"comiteId\": {{comiteId}},\n  \"programaId\": {{programaId}},\n  \"activo\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiarios",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beneficiarios"]
+            }
+          }
+        },
+        {
+          "name": "409 - POST /api/beneficiarios - DNI duplicado",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Cookie", "value": "{{cookie}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 0,\n  \"dni\": \"{{dniExistente}}\",\n  \"nombres\": \"Prueba Duplicada\",\n  \"apellidos\": \"Conflicto\",\n  \"direccion\": \"\",\n  \"comiteId\": {{comiteId}},\n  \"programaId\": {{programaId}},\n  \"activo\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiarios",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beneficiarios"]
+            }
+          }
+        },
+        {
+          "name": "401 - POST /api/beneficiarios - Sin cookie",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Cookie", "value": "" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 0,\n  \"dni\": \"60000001\",\n  \"nombres\": \"Sin autenticación\",\n  \"apellidos\": \"Prueba\",\n  \"comiteId\": {{comiteId}},\n  \"programaId\": {{programaId}},\n  \"activo\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiarios",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beneficiarios"]
+            }
+          }
+        },
+        {
+          "name": "403 - POST /api/beneficiarios - Comité fuera del alcance",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Cookie", "value": "{{cookie}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 0,\n  \"dni\": \"60000002\",\n  \"nombres\": \"Prueba de acceso\",\n  \"apellidos\": \"Comité ajeno\",\n  \"comiteId\": {{comiteAjenoId}},\n  \"programaId\": {{programaId}},\n  \"activo\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiarios",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beneficiarios"]
+            }
+          }
+        },
+        {
+          "name": "400 - PATCH /api/beneficiarios/99999999/inactivar - Motivo vacío",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Cookie", "value": "{{cookie}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiarios/99999999/inactivar",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beneficiarios", "99999999", "inactivar"]
+            }
+          }
+        },
+        {
+          "name": "404 - PATCH /api/beneficiarios/99999999/inactivar - No encontrado",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Cookie", "value": "{{cookie}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Prueba de inexistencia\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/beneficiarios/99999999/inactivar",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beneficiarios", "99999999", "inactivar"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

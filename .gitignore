@@ -361,3 +361,10 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Local test credentials, cookies, and exported Postman environments
+pruebas/**/*.env
+pruebas/**/*cookie*
+pruebas/**/*Cookie*
+pruebas/**/*[Cc][Oo][Oo][Kk][Ii][Ee]*
+pruebas/**/*.local.json
