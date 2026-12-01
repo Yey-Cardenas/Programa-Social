@@ -1,13 +1,13 @@
 using System.Security.Cryptography;
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Proyecto.Data;
 using Proyecto.Modules.Autenticacion;
-using Proyecto.Modules.Autenticacion.Entities;
 using Proyecto.Modules.Beneficiarios.Entities;
 using Proyecto.Modules.Beneficiarios.Interfaces;
 using Proyecto.Modules.Beneficiarios.Models;
@@ -19,19 +19,29 @@ namespace Proyecto.Controllers;
 [Route("api/beneficiarios")]
 public sealed class BeneficiariosApiController(
     IBeneficiarioService beneficiarioService,
-    UserManager<ApplicationUser> userManager,
     AppDbContext context) : ControllerBase
 {
     private const int ComiteSinAsignar = 0;
+    private const int TamanoPaginaPredeterminado = 50;
+    private const int TamanoPaginaMaximo = 200;
 
     [HttpGet]
-    [ProducesResponseType(typeof(IEnumerable<BeneficiarioDto>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IEnumerable<BeneficiarioDto>>> Get(
-        CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(IReadOnlyList<BeneficiarioDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<BeneficiarioDto>>> Get(
+        [FromQuery] int pagina = 1,
+        [FromQuery] int tamano = TamanoPaginaPredeterminado,
+        CancellationToken cancellationToken = default)
     {
+        pagina = Math.Max(1, pagina);
+        tamano = Math.Clamp(tamano, 1, TamanoPaginaMaximo);
         var alcance = await ObtenerComiteAsync();
-        var beneficiarios = await beneficiarioService.ListarAsync(alcance, cancellationToken);
-        return Ok(beneficiarios.Select(Mapear));
+        var (beneficiarios, total) = await beneficiarioService.ListarApiAsync(
+            alcance,
+            pagina,
+            tamano,
+            cancellationToken);
+        Response.Headers["X-Total-Count"] = total.ToString(CultureInfo.InvariantCulture);
+        return Ok(beneficiarios);
     }
 
     [HttpGet("dni/{dni}")]
@@ -42,8 +52,11 @@ public sealed class BeneficiariosApiController(
         CancellationToken cancellationToken)
     {
         var alcance = await ObtenerComiteAsync();
-        var beneficiario = await beneficiarioService.ObtenerPorDniAsync(dni, alcance, cancellationToken);
-        return beneficiario is null ? NotFound() : Ok(Mapear(beneficiario));
+        var beneficiario = await beneficiarioService.ObtenerApiPorDniAsync(
+            dni,
+            alcance,
+            cancellationToken);
+        return beneficiario is null ? NotFound() : Ok(beneficiario);
     }
 
     [HttpGet("{id:int}")]
@@ -54,8 +67,8 @@ public sealed class BeneficiariosApiController(
         CancellationToken cancellationToken)
     {
         var alcance = await ObtenerComiteAsync();
-        var beneficiario = await beneficiarioService.ObtenerAsync(id, alcance, cancellationToken);
-        return beneficiario is null ? NotFound() : Ok(Mapear(beneficiario));
+        var beneficiario = await beneficiarioService.ObtenerApiAsync(id, alcance, cancellationToken);
+        return beneficiario is null ? NotFound() : Ok(beneficiario);
     }
 
     [HttpPost]
@@ -67,8 +80,8 @@ public sealed class BeneficiariosApiController(
         CancellationToken cancellationToken,
         [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey = null)
     {
-        var usuario = await userManager.GetUserAsync(User);
-        if (usuario is null)
+        var usuarioId = ObtenerUsuarioId();
+        if (usuarioId is null)
         {
             return Unauthorized();
         }
@@ -89,7 +102,7 @@ public sealed class BeneficiariosApiController(
                 .AsNoTracking()
                 .Include(registro => registro.Beneficiario)
                 .SingleOrDefaultAsync(
-                    registro => registro.UsuarioId == usuario.Id && registro.IdLocal == clave,
+                    registro => registro.UsuarioId == usuarioId && registro.IdLocal == clave,
                     cancellationToken);
             if (registroExistente is not null)
             {
@@ -122,7 +135,7 @@ public sealed class BeneficiariosApiController(
         var beneficiario = Mapear(dto);
         var registrado = await beneficiarioService.RegistrarAsync(
             beneficiario,
-            usuario.Id,
+            usuarioId,
             "Alta mediante API",
             cancellationToken,
             idLocal,
@@ -145,8 +158,8 @@ public sealed class BeneficiariosApiController(
         BeneficiarioDto dto,
         CancellationToken cancellationToken)
     {
-        var usuario = await userManager.GetUserAsync(User);
-        if (usuario is null)
+        var usuarioId = ObtenerUsuarioId();
+        if (usuarioId is null)
         {
             return Unauthorized();
         }
@@ -160,7 +173,7 @@ public sealed class BeneficiariosApiController(
         var actualizado = await beneficiarioService.ActualizarAsync(
             id,
             Mapear(dto),
-            usuario.Id,
+            usuarioId,
             "Modificacion mediante API",
             alcance,
             cancellationToken);
@@ -183,8 +196,8 @@ public sealed class BeneficiariosApiController(
         BeneficiarioInactivarDto dto,
         CancellationToken cancellationToken)
     {
-        var usuario = await userManager.GetUserAsync(User);
-        if (usuario is null)
+        var usuarioId = ObtenerUsuarioId();
+        if (usuarioId is null)
         {
             return Unauthorized();
         }
@@ -192,7 +205,7 @@ public sealed class BeneficiariosApiController(
         var alcance = await ObtenerComiteAsync();
         var inactivado = await beneficiarioService.InactivarAsync(
             id,
-            usuario.Id,
+            usuarioId,
             dto.Motivo,
             alcance,
             cancellationToken);
@@ -200,21 +213,22 @@ public sealed class BeneficiariosApiController(
         return inactivado ? NoContent() : NotFound();
     }
 
-    private async Task<int?> ObtenerComiteAsync()
+    private Task<int?> ObtenerComiteAsync()
     {
-        var usuario = await userManager.GetUserAsync(User);
-        if (usuario is null)
+        if (User.IsInRole(IdentityRoles.PersonalSubGerencia))
         {
-            return null;
+            return Task.FromResult<int?>(null);
         }
 
-        if (await userManager.IsInRoleAsync(usuario, IdentityRoles.PersonalSubGerencia))
-        {
-            return null;
-        }
-
-        return usuario.ComiteId ?? ComiteSinAsignar;
+        var comite = User.FindFirstValue(IdentityClaimTypes.ComiteId);
+        return Task.FromResult<int?>(int.TryParse(
+            comite,
+            NumberStyles.None,
+            CultureInfo.InvariantCulture,
+            out var comiteId) ? comiteId : ComiteSinAsignar);
     }
+
+    private string? ObtenerUsuarioId() => User.FindFirstValue(ClaimTypes.NameIdentifier);
 
     private static Beneficiario Mapear(BeneficiarioDto dto) =>
         new()

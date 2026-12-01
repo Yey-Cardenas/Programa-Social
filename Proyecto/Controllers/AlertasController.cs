@@ -1,16 +1,14 @@
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using Proyecto.Modules.Autenticacion;
-using Proyecto.Modules.Autenticacion.Entities;
 using Proyecto.Modules.Duplicados.Interfaces;
 
 namespace Proyecto.Controllers;
 
 [Authorize(Roles = IdentityRoles.PersonalSubGerencia)]
 public sealed class AlertasController(
-    IAlertasDuplicadosService alertasService,
-    UserManager<ApplicationUser> userManager) : Controller
+    IAlertasDuplicadosService alertasService) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken) =>
@@ -44,13 +42,13 @@ public sealed class AlertasController(
         string mensajeExito,
         CancellationToken cancellationToken)
     {
-        var usuario = await userManager.GetUserAsync(User);
-        if (usuario is null)
+        var usuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (usuarioId is null)
         {
             return Challenge();
         }
 
-        if (!await resolver(alertaId, usuario.Id, cancellationToken))
+        if (!await resolver(alertaId, usuarioId, cancellationToken))
         {
             TempData["Error"] = "La alerta ya fue resuelta o no existe.";
             return RedirectToAction(nameof(Index));

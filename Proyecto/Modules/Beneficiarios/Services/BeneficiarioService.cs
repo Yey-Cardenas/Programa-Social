@@ -1,9 +1,12 @@
 using System.Data;
-using Microsoft.Extensions.Caching.Memory;
+using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
 using Proyecto.Data.Interfaces;
 using Proyecto.Modules.Beneficiarios.Entities;
 using Proyecto.Modules.Beneficiarios.Interfaces;
+using Proyecto.Modules.Beneficiarios.Models;
 using Proyecto.Modules.Duplicados.Entities;
+using Proyecto.Modules.Reportes.Services;
 using Proyecto.Shared.Auditoria;
 
 namespace Proyecto.Modules.Beneficiarios.Services;
@@ -11,9 +14,71 @@ namespace Proyecto.Modules.Beneficiarios.Services;
 public sealed class BeneficiarioService(
     IUnitOfWork unitOfWork,
     IAuditoriaService auditoriaService,
-    IMemoryCache? memoryCache = null) : IBeneficiarioService
+    ReportCacheVersion? reportCacheVersion = null) : IBeneficiarioService
 {
-    private const string CachePrefix = "beneficiario:dni:";
+    private static readonly Expression<Func<Beneficiario, BeneficiarioDto>> ProyeccionApi =
+        beneficiario => new BeneficiarioDto
+        {
+            Id = beneficiario.Id,
+            Dni = beneficiario.Dni,
+            Nombres = beneficiario.Nombres,
+            Apellidos = beneficiario.Apellidos,
+            Direccion = beneficiario.Direccion,
+            ComiteId = beneficiario.ComiteId,
+            ProgramaId = null,
+            Activo = beneficiario.Activo
+        };
+
+    public async Task<(IReadOnlyList<BeneficiarioDto> Beneficiarios, int Total)> ListarApiAsync(
+        int? comiteId,
+        int pagina,
+        int tamano,
+        CancellationToken cancellationToken = default)
+    {
+        var beneficiarios = unitOfWork.Repository<Beneficiario>().Query()
+            .AsNoTracking()
+            .Where(beneficiario => comiteId == null || beneficiario.ComiteId == comiteId.Value);
+        var total = await beneficiarios.CountAsync(cancellationToken);
+        var desplazamiento = ((long)pagina - 1) * tamano;
+        if (desplazamiento > int.MaxValue)
+        {
+            return (Array.Empty<BeneficiarioDto>(), total);
+        }
+
+        var elementos = await beneficiarios
+            .OrderBy(beneficiario => beneficiario.Id)
+            .Skip((int)desplazamiento)
+            .Take(tamano)
+            .Select(ProyeccionApi)
+            .ToListAsync(cancellationToken);
+
+        return (elementos, total);
+    }
+
+    public Task<BeneficiarioDto?> ObtenerApiAsync(
+        int id,
+        int? comiteId,
+        CancellationToken cancellationToken = default) =>
+        unitOfWork.Repository<Beneficiario>().Query()
+            .AsNoTracking()
+            .Where(beneficiario => beneficiario.Id == id
+                && (comiteId == null || beneficiario.ComiteId == comiteId.Value))
+            .Select(ProyeccionApi)
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public Task<BeneficiarioDto?> ObtenerApiPorDniAsync(
+        string dni,
+        int? comiteId,
+        CancellationToken cancellationToken = default)
+    {
+        ValidarDni(dni);
+        return unitOfWork.Repository<Beneficiario>().Query()
+            .AsNoTracking()
+            .Where(beneficiario => beneficiario.Dni == dni
+                && (comiteId == null || beneficiario.ComiteId == comiteId.Value))
+            .Select(ProyeccionApi)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
 
     public Task<List<Beneficiario>> ListarAsync(
         int? comiteId,
@@ -26,26 +91,32 @@ public sealed class BeneficiarioService(
         int id,
         int? comiteId,
         CancellationToken cancellationToken = default) =>
-        unitOfWork.Repository<Beneficiario>().GetByIdAsync(cancellationToken, id)
-            .ContinueWith(task =>
-            {
-                var beneficiario = task.Result;
-                return comiteId == null || beneficiario?.ComiteId == comiteId
-                    ? beneficiario
-                    : null;
-            }, cancellationToken);
+        ObtenerEntidadAsync(id, comiteId, cancellationToken);
 
-    public Task<Beneficiario?> ObtenerPorDniAsync(
+    private async Task<Beneficiario?> ObtenerEntidadAsync(
+        int id,
+        int? comiteId,
+        CancellationToken cancellationToken)
+    {
+        var beneficiario = await unitOfWork.Repository<Beneficiario>()
+            .GetByIdAsync(cancellationToken, id);
+        return comiteId == null || beneficiario?.ComiteId == comiteId
+            ? beneficiario
+            : null;
+    }
+
+    public async Task<Beneficiario?> ObtenerPorDniAsync(
         string dni,
         int? comiteId,
         CancellationToken cancellationToken = default)
     {
         ValidarDni(dni);
-        return unitOfWork.Repository<Beneficiario>().ListAsync(
+        return await unitOfWork.Repository<Beneficiario>().Query()
+            .AsNoTracking()
+            .FirstOrDefaultAsync(
                 beneficiario => beneficiario.Dni == dni
-                    && (comiteId == null || beneficiario.ComiteId == comiteId),
-                cancellationToken)
-            .ContinueWith(task => task.Result.FirstOrDefault(), cancellationToken);
+                    && (comiteId == null || beneficiario.ComiteId == comiteId.Value),
+                cancellationToken);
     }
 
     public async Task<bool> RegistrarAsync(
@@ -119,7 +190,7 @@ public sealed class BeneficiarioService(
             cancellationToken);
 
         await transaction.CommitAsync(cancellationToken);
-        memoryCache?.Remove(CachePrefix + beneficiario.Dni);
+        reportCacheVersion?.Invalidate();
         return true;
     }
 
@@ -176,7 +247,7 @@ public sealed class BeneficiarioService(
             cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
-        memoryCache?.Remove(CachePrefix + existente.Dni);
+        reportCacheVersion?.Invalidate();
         return true;
     }
 
@@ -214,7 +285,7 @@ public sealed class BeneficiarioService(
             cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
-        memoryCache?.Remove(CachePrefix + existente.Dni);
+        reportCacheVersion?.Invalidate();
         return true;
     }
 

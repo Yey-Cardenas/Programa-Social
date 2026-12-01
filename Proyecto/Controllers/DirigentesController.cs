@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 using Proyecto.Data;
 using Proyecto.Modules.Autenticacion;
 using Proyecto.Modules.Autenticacion.Entities;
@@ -58,8 +59,8 @@ public sealed class DirigentesController(
             return View(modelo);
         }
 
-        var actor = await userManager.GetUserAsync(User);
-        if (actor is null)
+        var actorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (actorId is null)
         {
             return Challenge();
         }
@@ -68,7 +69,7 @@ public sealed class DirigentesController(
             modelo.Usuario,
             modelo.Correo,
             modelo.ComiteId!.Value,
-            actor.Id,
+            actorId,
             cancellationToken);
         if (!resultado.Resultado.Succeeded)
         {
@@ -89,15 +90,15 @@ public sealed class DirigentesController(
         string id,
         CancellationToken cancellationToken)
     {
-        var actor = await userManager.GetUserAsync(User);
-        if (actor is null)
+        var actorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (actorId is null)
         {
             return Challenge();
         }
 
         var resultado = await dirigenteAccountService.RestablecerContrasenaAsync(
             id,
-            actor.Id,
+            actorId,
             cancellationToken);
         if (!resultado.Resultado.Succeeded)
         {
@@ -118,15 +119,15 @@ public sealed class DirigentesController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Desactivar(string id, CancellationToken cancellationToken)
     {
-        var actor = await userManager.GetUserAsync(User);
-        if (actor is null)
+        var actorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (actorId is null)
         {
             return Challenge();
         }
 
         var resultado = await dirigenteAccountService.DesactivarAsync(
             id,
-            actor.Id,
+            actorId,
             cancellationToken);
         if (!resultado.Succeeded)
         {

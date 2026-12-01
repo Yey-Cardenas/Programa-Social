@@ -1,9 +1,9 @@
 using System.Data;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using Proyecto.Data;
 using Proyecto.Modules.Beneficiarios.Entities;
+using Proyecto.Modules.Reportes.Services;
 using Proyecto.Modules.Staging.Entities;
 using Proyecto.Modules.Staging.Interfaces;
 using Proyecto.Modules.Staging.Models;
@@ -12,9 +12,8 @@ namespace Proyecto.Modules.Staging.Services;
 
 public sealed partial class StagingService(
     AppDbContext context,
-    IMemoryCache? memoryCache = null) : IStagingService
+    ReportCacheVersion? reportCacheVersion = null) : IStagingService
 {
-    private const string CachePrefix = "beneficiario:dni:";
     private const int LongitudMaximaArchivo = 5 * 1024 * 1024;
     private const int FilasMaximasArchivo = 5000;
     private const int FilasMaximasLote = 500;
@@ -310,10 +309,7 @@ public sealed partial class StagingService(
         lote.FechaAprobacionUtc = ahora;
         await context.SaveChangesAsync(cancellationToken);
         await transaccion.CommitAsync(cancellationToken);
-        foreach (var beneficiario in beneficiarios)
-        {
-            memoryCache?.Remove(CachePrefix + beneficiario.Dni);
-        }
+        reportCacheVersion?.Invalidate();
 
         return new ResultadoAprobacionImportacion(
             true,

@@ -1,13 +1,12 @@
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Proyecto.Data;
 using Proyecto.Modules.Autenticacion;
-using Proyecto.Modules.Autenticacion.Entities;
 using Proyecto.Modules.Revalidacion.Interfaces;
 using Proyecto.Modules.Revalidacion.Models;
+using System.Security.Claims;
 
 namespace Proyecto.Controllers;
 
@@ -15,7 +14,6 @@ namespace Proyecto.Controllers;
 public sealed class RevalidacionController(
     AppDbContext context,
     IRevalidacionService revalidacionService,
-    UserManager<ApplicationUser> userManager,
     IConfiguration configuration,
     IWebHostEnvironment environment) : Controller
 {
@@ -59,15 +57,15 @@ public sealed class RevalidacionController(
         {
             return Forbid();
         }
-        var usuario = await userManager.GetUserAsync(User);
-        if (usuario is null)
+        var usuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (usuarioId is null)
         {
             return Challenge();
         }
 
         if (!await revalidacionService.RevalidarAsync(
             id,
-            usuario.Id,
+            usuarioId,
             esPersonal ? null : alcance,
             cancellationToken))
         {
@@ -88,15 +86,15 @@ public sealed class RevalidacionController(
         int id,
         CancellationToken cancellationToken)
     {
-        var usuario = await userManager.GetUserAsync(User);
-        if (usuario is null)
+        var usuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (usuarioId is null)
         {
             return Challenge();
         }
 
         if (!await revalidacionService.InactivarPorFaltaRevalidacionAsync(
             id,
-            usuario.Id,
+            usuarioId,
             null,
             cancellationToken))
         {
@@ -127,8 +125,8 @@ public sealed class RevalidacionController(
             TempData["Error"] = "Seleccione entre 1 y 20 beneficiarios para simular el vencimiento.";
             return RedirectToAction(nameof(Index), new { comiteId });
         }
-        var usuario = await userManager.GetUserAsync(User);
-        if (usuario is null)
+        var usuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (usuarioId is null)
         {
             return Challenge();
         }
@@ -137,7 +135,7 @@ public sealed class RevalidacionController(
         {
             var total = await revalidacionService.SimularVencimientoAsync(
                 beneficiarioIds,
-                usuario.Id,
+                usuarioId,
                 cancellationToken);
             TempData["Mensaje"] = $"Se simuló el vencimiento de {total} beneficiario(s).";
         }
@@ -149,19 +147,26 @@ public sealed class RevalidacionController(
         return RedirectToAction(nameof(Index), new { comiteId });
     }
 
-    private async Task<(bool EsPersonal, int? ComiteId)> ObtenerAlcanceAsync()
+    private Task<(bool EsPersonal, int? ComiteId)> ObtenerAlcanceAsync()
     {
-        var usuario = await userManager.GetUserAsync(User);
-        if (usuario is null)
+        if (User.IsInRole(IdentityRoles.PersonalSubGerencia))
         {
-            return (false, null);
+            return Task.FromResult<(bool EsPersonal, int? ComiteId)>((true, null));
         }
-        if (await userManager.IsInRoleAsync(usuario, IdentityRoles.PersonalSubGerencia))
+
+        if (!User.IsInRole(IdentityRoles.DirigenteComite))
         {
-            return (true, null);
+            return Task.FromResult<(bool EsPersonal, int? ComiteId)>((false, null));
         }
-        return await userManager.IsInRoleAsync(usuario, IdentityRoles.DirigenteComite)
-            ? (false, usuario.ComiteId ?? 0)
-            : (false, null);
+
+        var comite = User.FindFirstValue(IdentityClaimTypes.ComiteId);
+        var comiteId = int.TryParse(
+            comite,
+            System.Globalization.NumberStyles.None,
+            System.Globalization.CultureInfo.InvariantCulture,
+            out var parsedComiteId)
+            ? parsedComiteId
+            : 0;
+        return Task.FromResult<(bool EsPersonal, int? ComiteId)>((false, comiteId));
     }
 }

@@ -1,20 +1,20 @@
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Proyecto.Data;
 using Proyecto.Modules.Autenticacion;
-using Proyecto.Modules.Autenticacion.Entities;
 using Proyecto.Modules.Comites.Models;
 using Proyecto.Modules.Beneficiarios.Entities;
+using Proyecto.Modules.Reportes.Services;
+using System.Security.Claims;
 
 namespace Proyecto.Controllers;
 
 [Authorize(Roles = IdentityRoles.PersonalSubGerencia)]
 public sealed class ComitesController(
     AppDbContext context,
-    UserManager<ApplicationUser> userManager) : Controller
+    ReportCacheVersion reportCacheVersion) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
@@ -48,8 +48,8 @@ public sealed class ComitesController(
             return View(modelo);
         }
 
-        var usuario = await userManager.GetUserAsync(User);
-        if (usuario is null)
+        var usuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (usuarioId is null)
         {
             return Challenge();
         }
@@ -58,7 +58,7 @@ public sealed class ComitesController(
         var comite = new Comite
         {
             Nombre = modelo.Nombre,
-            CreadoPorUsuarioId = usuario.Id,
+            CreadoPorUsuarioId = usuarioId,
             CreadoUtc = ahora
         };
         context.Comites.Add(comite);
@@ -71,6 +71,7 @@ public sealed class ComitesController(
             ModelState.AddModelError(nameof(modelo.Nombre), "Ya existe un comité con ese nombre.");
             return View(modelo);
         }
+        reportCacheVersion.Invalidate();
 
         TempData["Mensaje"] = "El comité se creó correctamente.";
         return RedirectToAction(nameof(Index));
@@ -117,14 +118,14 @@ public sealed class ComitesController(
             return View(modelo);
         }
 
-        var usuario = await userManager.GetUserAsync(User);
-        if (usuario is null)
+        var usuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (usuarioId is null)
         {
             return Challenge();
         }
 
         comite.Nombre = modelo.Nombre;
-        comite.ActualizadoPorUsuarioId = usuario.Id;
+        comite.ActualizadoPorUsuarioId = usuarioId;
         comite.ActualizadoUtc = DateTimeOffset.UtcNow;
         try
         {
@@ -135,6 +136,7 @@ public sealed class ComitesController(
             ModelState.AddModelError(nameof(modelo.Nombre), "Ya existe un comité con ese nombre.");
             return View(modelo);
         }
+        reportCacheVersion.Invalidate();
 
         TempData["Mensaje"] = "El comité se actualizó correctamente.";
         return RedirectToAction(nameof(Index));
@@ -156,16 +158,17 @@ public sealed class ComitesController(
             return RedirectToAction(nameof(Index));
         }
 
-        var usuario = await userManager.GetUserAsync(User);
-        if (usuario is null)
+        var usuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (usuarioId is null)
         {
             return Challenge();
         }
 
         comite.Activo = false;
-        comite.ActualizadoPorUsuarioId = usuario.Id;
+        comite.ActualizadoPorUsuarioId = usuarioId;
         comite.ActualizadoUtc = DateTimeOffset.UtcNow;
         await context.SaveChangesAsync(cancellationToken);
+        reportCacheVersion.Invalidate();
 
         TempData["Mensaje"] = "El comité se desactivó correctamente.";
         return RedirectToAction(nameof(Index));

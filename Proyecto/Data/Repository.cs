@@ -7,6 +7,8 @@ namespace Proyecto.Data;
 public sealed class Repository<TEntity>(AppDbContext context) : IRepository<TEntity>
     where TEntity : class
 {
+    public IQueryable<TEntity> Query() => context.Set<TEntity>();
+
     public Task<TEntity?> GetByIdAsync(
         CancellationToken cancellationToken,
         params object[] keyValues) =>

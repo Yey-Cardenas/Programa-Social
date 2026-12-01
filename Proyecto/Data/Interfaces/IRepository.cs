@@ -4,6 +4,7 @@ namespace Proyecto.Data.Interfaces;
 
 public interface IRepository<TEntity> where TEntity : class
 {
+    IQueryable<TEntity> Query();
     Task<TEntity?> GetByIdAsync(CancellationToken cancellationToken, params object[] keyValues);
     Task AddAsync(TEntity entity, CancellationToken cancellationToken = default);
     Task<bool> AnyAsync(

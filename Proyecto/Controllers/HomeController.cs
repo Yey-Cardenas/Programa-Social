@@ -1,11 +1,9 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Proyecto.Data;
 using Proyecto.Modules.Autenticacion;
-using Proyecto.Modules.Autenticacion.Entities;
 using Proyecto.Modules.Beneficiarios.Models;
 using Proyecto.Models;
 using Proyecto.Modules.Reportes.Interfaces;
@@ -14,7 +12,6 @@ namespace Proyecto.Controllers
 {
     public class HomeController(
         AppDbContext context,
-        UserManager<ApplicationUser> userManager,
         IReportesService reportesService) : Controller
     {
         public async Task<IActionResult> Index(CancellationToken cancellationToken)
@@ -34,8 +31,14 @@ namespace Proyecto.Controllers
             int? comiteId = null;
             if (esDirigente)
             {
-                var dirigente = await userManager.GetUserAsync(User);
-                comiteId = dirigente?.ComiteId;
+                var claim = User.FindFirst(IdentityClaimTypes.ComiteId)?.Value;
+                comiteId = int.TryParse(
+                    claim,
+                    System.Globalization.NumberStyles.None,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    out var parsedComiteId)
+                    ? parsedComiteId
+                    : null;
             }
 
             var consultaBeneficiarios = context.Beneficiarios

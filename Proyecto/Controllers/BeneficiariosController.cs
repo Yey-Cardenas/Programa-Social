@@ -1,11 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Proyecto.Data;
 using Proyecto.Modules.Autenticacion;
-using Proyecto.Modules.Autenticacion.Entities;
+using System.Security.Claims;
 using Proyecto.Modules.Beneficiarios.Entities;
 using Proyecto.Modules.Beneficiarios.Interfaces;
 using Proyecto.Modules.Beneficiarios.Models;
@@ -15,8 +14,7 @@ namespace Proyecto.Controllers;
 [Authorize(Roles = IdentityRoles.DirigenteComite + "," + IdentityRoles.PersonalSubGerencia)]
 public sealed class BeneficiariosController(
     AppDbContext context,
-    IBeneficiarioService beneficiarioService,
-    UserManager<ApplicationUser> userManager) : Controller
+    IBeneficiarioService beneficiarioService) : Controller
 {
     private const int PageSize = 20;
     private const int ComiteSinAsignar = 0;
@@ -93,8 +91,8 @@ public sealed class BeneficiariosController(
             return View(modelo);
         }
 
-        var usuario = await userManager.GetUserAsync(User);
-        if (usuario is null)
+        var usuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (usuarioId is null)
         {
             return Challenge();
         }
@@ -102,7 +100,7 @@ public sealed class BeneficiariosController(
         var beneficiario = Mapear(modelo.Beneficiario);
         var registrado = await beneficiarioService.RegistrarAsync(
             beneficiario,
-            usuario.Id,
+            usuarioId,
             "Alta desde formulario",
             cancellationToken);
         if (!registrado)
@@ -159,8 +157,8 @@ public sealed class BeneficiariosController(
             return View(modelo);
         }
 
-        var usuario = await userManager.GetUserAsync(User);
-        if (usuario is null)
+        var usuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (usuarioId is null)
         {
             return Challenge();
         }
@@ -168,7 +166,7 @@ public sealed class BeneficiariosController(
         var actualizado = await beneficiarioService.ActualizarAsync(
             id,
             Mapear(modelo.Beneficiario),
-            usuario.Id,
+            usuarioId,
             "Modificacion desde formulario",
             alcance,
             cancellationToken);
@@ -204,15 +202,15 @@ public sealed class BeneficiariosController(
             return NotFound();
         }
 
-        var usuario = await userManager.GetUserAsync(User);
-        if (usuario is null)
+        var usuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (usuarioId is null)
         {
             return Challenge();
         }
 
         var inactivado = await beneficiarioService.InactivarAsync(
             id,
-            usuario.Id,
+            usuarioId,
             dto.Motivo,
             alcance,
             cancellationToken);
@@ -256,26 +254,31 @@ public sealed class BeneficiariosController(
         });
     }
 
-    private async Task<int?> ObtenerComiteAsync()
+    private Task<int?> ObtenerComiteAsync()
     {
-        var usuario = await userManager.GetUserAsync(User);
-        if (usuario is null
-            || await userManager.IsInRoleAsync(usuario, IdentityRoles.PersonalSubGerencia))
+        if (User.IsInRole(IdentityRoles.PersonalSubGerencia))
         {
-            return null;
+            return Task.FromResult<int?>(null);
         }
 
-        return await userManager.IsInRoleAsync(usuario, IdentityRoles.DirigenteComite)
-            ? usuario.ComiteId ?? ComiteSinAsignar
-            : null;
+        if (!User.IsInRole(IdentityRoles.DirigenteComite))
+        {
+            return Task.FromResult<int?>(null);
+        }
+
+        var comite = User.FindFirstValue(IdentityClaimTypes.ComiteId);
+        var alcance = int.TryParse(
+            comite,
+            System.Globalization.NumberStyles.None,
+            System.Globalization.CultureInfo.InvariantCulture,
+            out var comiteId)
+            ? comiteId
+            : ComiteSinAsignar;
+        return Task.FromResult<int?>(alcance);
     }
 
-    private async Task<bool> EsPersonalAsync()
-    {
-        var usuario = await userManager.GetUserAsync(User);
-        return usuario is not null
-            && await userManager.IsInRoleAsync(usuario, IdentityRoles.PersonalSubGerencia);
-    }
+    private Task<bool> EsPersonalAsync() =>
+        Task.FromResult(User.IsInRole(IdentityRoles.PersonalSubGerencia));
 
     private async Task ValidarComiteAsync(int comiteId, CancellationToken cancellationToken)
     {

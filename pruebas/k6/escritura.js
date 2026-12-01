@@ -14,6 +14,21 @@ if (!Number.isInteger(COMITE_ID) || COMITE_ID < 1
   throw new Error('COMITE_ID, PROGRAMA_ID y DNI_OFFSET deben tener valores válidos.');
 }
 
+http.setResponseCallback(http.expectedStatuses(201, 409));
+
+let erroresMostrados = 0;
+
+function registrarRespuestaInesperada(response, operacion) {
+  if ((response.status === 201 || response.status === 409) || erroresMostrados >= 5) {
+    return;
+  }
+
+  erroresMostrados += 1;
+  console.error(
+    `${operacion}: HTTP ${response.status}; cuerpo: ${String(response.body || '').slice(0, 200)}`,
+  );
+}
+
 export const options = {
   scenarios: {
     escritura: {
@@ -51,11 +66,13 @@ export default function (data) {
   };
 
   const created = http.post(`${BASE_URL}/api/beneficiarios`, payload, params);
+  registrarRespuestaInesperada(created, 'POST inicial');
   check(created, {
     'first POST returns 201': (response) => response.status === 201,
   });
 
   const duplicate = http.post(`${BASE_URL}/api/beneficiarios`, payload, params);
+  registrarRespuestaInesperada(duplicate, 'POST repetido');
   check(duplicate, {
     'repeated POST returns 409': (response) => response.status === 409,
   });

@@ -1,8 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Proyecto.Modules.Autenticacion;
-using Proyecto.Modules.Autenticacion.Entities;
+using System.Security.Claims;
 using Proyecto.Modules.Notificaciones.Interfaces;
 using Proyecto.Modules.Notificaciones.Models;
 
@@ -10,8 +9,7 @@ namespace Proyecto.Controllers;
 
 [Authorize(Roles = IdentityRoles.DirigenteComite + "," + IdentityRoles.PersonalSubGerencia)]
 public sealed class NotificacionesController(
-    INotificacionesService notificacionesService,
-    UserManager<ApplicationUser> userManager) : Controller
+    INotificacionesService notificacionesService) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
@@ -54,19 +52,26 @@ public sealed class NotificacionesController(
         return RedirectToAction(nameof(Index));
     }
 
-    private async Task<(bool EsPersonal, int? ComiteId)> ObtenerAlcanceAsync()
+    private Task<(bool EsPersonal, int? ComiteId)> ObtenerAlcanceAsync()
     {
-        var usuario = await userManager.GetUserAsync(User);
-        if (usuario is null)
+        if (User.IsInRole(IdentityRoles.PersonalSubGerencia))
         {
-            return (false, null);
+            return Task.FromResult<(bool EsPersonal, int? ComiteId)>((true, null));
         }
-        if (await userManager.IsInRoleAsync(usuario, IdentityRoles.PersonalSubGerencia))
+
+        if (!User.IsInRole(IdentityRoles.DirigenteComite))
         {
-            return (true, null);
+            return Task.FromResult<(bool EsPersonal, int? ComiteId)>((false, null));
         }
-        return await userManager.IsInRoleAsync(usuario, IdentityRoles.DirigenteComite)
-            ? (false, usuario.ComiteId ?? 0)
-            : (false, null);
+
+        var comite = User.FindFirstValue(IdentityClaimTypes.ComiteId);
+        var comiteId = int.TryParse(
+            comite,
+            System.Globalization.NumberStyles.None,
+            System.Globalization.CultureInfo.InvariantCulture,
+            out var parsedComiteId)
+            ? parsedComiteId
+            : 0;
+        return Task.FromResult<(bool EsPersonal, int? ComiteId)>((false, comiteId));
     }
 }

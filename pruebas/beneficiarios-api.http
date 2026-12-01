@@ -1,0 +1,13 @@
+@baseUrl = http://localhost:5288
+
+### Lista paginada (por defecto 50; máximo 200) y X-Total-Count
+GET {{baseUrl}}/api/beneficiarios?pagina=1&tamano=50
+Accept: application/json
+
+### Busca por DNI
+GET {{baseUrl}}/api/beneficiarios/dni/10000001
+Accept: application/json
+
+### Busca por Id
+GET {{baseUrl}}/api/beneficiarios/1
+Accept: application/json

@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using System.Diagnostics;
 using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
@@ -8,7 +7,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Proyecto.Data;
 using Proyecto.Data.Interfaces;
@@ -301,12 +299,12 @@ public sealed class DomainServicesTests : IAsyncLifetime
         var principal = new ClaimsPrincipal(new ClaimsIdentity(
         [
             new Claim(ClaimTypes.NameIdentifier, usuario.Id),
-            new Claim(ClaimTypes.Role, IdentityRoles.DirigenteComite)
+            new Claim(ClaimTypes.Role, IdentityRoles.DirigenteComite),
+            new Claim(IdentityClaimTypes.ComiteId, comiteA.Id.ToString())
         ], "Test"));
         var controller = new ReportesController(
             _context,
-            new ReportesService(_context),
-            userManager)
+            new ReportesService(_context))
         {
             ControllerContext = new ControllerContext
             {
@@ -605,16 +603,18 @@ public sealed class DomainServicesTests : IAsyncLifetime
         };
         var sinSesion = CrearApiController(
             service,
-            userManager,
             context,
             new ClaimsPrincipal(new ClaimsIdentity()));
         Assert.IsType<UnauthorizedResult>(
             (await sinSesion.Post(dtoDuplicado, CancellationToken.None)).Result);
 
         var principal = new ClaimsPrincipal(new ClaimsIdentity(
-            [new Claim(ClaimTypes.NameIdentifier, usuario.Id)],
+            [
+                new Claim(ClaimTypes.NameIdentifier, usuario.Id),
+                new Claim(ClaimTypes.Role, IdentityRoles.PersonalSubGerencia)
+            ],
             "Test"));
-        var controller = CrearApiController(service, userManager, context, principal);
+        var controller = CrearApiController(service, context, principal);
         Assert.IsType<ConflictObjectResult>(
             (await controller.Post(dtoDuplicado, CancellationToken.None)).Result);
 
@@ -887,8 +887,13 @@ public sealed class DomainServicesTests : IAsyncLifetime
         Assert.True((await userManager.AddToRoleAsync(personal, IdentityRoles.PersonalSubGerencia)).Succeeded);
 
         var authorization = scope.ServiceProvider.GetRequiredService<IAuthorizationService>();
-        var dirigentePrincipal = CrearPrincipal(dirigente.Id);
-        var personalPrincipal = CrearPrincipal(personal.Id);
+        var dirigentePrincipal = CrearPrincipal(
+            dirigente.Id,
+            IdentityRoles.DirigenteComite,
+            comiteA.Id);
+        var personalPrincipal = CrearPrincipal(
+            personal.Id,
+            IdentityRoles.PersonalSubGerencia);
 
         Assert.True((await authorization.AuthorizeAsync(
             dirigentePrincipal, comiteA.Id, "ComiteAccess")).Succeeded);
@@ -899,36 +904,16 @@ public sealed class DomainServicesTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task DuplicateDetection_WithConfiguredBeneficiaryCount_UsesIndexAndCache()
+    public async Task DuplicateDetection_DoesNotCacheDniLookups()
     {
-        var configuration = new ConfigurationBuilder()
-            .SetBasePath(AppContext.BaseDirectory)
-            .AddJsonFile("appsettings.Development.json")
-            .Build();
-        var totalBeneficiarios = configuration.GetValue(
-            DevelopmentDataSeeder.TotalBeneficiariosConfigurationKey,
-            DevelopmentDataSeeder.DefaultTotalBeneficiarios);
         var comite = await CrearComiteAsync();
-        var beneficiarios = Enumerable.Range(1, totalBeneficiarios)
-            .Select(i => CrearBeneficiario(comite.Id, (10000000 + i).ToString()))
-            .ToList();
-        await _context.Beneficiarios.AddRangeAsync(beneficiarios);
+        var service = new DuplicateDetectionService(new UnitOfWork(_context));
+        Assert.False(await service.DniActivoExisteAsync("12345678"));
+
+        _context.Beneficiarios.Add(CrearBeneficiario(comite.Id, "12345678"));
         await _context.SaveChangesAsync();
 
-        using var cache = new MemoryCache(new MemoryCacheOptions());
-        var service = new DuplicateDetectionService(new UnitOfWork(_context), cache);
-
-        var sinCache = Stopwatch.StartNew();
-        var dniBuscado = (10000000 + totalBeneficiarios).ToString();
-        Assert.True(await service.DniActivoExisteAsync(dniBuscado));
-        sinCache.Stop();
-
-        var conCache = Stopwatch.StartNew();
-        Assert.True(await service.DniActivoExisteAsync(dniBuscado));
-        conCache.Stop();
-
-        Assert.InRange(sinCache.Elapsed, TimeSpan.Zero, TimeSpan.FromSeconds(10));
-        Assert.InRange(conCache.Elapsed, TimeSpan.Zero, TimeSpan.FromSeconds(1));
+        Assert.True(await service.DniActivoExisteAsync("12345678"));
     }
 
     private async Task<Comite> CrearComiteAsync()
@@ -963,10 +948,9 @@ public sealed class DomainServicesTests : IAsyncLifetime
 
     private static BeneficiariosApiController CrearApiController(
         IBeneficiarioService beneficiarioService,
-        UserManager<ApplicationUser> userManager,
         AppDbContext context,
         ClaimsPrincipal principal) =>
-        new(beneficiarioService, userManager, context)
+        new(beneficiarioService, context)
         {
             ControllerContext = new ControllerContext
             {
@@ -1010,10 +994,23 @@ public sealed class DomainServicesTests : IAsyncLifetime
             Activo = activo
         };
 
-    private static ClaimsPrincipal CrearPrincipal(string usuarioId) =>
-        new(new ClaimsIdentity(
-            [new Claim(ClaimTypes.NameIdentifier, usuarioId)],
-            "Test"));
+    private static ClaimsPrincipal CrearPrincipal(
+        string usuarioId,
+        string rol,
+        int? comiteId = null)
+    {
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, usuarioId),
+            new(ClaimTypes.Role, rol)
+        };
+        if (comiteId.HasValue)
+        {
+            claims.Add(new Claim(IdentityClaimTypes.ComiteId, comiteId.Value.ToString()));
+        }
+
+        return new ClaimsPrincipal(new ClaimsIdentity(claims, "Test"));
+    }
 
     private static ClaimsPrincipal CrearPrincipalConRol(string rol) =>
         new(new ClaimsIdentity(

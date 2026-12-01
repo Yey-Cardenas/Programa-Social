@@ -1,19 +1,17 @@
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using Proyecto.Modules.Autenticacion.Entities;
 using Proyecto.Modules.Staging.Entities;
 using Proyecto.Modules.Staging.Interfaces;
 using Proyecto.Modules.Staging.Models;
 using Proyecto.Modules.Staging.Services;
+using System.Security.Claims;
 
 namespace Proyecto.Controllers;
 
 [Authorize(Roles = "PersonalSubGerencia")]
 public sealed class ImportarController(
     IStagingService stagingService,
-    UserManager<ApplicationUser> userManager,
     ILogger<ImportarController> logger) : Controller
 {
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
@@ -34,8 +32,8 @@ public sealed class ImportarController(
             return RedirectToAction(nameof(Index));
         }
 
-        var usuario = await userManager.GetUserAsync(User);
-        if (usuario is null)
+        var usuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (usuarioId is null)
         {
             return Challenge();
         }
@@ -47,7 +45,7 @@ public sealed class ImportarController(
                 stream,
                 archivo.FileName,
                 archivo.Length,
-                usuario.Id,
+                usuarioId,
                 cancellationToken);
             TempData["Mensaje"] = $"Se cargó el lote {lote.Id}. Revise las filas antes de aprobar.";
             return RedirectToAction(nameof(Lote), new { id = lote.Id });
@@ -77,21 +75,21 @@ public sealed class ImportarController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Aprobar(int id, CancellationToken cancellationToken)
     {
-        var usuario = await userManager.GetUserAsync(User);
-        if (usuario is null)
+        var usuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (usuarioId is null)
         {
             return Challenge();
         }
 
         try
         {
-            var resultado = await stagingService.AprobarAsync(id, usuario.Id, cancellationToken);
+            var resultado = await stagingService.AprobarAsync(id, usuarioId, cancellationToken);
             if (resultado.ImportacionRealizada)
             {
                 logger.LogInformation(
                     "Lote de importación {LoteId} aprobado por {UsuarioId}: {Importadas} importadas y {Omitidas} omitidas.",
                     id,
-                    usuario.Id,
+                    usuarioId,
                     resultado.Importadas,
                     resultado.Omitidas);
                 TempData["ResumenImportacion"] =
@@ -125,13 +123,13 @@ public sealed class ImportarController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Descartar(int id, CancellationToken cancellationToken)
     {
-        var usuario = await userManager.GetUserAsync(User);
-        if (usuario is null)
+        var usuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (usuarioId is null)
         {
             return Challenge();
         }
 
-        var descartado = await stagingService.DescartarAsync(id, usuario.Id, cancellationToken);
+        var descartado = await stagingService.DescartarAsync(id, usuarioId, cancellationToken);
         TempData[descartado ? "Mensaje" : "Error"] = descartado
             ? "El lote fue descartado y sus filas de staging se eliminaron."
             : "El lote ya no está disponible para descartar.";

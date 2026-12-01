@@ -1,13 +1,11 @@
 using System.Globalization;
 using System.Text;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Proyecto.Data;
 using Proyecto.Modules.Autenticacion;
-using Proyecto.Modules.Autenticacion.Entities;
 using Proyecto.Modules.Reportes.Interfaces;
 using Proyecto.Modules.Reportes.Models;
 
@@ -16,15 +14,14 @@ namespace Proyecto.Controllers;
 [Authorize(Roles = IdentityRoles.DirigenteComite + "," + IdentityRoles.PersonalSubGerencia)]
 public sealed class ReportesController(
     AppDbContext context,
-    IReportesService reportesService,
-    UserManager<ApplicationUser> userManager) : Controller
+    IReportesService reportesService) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Cobertura(
         int? comiteId,
         CancellationToken cancellationToken)
     {
-        var alcance = await ResolverAlcanceAsync(comiteId);
+        var alcance = ResolverAlcance(comiteId);
         if (alcance.EsDirigente && !alcance.ComiteId.HasValue)
         {
             return Forbid();
@@ -55,7 +52,7 @@ public sealed class ReportesController(
         int? comiteId,
         CancellationToken cancellationToken)
     {
-        var alcance = await ResolverAlcanceAsync(comiteId);
+        var alcance = ResolverAlcance(comiteId);
         if (alcance.EsDirigente && !alcance.ComiteId.HasValue)
         {
             return Forbid();
@@ -92,15 +89,22 @@ public sealed class ReportesController(
         return File(contenido, "text/csv; charset=utf-8", nombre);
     }
 
-    private async Task<(bool EsDirigente, int? ComiteId)> ResolverAlcanceAsync(int? filtroSolicitado)
+    private (bool EsDirigente, int? ComiteId) ResolverAlcance(int? filtroSolicitado)
     {
         if (!User.IsInRole(IdentityRoles.DirigenteComite))
         {
             return (false, filtroSolicitado);
         }
 
-        var usuario = await userManager.GetUserAsync(User);
-        return (true, usuario?.ComiteId);
+        var comite = User.FindFirst(IdentityClaimTypes.ComiteId)?.Value;
+        var comiteId = int.TryParse(
+            comite,
+            System.Globalization.NumberStyles.None,
+            System.Globalization.CultureInfo.InvariantCulture,
+            out var parsedComiteId)
+            ? parsedComiteId
+            : (int?)null;
+        return (true, comiteId);
     }
 
     private static string CampoCsv(string valor)

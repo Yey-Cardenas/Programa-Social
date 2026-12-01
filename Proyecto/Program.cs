@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
+using System.IO.Compression;
 using Proyecto.Data.Interfaces;
 using Proyecto.Modules.Autenticacion;
 using Proyecto.Modules.Autenticacion.Entities;
@@ -22,6 +24,7 @@ using Proyecto.Data;
 using Proyecto.Shared.Auditoria;
 using Proyecto.Shared;
 using Proyecto.Modules.Beneficiarios.Data;
+using Proyecto.Modules.Beneficiarios.Swagger;
 using Proyecto.Modules.Autenticacion.Filters;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,17 +34,37 @@ builder.Services.AddScoped<AccountStateFilter>();
 builder.Services.AddControllersWithViews(options =>
     options.Filters.AddService<AccountStateFilter>());
 builder.Services.AddMemoryCache();
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.MimeTypes =
+    [
+        "application/json",
+        "application/problem+json",
+        "text/json"
+    ];
+    options.Providers.Add<BrotliCompressionProvider>();
+    options.Providers.Add<GzipCompressionProvider>();
+});
+builder.Services.Configure<BrotliCompressionProviderOptions>(options =>
+    options.Level = CompressionLevel.Fastest);
+builder.Services.Configure<GzipCompressionProviderOptions>(options =>
+    options.Level = CompressionLevel.Fastest);
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(connectionString));
+builder.Services.AddDbContextPool<AppDbContext>(
+    options => options.UseSqlServer(connectionString),
+    poolSize: 200);
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole>(options =>
         options.User.RequireUniqueEmail = true)
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
+builder.Services.AddScoped<
+    IUserClaimsPrincipalFactory<ApplicationUser>,
+    ApplicationUserClaimsPrincipalFactory>();
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
@@ -53,7 +76,11 @@ builder.Services.AddAuthorization(options =>
         policy.RequireAuthenticatedUser()
             .AddRequirements(new ComiteAccessRequirement())));
 builder.Services.AddScoped<IAuthorizationHandler, ComiteAccessHandler>();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.OperationFilter<BeneficiariosApiOperationFilter>();
+});
+builder.Services.AddSingleton<ReportCacheVersion>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<DirigenteAccountService>();
 builder.Services.AddScoped<IAuditoriaService, AuditoriaService>();
@@ -90,6 +117,7 @@ app.UseStaticFiles(new StaticFileOptions
 {
     ContentTypeProvider = PwaStaticFiles.CreateContentTypeProvider()
 });
+app.UseResponseCompression();
 app.UseRouting();
 
 app.UseAuthentication();

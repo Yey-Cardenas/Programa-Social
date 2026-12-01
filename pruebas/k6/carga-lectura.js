@@ -33,7 +33,9 @@ export const options = {
   },
   thresholds: {
     'http_req_failed{api_request:true}': ['rate<0.01'],
-    'http_req_duration{api_request:true}': ['p(95)<500'],
+    'http_req_duration{name:dni}': ['p(95)<500'],
+    'http_req_duration{name:id}': ['p(95)<500'],
+    'http_req_duration{name:lista}': ['p(95)<500'],
   },
 };
 
@@ -54,7 +56,7 @@ export default function (data) {
       `${BASE_URL}/api/beneficiarios/dni/${dni}`,
       {
         headers,
-        tags: { name: 'GET /api/beneficiarios/dni/{dni}', api_request: 'true' },
+        tags: { name: 'dni', api_request: 'true' },
       },
     );
     check(response, {
@@ -68,7 +70,7 @@ export default function (data) {
       `${BASE_URL}/api/beneficiarios/${id}`,
       {
         headers,
-        tags: { name: 'GET /api/beneficiarios/{id}', api_request: 'true' },
+        tags: { name: 'id', api_request: 'true' },
       },
     );
     check(response, {
@@ -77,7 +79,7 @@ export default function (data) {
   } else {
     const response = http.get(`${BASE_URL}/api/beneficiarios`, {
       headers,
-      tags: { name: 'GET /api/beneficiarios', api_request: 'true' },
+      tags: { name: 'lista', api_request: 'true' },
     });
     check(response, {
       'consulta completa returns 200': (result) => result.status === 200,
