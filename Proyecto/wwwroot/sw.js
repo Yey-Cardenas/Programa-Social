@@ -1,6 +1,6 @@
 const CACHE_PREFIX = "programas-sociales-";
-const STATIC_CACHE = `${CACHE_PREFIX}static-v2`;
-const DYNAMIC_CACHE = `${CACHE_PREFIX}dynamic-v2`;
+const STATIC_CACHE = `${CACHE_PREFIX}static-v3`;
+const DYNAMIC_CACHE = `${CACHE_PREFIX}dynamic-v3`;
 const CREATE_FORM_PATH = "/Beneficiarios/Create";
 const STATIC_ASSETS = [
     "/manifest.webmanifest",
@@ -13,6 +13,7 @@ const STATIC_ASSETS = [
     "/lib/jquery-validation/dist/jquery.validate.min.js",
     "/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js",
     "/img/hero.svg",
+    "/img/escudo-huamanga.png",
     "/img/icon-180.png",
     "/img/icon-192.png",
     "/img/icon-512.png",
@@ -71,7 +72,8 @@ async function cacheCreateForm() {
 
         const response = await fetch(CREATE_FORM_PATH, {
             credentials: "same-origin",
-            cache: "no-store"
+            cache: "no-store",
+            headers: { "X-Offline-Form-Cache": "1" }
         });
         if (response.ok
             && !response.redirected
@@ -100,13 +102,14 @@ self.addEventListener("fetch", (event) => {
         return;
     }
 
-    if (["style", "script", "image", "font"].includes(request.destination)
-        || STATIC_ASSETS.includes(url.pathname)) {
+    if (STATIC_ASSETS.includes(url.pathname)) {
         event.respondWith(fetchStatic(request));
     }
 });
 
 async function fetchPage(request, url) {
+    const cacheableForm = url.pathname === CREATE_FORM_PATH
+        && request.headers.get("X-Offline-Form-Cache") === "1";
     let response;
     try {
         response = await fetch(request);
@@ -125,7 +128,7 @@ async function fetchPage(request, url) {
             });
     }
 
-    if (url.pathname === CREATE_FORM_PATH
+    if (cacheableForm
         && response.ok
         && !response.redirected
         && response.headers.get("content-type")?.includes("text/html")) {

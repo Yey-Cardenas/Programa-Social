@@ -9,7 +9,10 @@
         <h1>Historial de cambios</h1>
         <p class="secondary-copy">@Model.Beneficiario.Nombres @Model.Beneficiario.Apellidos · DNI @Model.Beneficiario.Dni</p>
     </div>
-    <a asp-action="Index" class="btn btn-quiet">Volver a beneficiarios</a>
+    <div class="page-heading-actions">
+        <span class="page-status">HISTORIAL</span>
+        <a asp-action="Index" class="btn btn-quiet">Volver a beneficiarios</a>
+    </div>
 </section>
 
 <section class="history-list" aria-label="Cambios registrados">

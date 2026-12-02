@@ -8,12 +8,15 @@
         <h1>Beneficiarios</h1>
         <p class="secondary-copy">@Model.Total registro(s)</p>
     </div>
-    <a class="btn btn-primary" asp-action="Create">Registrar beneficiaria</a>
+    <div class="page-heading-actions">
+        <span class="page-status">@Model.Total REGISTROS</span>
+        <a class="btn btn-register d-none d-md-inline-flex" asp-action="Create">+ Nuevo beneficiario</a>
+    </div>
 </section>
 
 @if (TempData["Error"] is string error)
 {
-    <div class="notice" role="alert">@error</div>
+    <div class="notice notice-error" role="alert">@error</div>
 }
 @if (TempData["Mensaje"] is string mensaje)
 {

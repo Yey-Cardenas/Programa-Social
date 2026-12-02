@@ -7,10 +7,11 @@
         <h1>Pendientes de sincronizar</h1>
         <p class="secondary-copy">Los registros se almacenan en este dispositivo hasta que se sincronicen o se descarten.</p>
     </div>
+    <span class="page-status">SIN CONEXIÓN</span>
 </section>
 
-<div class="notice notice-success" id="offline-sync-message" role="status" hidden></div>
-<div class="notice" id="offline-sync-error" role="alert" hidden></div>
+<div class="notice notice-success" id="offline-sync-message" role="status" aria-live="polite" hidden></div>
+<div class="notice notice-error" id="offline-sync-error" role="alert" aria-live="assertive" hidden></div>
 <div class="offline-queue-list" id="offline-queue-list" aria-live="polite">
     <div class="empty-state">Cargando registros pendientes…</div>
 </div>

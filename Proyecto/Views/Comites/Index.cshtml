@@ -8,7 +8,10 @@
         <h1>Comités</h1>
         <p class="secondary-copy">@Model.Count comité(s) registrados</p>
     </div>
-    <a class="btn btn-primary" asp-action="Create">Crear comité</a>
+    <div class="page-heading-actions">
+        <span class="page-status">@Model.Count COMITÉS</span>
+        <a class="btn btn-primary" asp-action="Create">Crear comité</a>
+    </div>
 </section>
 
 @if (TempData["Mensaje"] is string mensaje)

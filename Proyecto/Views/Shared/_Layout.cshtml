@@ -6,139 +6,227 @@
     var controladorActual = ViewContext.RouteData.Values["controller"]?.ToString();
     var accionActual = ViewContext.RouteData.Values["action"]?.ToString();
     var esInicio = controladorActual == "Home" && accionActual == "Index";
+    var esLogin = controladorActual == "Account" && accionActual == "Login";
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var esSubgerencia = User.IsInRole(IdentityRoles.PersonalSubGerencia);
+    var esDirigente = User.IsInRole(IdentityRoles.DirigenteComite);
+    var esFormularioBeneficiario = controladorActual == "Beneficiarios"
+        && (accionActual == "Create" || accionActual == "Edit");
+    var solicitudCacheOffline = Context.Request.Headers["X-Offline-Form-Cache"] == "1";
 }
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#2469A0" />
+    <meta name="theme-color" content="#0B2F5B" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Programas Sociales" />
-    <link rel="apple-touch-icon" href="/img/icon-180.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <title>@ViewData["Title"] - Programas Sociales</title>
+    <link rel="apple-touch-icon" href="~/img/icon-180.png" />
+    <link rel="manifest" href="~/manifest.webmanifest" />
+    <title>@ViewData["Title"] - Municipalidad Provincial de Huamanga</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
     <header class="site-header">
-        <nav class="navbar navbar-expand-lg navbar-dark">
-            <div class="container">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">Programas Sociales</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
-                        aria-controls="menuPrincipal" aria-expanded="false" aria-label="Mostrar navegación">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="menuPrincipal">
-                    <ul class="navbar-nav ms-lg-auto">
-                        <li class="nav-item">
-                            <a class="nav-link @(controladorActual == "Home" ? "active" : "")"
-                               asp-controller="Home" asp-action="Index">Inicio</a>
-                        </li>
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link @(controladorActual == "Beneficiarios" ? "active" : "")"
-                                   asp-controller="Beneficiarios" asp-action="Index">Beneficiarios</a>
-                            </li>
-                        }
-                        @if (User.IsInRole(IdentityRoles.PersonalSubGerencia))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link @(controladorActual == "Comites" ? "active" : "")"
-                                   asp-controller="Comites" asp-action="Index">Comités</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @(controladorActual == "Dirigentes" ? "active" : "")"
-                                   asp-controller="Dirigentes" asp-action="Index">Dirigentes</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @(controladorActual == "Alertas" ? "active" : "")"
-                                   asp-controller="Alertas" asp-action="Index">Alertas</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @(controladorActual == "Importar" ? "active" : "")"
-                                   asp-controller="Importar" asp-action="Index">Importar</a>
-                            </li>
-                        }
-                        @if (User.IsInRole(IdentityRoles.PersonalSubGerencia)
-                            || User.IsInRole(IdentityRoles.DirigenteComite))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link @(controladorActual == "Revalidacion" ? "active" : "")"
-                                   asp-controller="Revalidacion" asp-action="Index">Revalidación</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @(controladorActual == "Notificaciones" ? "active" : "")"
-                                   asp-controller="Notificaciones" asp-action="Index">Notificaciones</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @(controladorActual == "Reportes" ? "active" : "")"
-                                   asp-controller="Reportes" asp-action="Cobertura">Cobertura</a>
-                            </li>
-                        }
-                    </ul>
-                    <div class="account-menu">
-                        @if (User.Identity?.IsAuthenticated == true)
+    <nav class="navbar navbar-expand-md navbar-dark">
+            <div class="container navbar-shell">
+                <div class="header-primary d-flex align-items-center flex-nowrap">
+                    <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                        <span class="brand-crest-frame">
+                            <img src="~/img/escudo-huamanga.png"
+                                 alt="Escudo de la Municipalidad Provincial de Huamanga"
+                                 class="brand-crest" />
+                        </span>
+                        <span class="brand-copy">
+                            <span class="brand-title">MUNICIPALIDAD PROVINCIAL DE HUAMANGA</span>
+                            <span class="brand-subtitle">Sistema de Gestión de Programas Sociales</span>
+                        </span>
+                    </a>
+                    <div class="header-account-controls d-flex align-items-center gap-2 ms-auto flex-shrink-0">
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                                aria-controls="menuPrincipal" aria-expanded="false" aria-label="Mostrar navegación">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                        @if (autenticado)
                         {
                             var usuario = await UserManager.GetUserAsync(User);
-                            var rol = User.IsInRole(IdentityRoles.DirigenteComite)
+                            var rol = esDirigente
                                 ? "Dirigente de comité"
-                                : User.IsInRole(IdentityRoles.PersonalSubGerencia)
+                                : esSubgerencia
                                     ? "Personal de subgerencia"
                                     : "Usuario";
-                            <span class="account-label">
-                                @(usuario?.UserName ?? User.Identity.Name) <span class="text-muted">· @rol</span>
-                            </span>
-                            <form asp-controller="Account" asp-action="Logout" method="post"
-                                  class="account-action" data-offline-logout>
-                                <button type="submit" class="btn btn-quiet btn-sm">Cerrar sesión</button>
-                            </form>
-                        }
-                        else
-                        {
-                            <a class="btn btn-quiet btn-sm" asp-controller="Account" asp-action="Login">Iniciar sesión</a>
+                            var nombreUsuario = solicitudCacheOffline
+                                ? "Sesión iniciada"
+                                : usuario?.UserName ?? User.Identity?.Name ?? "Usuario";
+                            var nombreParaIniciales = nombreUsuario.Split('@')[0].Trim();
+                            var partesNombre = nombreParaIniciales.Split(
+                                new[] { ' ', '.', '_', '-' },
+                                StringSplitOptions.RemoveEmptyEntries);
+                            var iniciales = partesNombre.Length > 1
+                                ? $"{partesNombre[0][0]}{partesNombre[1][0]}"
+                                : nombreParaIniciales.Length > 0
+                                    ? nombreParaIniciales.Substring(0, Math.Min(2, nombreParaIniciales.Length))
+                                    : "U";
+                            iniciales = iniciales.ToUpperInvariant();
+                            <div class="dropdown account-dropdown">
+                                <button class="account-avatar" type="button" id="menuCuenta"
+                                        data-bs-toggle="dropdown" aria-expanded="false"
+                                        aria-label="Abrir menú de cuenta de @nombreUsuario">
+                                    @iniciales
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end account-dropdown-menu"
+                                     aria-labelledby="menuCuenta">
+                                    <div class="account-menu-profile">
+                                        <strong class="account-menu-name">@nombreUsuario</strong>
+                                        <span class="account-menu-role">@rol</span>
+                                    </div>
+                                    <div class="dropdown-divider"></div>
+                                    <div class="account-menu-actions">
+                                        <form asp-controller="Account" asp-action="Logout" method="post"
+                                              class="account-action" data-offline-logout>
+                                            <button type="submit" class="btn btn-logout">Cerrar sesión</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
                         }
                     </div>
                 </div>
+                <div class="collapse navbar-collapse" id="menuPrincipal">
+                    <ul class="navbar-nav header-links">
+                        <li class="nav-item">
+                            <a class="nav-link header-link @(controladorActual == "Home" ? "active" : "")"
+                               aria-current="@(controladorActual == "Home" ? "page" : null)"
+                               asp-controller="Home" asp-action="Index">Inicio</a>
+                        </li>
+                        @if (autenticado)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link header-link @(controladorActual == "Beneficiarios" ? "active" : "")"
+                                   aria-current="@(controladorActual == "Beneficiarios" ? "page" : null)"
+                                   asp-controller="Beneficiarios" asp-action="Index">Beneficiarios</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link header-link @(esLogin ? "active" : "")"
+                                   aria-current="@(esLogin ? "page" : null)"
+                                   asp-controller="Account" asp-action="Login">Iniciar sesión</a>
+                            </li>
+                        }
+                    </ul>
+                    @if (autenticado)
+                    {
+                        <div class="header-sync-controls">
+                            <a class="pending-sync-link" asp-controller="Offline" asp-action="Pendientes">
+                                Pendientes de sincronizar
+                                <span class="pending-sync-count" id="pending-sync-count" aria-live="polite">0</span>
+                            </a>
+                            <button type="button" class="btn btn-quiet btn-sm sync-now-button"
+                                    id="sync-now-button" hidden>
+                                Sincronizar ahora
+                            </button>
+                            <button type="button" class="btn btn-quiet btn-sm install-app-button"
+                                    id="install-app-button" hidden>
+                                Instalar
+                            </button>
+                            <span class="connection-status" id="connection-status" role="status" hidden>
+                                Sin conexión
+                            </span>
+                            <span class="ios-install-hint" id="ios-install-hint" hidden>
+                                iOS: Compartir → Añadir a pantalla de inicio
+                            </span>
+                        </div>
+                    }
+                </div>
             </div>
         </nav>
-        <div class="pwa-toolbar">
-            <div class="container">
-                <span class="connection-status" id="connection-status" role="status" hidden>
-                    Sin conexión
-                </span>
-                @if (User.Identity?.IsAuthenticated == true)
-                {
-                    <a class="pending-sync-link" asp-controller="Offline" asp-action="Pendientes">
-                        Pendientes de sincronizar
-                        <span class="pending-sync-count" id="pending-sync-count" aria-live="polite">0</span>
-                    </a>
-                    <button type="button" class="btn btn-quiet btn-sm" id="sync-now-button" hidden>
-                        Sincronizar ahora
-                    </button>
-                }
-                <button type="button" class="btn btn-quiet btn-sm" id="install-app-button" hidden>
-                    Instalar
-                </button>
-                <span class="ios-install-hint" id="ios-install-hint" hidden>
-                    iOS: Compartir → Añadir a pantalla de inicio
-                </span>
-            </div>
-        </div>
     </header>
-    <div class="container">
-        <div class="notice" id="offline-global-error" role="alert" hidden></div>
+    @if (autenticado && (esSubgerencia || esDirigente))
+    {
+        <nav class="pestanas" aria-label="Navegación principal">
+            <div class="pestanas-list">
+                @{
+                    var numeroPestana = 1;
+                }
+                <a class="pestana @(controladorActual == "Home" ? "active" : "")"
+                   aria-current="@(controladorActual == "Home" ? "page" : null)"
+                   asp-controller="Home" asp-action="Index">@(numeroPestana++). Inicio</a>
+                <a class="pestana @(controladorActual == "Beneficiarios" ? "active" : "")"
+                   aria-current="@(controladorActual == "Beneficiarios" ? "page" : null)"
+                   asp-controller="Beneficiarios" asp-action="Index">@(numeroPestana++). Beneficiarios</a>
+                <a class="pestana @(controladorActual == "Revalidacion" ? "active" : "")"
+                   aria-current="@(controladorActual == "Revalidacion" ? "page" : null)"
+                   asp-controller="Revalidacion" asp-action="Index">@(numeroPestana++). Revalidación</a>
+                @if (esSubgerencia)
+                {
+                    <a class="pestana @(controladorActual == "Alertas" ? "active" : "")"
+                       aria-current="@(controladorActual == "Alertas" ? "page" : null)"
+                       asp-controller="Alertas" asp-action="Index">@(numeroPestana++). Alertas</a>
+                }
+                <a class="pestana @(controladorActual == "Notificaciones" ? "active" : "")"
+                   aria-current="@(controladorActual == "Notificaciones" ? "page" : null)"
+                   asp-controller="Notificaciones" asp-action="Index">@(numeroPestana++). Notificaciones</a>
+                <a class="pestana @(controladorActual == "Reportes" ? "active" : "")"
+                   aria-current="@(controladorActual == "Reportes" ? "page" : null)"
+                   asp-controller="Reportes" asp-action="Cobertura">@(numeroPestana++). Cobertura</a>
+                @if (esSubgerencia)
+                {
+                    <a class="pestana @(controladorActual == "Importar" ? "active" : "")"
+                       aria-current="@(controladorActual == "Importar" ? "page" : null)"
+                       asp-controller="Importar" asp-action="Index">@(numeroPestana++). Importar</a>
+                    <a class="pestana @(controladorActual == "Comites" ? "active" : "")"
+                       aria-current="@(controladorActual == "Comites" ? "page" : null)"
+                       asp-controller="Comites" asp-action="Index">@(numeroPestana++). Comités</a>
+                    <a class="pestana @(controladorActual == "Dirigentes" ? "active" : "")"
+                       aria-current="@(controladorActual == "Dirigentes" ? "page" : null)"
+                       asp-controller="Dirigentes" asp-action="Index">@(numeroPestana++). Dirigentes</a>
+                }
+            </div>
+        </nav>
+    }
+    <div class="container global-notice-wrap">
+        <div class="notice notice-error" id="offline-global-error" role="alert" aria-live="assertive" hidden></div>
     </div>
-    <main class="@(esInicio ? "home-page" : "container page-content")">
-        @RenderBody()
-    </main>
+    @if (esInicio)
+    {
+        <main class="home-page">
+            @RenderBody()
+        </main>
+    }
+    else if (esLogin)
+    {
+        <main class="login-page">
+            @RenderBody()
+        </main>
+    }
+    else
+    {
+        <main class="container page-content">
+            <div class="page-card">
+                @RenderBody()
+            </div>
+        </main>
+    }
     <footer class="site-footer">
-        <div class="container">Programas Sociales · @DateTime.Now.Year</div>
+        <div class="container">Municipalidad Provincial de Huamanga · @DateTime.Now.Year</div>
     </footer>
+    @if (autenticado
+        && (esSubgerencia || esDirigente)
+        && !esFormularioBeneficiario)
+    {
+        <a class="beneficiary-fab d-md-none"
+           asp-controller="Beneficiarios" asp-action="Create"
+           aria-label="Registrar beneficiario">+</a>
+    }
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

@@ -11,7 +11,10 @@
         <h1>@Model.Beneficiario.Nombres @Model.Beneficiario.Apellidos</h1>
         <p class="secondary-copy">DNI @Model.Beneficiario.Dni</p>
     </div>
-    <a asp-action="Index" class="btn btn-quiet">Volver a beneficiarios</a>
+    <div class="page-heading-actions">
+        <span class="page-status">EDICIÓN</span>
+        <a asp-action="Index" class="btn btn-quiet">Volver a beneficiarios</a>
+    </div>
 </section>
 
 <section class="detail-summary" aria-label="Resumen de beneficiaria">
@@ -33,29 +36,33 @@
 
 <section class="form-card mt-4">
     <h2 class="section-title">Editar datos</h2>
-    <div asp-validation-summary="All" class="validation-summary" role="alert"></div>
-    <form asp-action="Edit" asp-route-id="@Model.Beneficiario.Id" method="post" class="row g-3">
+    <div asp-validation-summary="All" class="validation-summary" role="alert" aria-live="polite"></div>
+    <div class="notice notice-warning privacy-notice" role="note">
+        Los datos registrados son de carácter personal. Su uso está restringido a la gestión de los programas sociales y toda acción queda registrada en el historial de cambios.
+    </div>
+    <form asp-action="Edit" asp-route-id="@Model.Beneficiario.Id" method="post" class="row g-3 form-grid">
         <input asp-for="Beneficiario.Id" type="hidden" />
         <input asp-for="Beneficiario.Activo" type="hidden" />
         <div class="col-md-6">
-            <label asp-for="Beneficiario.Dni" class="form-label">DNI *</label>
+            <label asp-for="Beneficiario.Dni" class="form-label">DNI <span class="required-mark" aria-hidden="true">*</span></label>
             <input asp-for="Beneficiario.Dni" class="form-control" inputmode="numeric" maxlength="8" required />
+            <small class="field-help">8 dígitos. Ej: 42567891</small>
             <span asp-validation-for="Beneficiario.Dni" class="validation-message"></span>
         </div>
         <div class="col-md-6">
-            <label asp-for="Beneficiario.ComiteId" class="form-label">Comité *</label>
+            <label asp-for="Beneficiario.ComiteId" class="form-label">Comité <span class="required-mark" aria-hidden="true">*</span></label>
             <select asp-for="Beneficiario.ComiteId" asp-items="Model.Comites" class="form-select" required>
                 <option value="">Seleccione un comité</option>
             </select>
             <span asp-validation-for="Beneficiario.ComiteId" class="validation-message"></span>
         </div>
         <div class="col-md-6">
-            <label asp-for="Beneficiario.Nombres" class="form-label">Nombres *</label>
+            <label asp-for="Beneficiario.Nombres" class="form-label">Nombres <span class="required-mark" aria-hidden="true">*</span></label>
             <input asp-for="Beneficiario.Nombres" class="form-control" required />
             <span asp-validation-for="Beneficiario.Nombres" class="validation-message"></span>
         </div>
         <div class="col-md-6">
-            <label asp-for="Beneficiario.Apellidos" class="form-label">Apellidos *</label>
+            <label asp-for="Beneficiario.Apellidos" class="form-label">Apellidos <span class="required-mark" aria-hidden="true">*</span></label>
             <input asp-for="Beneficiario.Apellidos" class="form-control" required />
             <span asp-validation-for="Beneficiario.Apellidos" class="validation-message"></span>
         </div>

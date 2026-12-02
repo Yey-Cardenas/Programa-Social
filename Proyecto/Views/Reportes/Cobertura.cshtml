@@ -10,14 +10,17 @@
             @(Model.EsDirigente ? "Cobertura de su comité" : "Beneficiarios activos e inactivos por comité y programa")
         </p>
     </div>
-    <a class="btn btn-primary"
-       asp-action="CoberturaCsv"
-       asp-route-comiteId="@Model.ComiteId">Exportar CSV</a>
+    <div class="page-heading-actions">
+        <span class="page-status">REPORTE</span>
+        <a class="btn btn-primary"
+           asp-action="CoberturaCsv"
+           asp-route-comiteId="@Model.ComiteId">Exportar CSV</a>
+    </div>
 </section>
 
 @if (!Model.EsDirigente)
 {
-    <form asp-action="Cobertura" method="get" class="form-card row g-3 mb-4">
+    <form asp-action="Cobertura" method="get" class="form-card row g-3 form-grid mb-4">
         <div class="col-12 col-md-8">
             <label for="comiteId" class="form-label">Filtrar por comité</label>
             <select id="comiteId" name="comiteId" class="form-select">

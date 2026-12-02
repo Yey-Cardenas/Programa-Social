@@ -9,30 +9,25 @@
 
 <section class="home-hero" aria-labelledby="hero-title">
     <div class="hero-content">
+        <img src="~/img/escudo-huamanga.png"
+             alt="Escudo de la Municipalidad Provincial de Huamanga"
+             class="hero-crest" />
         @if (autenticado)
         {
-            <p class="hero-eyebrow">Programas Sociales</p>
+            <p class="hero-eyebrow">MUNICIPALIDAD PROVINCIAL DE HUAMANGA</p>
             <h1 id="hero-title" class="hero-title">Acompañamos a quienes más lo necesitan</h1>
-        }
-        else
-        {
-            <h1 id="hero-title" class="hero-title">Programas Sociales</h1>
-        }
-        <p class="hero-description">
-            Registro y seguimiento de beneficiarios de Vaso de Leche.
-        </p>
-        @if (autenticado)
-        {
+            <p class="hero-description">Sistema de Gestión de Programas Sociales</p>
             <a asp-controller="Beneficiarios" asp-action="Index" class="btn hero-button">Ver beneficiarios</a>
         }
         else
         {
+            <h1 id="hero-title" class="hero-title">Sistema de Gestión de Programas Sociales</h1>
             <a asp-controller="Account" asp-action="Login" class="btn hero-button">Iniciar sesión</a>
         }
     </div>
 </section>
 
-@if (TempData["Mensaje"] is string mensaje)
+@if (autenticado && TempData["Mensaje"] is string mensaje)
 {
     <div class="container pt-3">
         <div class="notice notice-success mb-0" role="status">@mensaje</div>
@@ -47,44 +42,22 @@
         <div class="row g-3">
             <div class="col-12 col-md-6 col-lg-4">
                 <article class="home-stat-card">
-                    <span class="stat-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                            <circle cx="9" cy="8" r="3.2"></circle>
-                            <path d="M3.5 19v-1.2a5.5 5.5 0 0 1 11 0V19zM16 5.2a3.2 3.2 0 0 1 0 6.1m1.1 2.4a5.3 5.3 0 0 1 3.4 4.9V19h-4"></path>
-                        </svg>
-                    </span>
-                    <div>
-                        <p class="stat-number" data-count="@totalActivos">@totalActivos</p>
-                        <p class="stat-label">Beneficiarios activos</p>
-                    </div>
+                    <p class="stat-number" data-count="@totalActivos">@totalActivos</p>
+                    <p class="stat-label">Beneficiarios activos</p>
                 </article>
             </div>
             <div class="col-12 col-md-6 col-lg-4">
                 <article class="home-stat-card">
-                    <span class="stat-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                            <path d="M4 20V8l8-4 8 4v12M8 20v-6h8v6M8 9h.01M12 9h.01M16 9h.01"></path>
-                        </svg>
-                    </span>
-                    <div>
-                        <p class="stat-number" data-count="@comites.Count">@comites.Count</p>
-                        <p class="stat-label">Comités</p>
-                    </div>
+                    <p class="stat-number" data-count="@comites.Count">@comites.Count</p>
+                    <p class="stat-label">Comités</p>
                 </article>
             </div>
             @if (Model.TotalProgramas is int totalProgramas)
             {
                 <div class="col-12 col-md-6 col-lg-4">
                     <article class="home-stat-card">
-                        <span class="stat-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                                <path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5zM5 4.5v17m3-15h8m-8 4h8"></path>
-                            </svg>
-                        </span>
-                        <div>
-                            <p class="stat-number" data-count="@totalProgramas">@totalProgramas</p>
-                            <p class="stat-label">Programas</p>
-                        </div>
+                        <p class="stat-number" data-count="@totalProgramas">@totalProgramas</p>
+                        <p class="stat-label">Programas</p>
                     </article>
                 </div>
             }
@@ -99,7 +72,6 @@
             </div>
             <p class="section-caption">Inscripciones activas por comunidad</p>
         </div>
-
         @if (comites.Count == 0)
         {
             <div class="empty-state">No hay comités disponibles para mostrar.</div>
@@ -126,48 +98,3 @@
         }
     </section>
 }
-else
-{
-    <section class="visitor-features container" aria-label="Características del sistema">
-        <div class="row g-3">
-            <div class="col-12 col-md-4">
-                <article class="visitor-feature-card">
-                    <span class="stat-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                            <path d="M12 3 19 6v5c0 4.5-2.8 7.8-7 10-4.2-2.2-7-5.5-7-10V6l7-3Z"></path>
-                            <path d="m9 12 2 2 4-4"></path>
-                        </svg>
-                    </span>
-                    <h2>Registro sin duplicados</h2>
-                    <p>Validamos el DNI para avisar si ya tiene una inscripción activa.</p>
-                </article>
-            </div>
-            <div class="col-12 col-md-4">
-                <article class="visitor-feature-card">
-                    <span class="stat-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                            <path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"></path>
-                            <path d="m15 17 2 2 4-4"></path>
-                        </svg>
-                    </span>
-                    <h2>Historial de cambios</h2>
-                    <p>Las altas, ediciones e inactivaciones registran usuario, fecha y motivo.</p>
-                </article>
-            </div>
-            <div class="col-12 col-md-4">
-                <article class="visitor-feature-card">
-                    <span class="stat-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                            <circle cx="8" cy="8" r="3"></circle>
-                            <circle cx="17" cy="9" r="2.5"></circle>
-                            <path d="M2.5 20v-1.5a5.5 5.5 0 0 1 11 0V20zM14 15a4.8 4.8 0 0 1 7.5 3.9v1.1h-6"></path>
-                        </svg>
-                    </span>
-                    <h2>Acceso por roles</h2>
-                    <p>Cada dirigente consulta solo la información de su comité.</p>
-                </article>
-            </div>
-        </div>
-    </section>
-}
-

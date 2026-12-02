@@ -9,23 +9,24 @@
         <h1>Crear cuenta</h1>
         <p class="secondary-copy">El sistema generará una contraseña temporal que se mostrará una sola vez.</p>
     </div>
+    <span class="page-status">NUEVA CUENTA</span>
 </section>
 
 <section class="form-card">
     <div asp-validation-summary="All" class="validation-summary" role="alert"></div>
-    <form asp-action="Create" method="post" class="row g-3">
+    <form asp-action="Create" method="post" class="row g-3 form-grid">
         <div class="col-md-6">
-            <label asp-for="Usuario" class="form-label">Usuario *</label>
+            <label asp-for="Usuario" class="form-label">Usuario <span class="required-mark" aria-hidden="true">*</span></label>
             <input asp-for="Usuario" class="form-control" autocomplete="username" required />
             <span asp-validation-for="Usuario" class="validation-message"></span>
         </div>
         <div class="col-md-6">
-            <label asp-for="Correo" class="form-label">Correo electrónico *</label>
+            <label asp-for="Correo" class="form-label">Correo electrónico <span class="required-mark" aria-hidden="true">*</span></label>
             <input asp-for="Correo" class="form-control" type="email" autocomplete="email" required />
             <span asp-validation-for="Correo" class="validation-message"></span>
         </div>
         <div class="col-md-6">
-            <label asp-for="ComiteId" class="form-label">Comité *</label>
+            <label asp-for="ComiteId" class="form-label">Comité <span class="required-mark" aria-hidden="true">*</span></label>
             <select asp-for="ComiteId" asp-items="Model.Comites" class="form-select" required>
                 <option value="">Seleccione un comité activo</option>
             </select>

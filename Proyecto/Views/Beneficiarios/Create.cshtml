@@ -1,56 +1,153 @@
 @model Proyecto.Modules.Beneficiarios.Models.BeneficiarioFormViewModel
 @{
-    ViewData["Title"] = "Registrar beneficiaria";
+    ViewData["Title"] = "Registrar beneficiario";
+    var nombreComite = Model.Comites.FirstOrDefault(item =>
+        item.Value == Model.Beneficiario.ComiteId.ToString())?.Text ?? "—";
 }
 
 <section class="page-heading">
     <div>
         <p class="eyebrow">Beneficiarios</p>
-        <h1>Registrar beneficiaria</h1>
-        <p class="secondary-copy">Los campos marcados con * son obligatorios.</p>
+        <h1>Registrar beneficiario</h1>
+        <p class="secondary-copy">Complete los cuatro pasos para registrar a la persona beneficiaria.</p>
     </div>
+    <span class="page-status">NUEVO REGISTRO</span>
 </section>
 
 <section class="form-card">
-    <div asp-validation-summary="All" class="validation-summary" role="alert"></div>
-    <form asp-action="Create" method="post" class="row g-3"
+    <div asp-validation-summary="All" class="validation-summary" role="alert" aria-live="polite"></div>
+    <form asp-action="Create" method="post" class="beneficiary-wizard"
           id="beneficiario-create-form" data-offline-registration>
-        <div class="col-md-6">
-            <label asp-for="Beneficiario.Dni" class="form-label">DNI *</label>
-            <input asp-for="Beneficiario.Dni" class="form-control" inputmode="numeric" maxlength="8" required />
-            <span asp-validation-for="Beneficiario.Dni" class="validation-message"></span>
+        <ol class="wizard-steps" aria-label="Pasos del registro" hidden>
+            <li class="wizard-step" data-wizard-indicator="0">
+                <span class="wizard-step-number">1</span><span class="wizard-step-label">Identidad</span>
+            </li>
+            <li class="wizard-step" data-wizard-indicator="1">
+                <span class="wizard-step-number">2</span><span class="wizard-step-label">Ubicación y comité</span>
+            </li>
+            <li class="wizard-step" data-wizard-indicator="2">
+                <span class="wizard-step-number">3</span><span class="wizard-step-label">Programa</span>
+            </li>
+            <li class="wizard-step" data-wizard-indicator="3">
+                <span class="wizard-step-number">4</span><span class="wizard-step-label">Revisión y registro</span>
+            </li>
+        </ol>
+        <div class="wizard-progress" role="progressbar" aria-label="Progreso del registro"
+             aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" hidden>
+            <span class="wizard-progress-value"></span>
         </div>
-        <div class="col-md-6">
-            <label asp-for="Beneficiario.ComiteId" class="form-label">Comité *</label>
-            <select asp-for="Beneficiario.ComiteId" asp-items="Model.Comites" class="form-select" required>
-                <option value="">Seleccione un comité</option>
-            </select>
-            <span asp-validation-for="Beneficiario.ComiteId" class="validation-message"></span>
-        </div>
-        <div class="col-md-6">
-            <label asp-for="Beneficiario.Nombres" class="form-label">Nombres *</label>
-            <input asp-for="Beneficiario.Nombres" class="form-control" required />
-            <span asp-validation-for="Beneficiario.Nombres" class="validation-message"></span>
-        </div>
-        <div class="col-md-6">
-            <label asp-for="Beneficiario.Apellidos" class="form-label">Apellidos *</label>
-            <input asp-for="Beneficiario.Apellidos" class="form-control" required />
-            <span asp-validation-for="Beneficiario.Apellidos" class="validation-message"></span>
-        </div>
-        <div class="col-12">
-            <label asp-for="Beneficiario.Direccion" class="form-label">Dirección (opcional)</label>
-            <input asp-for="Beneficiario.Direccion" class="form-control" />
-        </div>
-        <div class="col-12">
-            <div class="notice notice-success" id="offline-registration-message" role="status" hidden></div>
-            <div class="notice" id="offline-registration-error" role="alert" hidden></div>
-            <p class="secondary-copy" id="ios-install-instructions" hidden>
-                Para instalar en iOS: Compartir → Añadir a pantalla de inicio.
-            </p>
-        </div>
-        <div class="col-12 form-actions">
-            <button type="submit" class="btn btn-primary">Registrar</button>
-            <a asp-action="Index" class="btn btn-quiet">Cancelar</a>
+
+        <div class="wizard-panels">
+            <section class="wizard-panel" data-wizard-panel="0" aria-labelledby="identidad-title">
+                <h2 id="identidad-title" class="section-title">1. Identidad</h2>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label asp-for="Beneficiario.Dni" class="form-label">DNI <span class="required-mark" aria-hidden="true">*</span></label>
+                        <input asp-for="Beneficiario.Dni" class="form-control" inputmode="numeric" maxlength="8" required
+                               aria-describedby="dni-help dni-validation" />
+                        <small class="field-help" id="dni-help">8 dígitos. Ej: 42567891</small>
+                        <span asp-validation-for="Beneficiario.Dni" class="validation-message" id="dni-validation"></span>
+                    </div>
+                    <div class="form-field">
+                        <label asp-for="Beneficiario.Nombres" class="form-label">Nombres <span class="required-mark" aria-hidden="true">*</span></label>
+                        <input asp-for="Beneficiario.Nombres" class="form-control" required />
+                        <span asp-validation-for="Beneficiario.Nombres" class="validation-message"></span>
+                    </div>
+                    <div class="form-field">
+                        <label asp-for="Beneficiario.Apellidos" class="form-label">Apellidos <span class="required-mark" aria-hidden="true">*</span></label>
+                        <input asp-for="Beneficiario.Apellidos" class="form-control" required />
+                        <span asp-validation-for="Beneficiario.Apellidos" class="validation-message"></span>
+                    </div>
+                </div>
+                <div class="wizard-actions">
+                    <span class="wizard-step-count" aria-live="polite" hidden>Paso 1 de 4</span>
+                    <div class="wizard-action-buttons">
+                        <button type="button" class="btn btn-primary wizard-next" data-wizard-next hidden>
+                            Siguiente: Ubicación y comité
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="wizard-panel" data-wizard-panel="1" aria-labelledby="ubicacion-title">
+                <h2 id="ubicacion-title" class="section-title">2. Ubicación y comité</h2>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label asp-for="Beneficiario.Direccion" class="form-label">Dirección</label>
+                        <input asp-for="Beneficiario.Direccion" class="form-control" />
+                        <small class="field-help">Campo opcional.</small>
+                    </div>
+                    <div class="form-field">
+                        <label asp-for="Beneficiario.ComiteId" class="form-label">Comité <span class="required-mark" aria-hidden="true">*</span></label>
+                        <select asp-for="Beneficiario.ComiteId" asp-items="Model.Comites" class="form-select" required>
+                            <option value="">Seleccione un comité</option>
+                        </select>
+                        <span asp-validation-for="Beneficiario.ComiteId" class="validation-message"></span>
+                    </div>
+                </div>
+                <div class="wizard-actions">
+                    <span class="wizard-step-count" aria-live="polite" hidden>Paso 2 de 4</span>
+                    <div class="wizard-action-buttons">
+                        <button type="button" class="btn btn-quiet wizard-previous" data-wizard-previous hidden>Anterior</button>
+                        <button type="button" class="btn btn-primary wizard-next" data-wizard-next hidden>
+                            Siguiente: Programa
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="wizard-panel" data-wizard-panel="2" aria-labelledby="programa-title">
+                <h2 id="programa-title" class="section-title">3. Programa</h2>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <span class="form-label">Programa</span>
+                        <div class="readonly-field" aria-readonly="true">No asignado al registrar</div>
+                        <small class="field-help">La asignación de programas no forma parte de este formulario.</small>
+                    </div>
+                    <div class="form-field">
+                        <span class="form-label">Estado</span>
+                        <div class="readonly-field" aria-readonly="true">Activo al completar el registro</div>
+                    </div>
+                </div>
+                <div class="wizard-actions">
+                    <span class="wizard-step-count" aria-live="polite" hidden>Paso 3 de 4</span>
+                    <div class="wizard-action-buttons">
+                        <button type="button" class="btn btn-quiet wizard-previous" data-wizard-previous hidden>Anterior</button>
+                        <button type="button" class="btn btn-primary wizard-next" data-wizard-next hidden>
+                            Siguiente: Revisión y registro
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="wizard-panel" data-wizard-panel="3" aria-labelledby="revision-title">
+                <h2 id="revision-title" class="section-title">4. Revisión y registro</h2>
+                <dl class="review-summary" aria-label="Resumen del registro">
+                    <div><dt>DNI</dt><dd data-review="dni">@(string.IsNullOrWhiteSpace(Model.Beneficiario.Dni) ? "—" : Model.Beneficiario.Dni)</dd></div>
+                    <div><dt>Nombres</dt><dd data-review="nombres">@(string.IsNullOrWhiteSpace(Model.Beneficiario.Nombres) ? "—" : Model.Beneficiario.Nombres)</dd></div>
+                    <div><dt>Apellidos</dt><dd data-review="apellidos">@(string.IsNullOrWhiteSpace(Model.Beneficiario.Apellidos) ? "—" : Model.Beneficiario.Apellidos)</dd></div>
+                    <div><dt>Dirección</dt><dd data-review="direccion">@(string.IsNullOrWhiteSpace(Model.Beneficiario.Direccion) ? "No indicada" : Model.Beneficiario.Direccion)</dd></div>
+                    <div><dt>Comité</dt><dd data-review="comite">@nombreComite</dd></div>
+                    <div><dt>Programa</dt><dd>No asignado</dd></div>
+                    <div><dt>Estado</dt><dd>Activo al registrar</dd></div>
+                </dl>
+                <div class="notice notice-warning privacy-notice" role="note">
+                    Los datos registrados son de carácter personal. Su uso está restringido a la gestión de los programas sociales y toda acción queda registrada en el historial de cambios.
+                </div>
+                <div class="notice notice-success" id="offline-registration-message" role="status" aria-live="polite" hidden></div>
+                <div class="notice notice-error" id="offline-registration-error" role="alert" aria-live="assertive" hidden></div>
+                <p class="secondary-copy" id="ios-install-instructions" hidden>
+                    Para instalar en iOS: Compartir → Añadir a pantalla de inicio.
+                </p>
+                <div class="wizard-actions">
+                    <span class="wizard-step-count" aria-live="polite" hidden>Paso 4 de 4</span>
+                    <div class="wizard-action-buttons">
+                        <button type="button" class="btn btn-quiet wizard-previous" data-wizard-previous hidden>Anterior</button>
+                        <button type="submit" class="btn btn-register wizard-submit">Registrar</button>
+                        <a asp-action="Index" class="btn btn-quiet">Cancelar</a>
+                    </div>
+                </div>
+            </section>
         </div>
     </form>
 </section>

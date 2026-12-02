@@ -9,11 +9,12 @@
         <h1>Notificaciones</h1>
         <p class="secondary-copy">@Model.Notificaciones.Count notificación(es) registradas.</p>
     </div>
+    <span class="page-status">@Model.Notificaciones.Count NOTIFICACIONES</span>
 </section>
 
 @if (TempData["Error"] is string error)
 {
-    <div class="notice" role="alert">@error</div>
+    <div class="notice notice-error" role="alert">@error</div>
 }
 @if (TempData["Mensaje"] is string mensaje)
 {

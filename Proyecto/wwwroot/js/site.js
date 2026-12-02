@@ -48,6 +48,155 @@
 })();
 
 (() => {
+    const form = document.getElementById("beneficiario-create-form");
+    if (!form) {
+        return;
+    }
+
+    const panels = [...form.querySelectorAll("[data-wizard-panel]")];
+    const indicators = [...form.querySelectorAll("[data-wizard-indicator]")];
+    const progress = form.querySelector(".wizard-progress");
+    const progressValue = form.querySelector(".wizard-progress-value");
+    const stepNames = ["Identidad", "Ubicación y comité", "Programa", "Revisión y registro"];
+    let activeStep = 0;
+
+    const stepFields = (panel) => [...panel.querySelectorAll("input, select, textarea")]
+        .filter((field) => field.type !== "hidden" && !field.disabled);
+
+    const updateReview = () => {
+        const values = {
+            dni: form.elements.namedItem("Beneficiario.Dni")?.value.trim(),
+            nombres: form.elements.namedItem("Beneficiario.Nombres")?.value.trim(),
+            apellidos: form.elements.namedItem("Beneficiario.Apellidos")?.value.trim(),
+            direccion: form.elements.namedItem("Beneficiario.Direccion")?.value.trim(),
+            comite: form.elements.namedItem("Beneficiario.ComiteId")?.selectedOptions?.[0]?.textContent?.trim()
+        };
+        Object.entries(values).forEach(([key, value]) => {
+            const target = form.querySelector(`[data-review="${key}"]`);
+            if (target) {
+                target.textContent = value || (key === "direccion" ? "No indicada" : "—");
+            }
+        });
+    };
+
+    const showStep = (index, focus = false) => {
+        activeStep = Math.max(0, Math.min(index, panels.length - 1));
+        panels.forEach((panel, panelIndex) => {
+            panel.hidden = panelIndex !== activeStep;
+        });
+        indicators.forEach((indicator, indicatorIndex) => {
+            const number = indicator.querySelector(".wizard-step-number");
+            indicator.classList.toggle("active", indicatorIndex === activeStep);
+            indicator.classList.toggle("completed", indicatorIndex < activeStep);
+            indicator.classList.toggle("pending", indicatorIndex > activeStep);
+            if (indicatorIndex === activeStep) {
+                indicator.setAttribute("aria-current", "step");
+            } else {
+                indicator.removeAttribute("aria-current");
+            }
+            if (number) {
+                number.textContent = indicatorIndex < activeStep ? "✓" : String(indicatorIndex + 1);
+            }
+        });
+        form.querySelectorAll(".wizard-step-count").forEach((counter) => {
+            counter.textContent = `Paso ${activeStep + 1} de ${panels.length}`;
+            counter.hidden = false;
+        });
+        form.querySelectorAll("[data-wizard-previous]").forEach((button) => {
+            button.hidden = activeStep === 0;
+        });
+        form.querySelectorAll("[data-wizard-next]").forEach((button) => {
+            button.hidden = activeStep === panels.length - 1;
+            if (activeStep < panels.length - 1) {
+                button.textContent = `Siguiente: ${stepNames[activeStep + 1]}`;
+            }
+        });
+        if (progress && progressValue) {
+            progress.hidden = false;
+            progress.setAttribute("aria-valuenow", String(activeStep + 1));
+            progressValue.style.width = `${((activeStep + 1) / panels.length) * 100}%`;
+        }
+        updateReview();
+        if (focus) {
+            const firstField = stepFields(panels[activeStep])[0];
+            if (firstField) {
+                firstField.focus();
+            } else {
+                const heading = panels[activeStep].querySelector("h2");
+                if (heading) {
+                    heading.tabIndex = -1;
+                    heading.focus();
+                }
+            }
+        }
+    };
+
+    const validatePanel = (panel) => {
+        const validator = window.jQuery
+            ? window.jQuery(form).data("validator")
+            : null;
+        for (const field of stepFields(panel)) {
+            const nativeValid = field.checkValidity();
+            const unobtrusiveValid = !validator || validator.element(field);
+            if (!nativeValid || !unobtrusiveValid) {
+                field.reportValidity();
+                field.focus();
+                return false;
+            }
+        }
+        return true;
+    };
+
+    form.classList.add("wizard-ready");
+    form.noValidate = true;
+    form.querySelector(".wizard-steps")?.removeAttribute("hidden");
+    showStep(0);
+
+    const firstInvalid = form.querySelector(
+        ".input-validation-error, [aria-invalid='true']");
+    if (firstInvalid) {
+        const panel = firstInvalid.closest("[data-wizard-panel]");
+        if (panel) {
+            showStep(Number(panel.dataset.wizardPanel), true);
+        }
+    }
+
+    form.querySelectorAll("[data-wizard-next]").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (validatePanel(panels[activeStep])) {
+                showStep(activeStep + 1, true);
+            }
+        });
+    });
+    form.querySelectorAll("[data-wizard-previous]").forEach((button) => {
+        button.addEventListener("click", () => showStep(activeStep - 1, true));
+    });
+
+    form.addEventListener("submit", (event) => {
+        for (let index = 0; index < panels.length; index++) {
+            const validator = window.jQuery
+                ? window.jQuery(form).data("validator")
+                : null;
+            const invalidField = stepFields(panels[index]).find((field) =>
+                !field.checkValidity() || (validator && !validator.element(field)));
+            if (invalidField) {
+                event.preventDefault();
+                showStep(index);
+                invalidField.reportValidity();
+                invalidField.focus();
+                return;
+            }
+        }
+    }, true);
+
+    form.addEventListener("input", updateReview);
+    form.addEventListener("change", updateReview);
+    form.addEventListener("reset", () => {
+        window.setTimeout(() => showStep(0), 0);
+    });
+})();
+
+(() => {
     const databaseName = "programas-sociales-offline";
     const databaseVersion = 1;
     const registrationStore = "registrations";
