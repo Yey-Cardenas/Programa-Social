@@ -236,8 +236,10 @@
 
     const isIosSafari = () => {
         const userAgent = navigator.userAgent;
-        const isIos = /iPad|iPhone|iPod/.test(userAgent)
-            || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        const isIos = (
+            /iPad|iPhone|iPod/.test(userAgent)
+            || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+        ) && !window.MSStream;
         return isIos && /Safari/.test(userAgent)
             && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(userAgent);
     };
@@ -631,8 +633,8 @@
         window.addEventListener("offline", updateConnectionStatus);
 
         if (isIosSafari()) {
-            if (iosHint) {
-                iosHint.hidden = false;
+            if (iosHint && !window.navigator.standalone) {
+                iosHint.classList.remove("d-none");
             }
             if (iosRegistrationHint) {
                 iosRegistrationHint.hidden = false;

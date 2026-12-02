@@ -300,6 +300,7 @@ select:disabled {
   padding: 0.45rem 0.85rem !important;
   border-radius: 8px;
   color: #fff !important;
+  font-size: 0.82rem;
   font-weight: 600;
   text-decoration: none;
 }
@@ -368,8 +369,8 @@ select:disabled {
 
 .beneficiary-fab {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  right: 24px;
+  bottom: 48px;
   z-index: 1040;
   display: grid;
   width: 56px;
@@ -1648,6 +1649,11 @@ textarea.form-control:focus {
 }
 
 @media (min-width: 768px) {
+  .beneficiary-fab {
+    right: 32px;
+    bottom: 56px;
+  }
+
   .navbar-shell {
     flex-wrap: nowrap;
   }

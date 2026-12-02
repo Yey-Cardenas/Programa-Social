@@ -141,7 +141,7 @@
                             <span class="connection-status" id="connection-status" role="status" hidden>
                                 Sin conexión
                             </span>
-                            <span class="ios-install-hint" id="ios-install-hint" hidden>
+                            <span class="ios-install-hint d-none" id="ios-install-hint">
                                 iOS: Compartir → Añadir a pantalla de inicio
                             </span>
                         </div>
@@ -223,7 +223,7 @@
         && (esSubgerencia || esDirigente)
         && !esFormularioBeneficiario)
     {
-        <a class="beneficiary-fab d-md-none"
+        <a class="beneficiary-fab"
            asp-controller="Beneficiarios" asp-action="Create"
            aria-label="Registrar beneficiario">+</a>
     }
