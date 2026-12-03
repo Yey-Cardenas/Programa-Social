@@ -484,7 +484,10 @@ select:disabled {
   width: 100%;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  background: var(--fondo-pagina);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(8, 35, 63, 0.4);
+  background: var(--azul-oscuro);
+  box-shadow: 0 3px 10px rgba(8, 35, 63, 0.12);
   scrollbar-width: thin;
 }
 
@@ -493,20 +496,20 @@ select:disabled {
   width: max-content;
   min-width: 100%;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.7rem max(12px, calc((100% - 1100px) / 2));
+  gap: 0.35rem;
+  padding: 0.55rem max(12px, calc((100% - 1100px) / 2));
 }
 
 .pestana {
   display: inline-flex;
-  min-height: 36px;
+  min-height: 38px;
   flex: 0 0 auto;
   align-items: center;
-  padding: 0.4rem 0.75rem;
+  padding: 0.45rem 0.85rem;
   border: 1px solid transparent;
-  border-radius: 10px;
-  background: var(--pildora);
-  color: var(--texto-suave);
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.86);
   font-size: 0.82rem;
   font-weight: 600;
   text-decoration: none;
@@ -515,12 +518,14 @@ select:disabled {
 
 .pestana:hover,
 .pestana:focus-visible {
-  border-color: var(--borde);
-  color: var(--azul-marino);
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
 }
 
 .pestana.active {
-  background: var(--azul-marino);
+  border-color: rgba(255, 255, 255, 0.16);
+  background: var(--guinda);
   color: #fff;
 }
 

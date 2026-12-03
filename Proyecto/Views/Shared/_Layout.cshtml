@@ -154,41 +154,38 @@
     {
         <nav class="pestanas" aria-label="Navegación principal">
             <div class="pestanas-list">
-                @{
-                    var numeroPestana = 1;
-                }
                 <a class="pestana @(controladorActual == "Home" ? "active" : "")"
                    aria-current="@(controladorActual == "Home" ? "page" : null)"
-                   asp-controller="Home" asp-action="Index">@(numeroPestana++). Inicio</a>
+                   asp-controller="Home" asp-action="Index">Inicio</a>
                 <a class="pestana @(controladorActual == "Beneficiarios" ? "active" : "")"
                    aria-current="@(controladorActual == "Beneficiarios" ? "page" : null)"
-                   asp-controller="Beneficiarios" asp-action="Index">@(numeroPestana++). Beneficiarios</a>
+                   asp-controller="Beneficiarios" asp-action="Index">Beneficiarios</a>
                 <a class="pestana @(controladorActual == "Revalidacion" ? "active" : "")"
                    aria-current="@(controladorActual == "Revalidacion" ? "page" : null)"
-                   asp-controller="Revalidacion" asp-action="Index">@(numeroPestana++). Revalidación</a>
+                   asp-controller="Revalidacion" asp-action="Index">Revalidación</a>
                 @if (esSubgerencia)
                 {
                     <a class="pestana @(controladorActual == "Alertas" ? "active" : "")"
                        aria-current="@(controladorActual == "Alertas" ? "page" : null)"
-                       asp-controller="Alertas" asp-action="Index">@(numeroPestana++). Alertas</a>
+                       asp-controller="Alertas" asp-action="Index">Alertas</a>
                 }
                 <a class="pestana @(controladorActual == "Notificaciones" ? "active" : "")"
                    aria-current="@(controladorActual == "Notificaciones" ? "page" : null)"
-                   asp-controller="Notificaciones" asp-action="Index">@(numeroPestana++). Notificaciones</a>
+                   asp-controller="Notificaciones" asp-action="Index">Notificaciones</a>
                 <a class="pestana @(controladorActual == "Reportes" ? "active" : "")"
                    aria-current="@(controladorActual == "Reportes" ? "page" : null)"
-                   asp-controller="Reportes" asp-action="Cobertura">@(numeroPestana++). Cobertura</a>
+                   asp-controller="Reportes" asp-action="Cobertura">Cobertura</a>
                 @if (esSubgerencia)
                 {
                     <a class="pestana @(controladorActual == "Importar" ? "active" : "")"
                        aria-current="@(controladorActual == "Importar" ? "page" : null)"
-                       asp-controller="Importar" asp-action="Index">@(numeroPestana++). Importar</a>
+                       asp-controller="Importar" asp-action="Index">Importar</a>
                     <a class="pestana @(controladorActual == "Comites" ? "active" : "")"
                        aria-current="@(controladorActual == "Comites" ? "page" : null)"
-                       asp-controller="Comites" asp-action="Index">@(numeroPestana++). Comités</a>
+                       asp-controller="Comites" asp-action="Index">Comités</a>
                     <a class="pestana @(controladorActual == "Dirigentes" ? "active" : "")"
                        aria-current="@(controladorActual == "Dirigentes" ? "page" : null)"
-                       asp-controller="Dirigentes" asp-action="Index">@(numeroPestana++). Dirigentes</a>
+                       asp-controller="Dirigentes" asp-action="Index">Dirigentes</a>
                 }
             </div>
         </nav>
