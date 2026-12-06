@@ -816,7 +816,7 @@ namespace Proyecto.Data.Migrations
                     b.HasIndex("Dni")
                         .IsUnique()
                         .HasDatabaseName("UIX_SolicitudInscripcion_DniActiva")
-                        .HasFilter("[Estado] IN (0, 1, 4)");
+                        .HasFilter("[Estado] IN (0, 1, 4, 5)");
 
                     b.HasIndex("NumeroSeguimiento")
                         .IsUnique();
@@ -894,7 +894,7 @@ namespace Proyecto.Data.Migrations
                     b.HasIndex("BeneficiarioId")
                         .IsUnique()
                         .HasDatabaseName("UIX_SolicitudRevalidacion_BeneficiarioActivo")
-                        .HasFilter("[Estado] IN (0, 1, 4)");
+                        .HasFilter("[Estado] IN (0, 1, 4, 5)");
 
                     b.HasIndex("NumeroSeguimiento")
                         .IsUnique();

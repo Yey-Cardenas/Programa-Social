@@ -333,7 +333,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         // índice único filtrado: solo un trámite activo por DNI
         modelBuilder.Entity<SolicitudInscripcion>()
             .HasIndex(s => s.Dni)
-            .HasFilter("[Estado] IN (0, 1, 4)")
+            .HasFilter("[Estado] IN (0, 1, 4, 5)")
             .IsUnique()
             .HasDatabaseName("UIX_SolicitudInscripcion_DniActiva");
         modelBuilder.Entity<SolicitudInscripcion>()
@@ -370,7 +370,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         // índice único filtrado: solo un trámite activo por beneficiario
         modelBuilder.Entity<SolicitudRevalidacion>()
             .HasIndex(s => s.BeneficiarioId)
-            .HasFilter("[Estado] IN (0, 1, 4)")
+            .HasFilter("[Estado] IN (0, 1, 4, 5)")
             .IsUnique()
             .HasDatabaseName("UIX_SolicitudRevalidacion_BeneficiarioActivo");
         modelBuilder.Entity<SolicitudRevalidacion>()

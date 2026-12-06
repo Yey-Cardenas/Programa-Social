@@ -22,7 +22,26 @@
         else
         {
             <h1 id="hero-title" class="hero-title">Sistema de Gestión de Programas Sociales</h1>
-            <a asp-controller="Account" asp-action="Login" class="btn hero-button">Iniciar sesión</a>
+            <p class="hero-description">Municipalidad Provincial de Huamanga</p>
+            <div class="d-flex flex-wrap gap-3 justify-content-center mt-2">
+                <a href="~/PortalTrabajadores" class="btn hero-button">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor"
+                         viewBox="0 0 16 16" class="me-2">
+                        <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
+                        <path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"/>
+                    </svg>
+                    Soy trabajador municipal
+                </a>
+                <a href="~/PortalCiudadano"
+                   class="btn hero-button"
+                   style="background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor"
+                         viewBox="0 0 16 16" class="me-2">
+                        <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4"/>
+                    </svg>
+                    Soy ciudadano
+                </a>
+            </div>
         }
     </div>
 </section>

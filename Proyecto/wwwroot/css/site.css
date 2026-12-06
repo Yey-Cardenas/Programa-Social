@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --azul-marino: #0B2F5B;
   --azul-oscuro: #08233F;
   --guinda: #7B1E2B;
@@ -2038,7 +2038,7 @@ textarea.form-control:focus {
   border-radius: 20px; padding: .1rem .55rem; margin-top: .15rem;
 }
 
-/* â”€â”€ Tarjetas de acciÃ³n â”€â”€ */
+/* ── Tarjetas de acción ── */
 .portal-action-card {
   display: flex;
   align-items: center;
@@ -2298,10 +2298,10 @@ textarea.form-control:focus {
 
 /* Ligero ajuste de color de fondo para el card del portal ciudadano */
 .portal-citizen-card {
-  /* Hereda toda la geometrÃ­a de .login-card; solo ajustamos detalles */
+  /* Hereda toda la geometría de .login-card; solo ajustamos detalles */
 }
 
-/* Mensaje de Ã©xito (mismo estilo que validation-summary pero en verde) */
+/* Mensaje de éxito (mismo estilo que validation-summary pero en verde) */
 .portal-success-msg {
   background: var(--verde-fondo);
   color: var(--verde-texto);
@@ -2334,11 +2334,11 @@ textarea.form-control:focus {
 .portal-alt-link a:hover { text-decoration: underline; }
 
 /* =====================================================================
-   CHATBOT â€” Ã­cono de robot (reemplaza el Ã­cono de conversaciÃ³n)
+   CHATBOT — ícono de robot (reemplaza el ícono de conversación)
    ===================================================================== */
 
 /* El SVG del robot se inyecta via chatbot.js; estas reglas aseguran
-   que el contenedor del botÃ³n lo muestre correctamente. */
+   que el contenedor del botón lo muestre correctamente. */
 #chatbot-btn svg.robot-icon {
   display: block;
   flex-shrink: 0;

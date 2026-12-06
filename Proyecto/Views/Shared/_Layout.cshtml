@@ -127,9 +127,9 @@
                         @if (!autenticado || controladorActual == "Inscripcion")
                         {
                             <li class="nav-item">
-                                <a class="nav-link header-link @(controladorActual == "Inscripcion" ? "active" : "")"
-                                   aria-current="@(controladorActual == "Inscripcion" ? "page" : null)"
-                                   asp-controller="Inscripcion" asp-action="Index">Portal ciudadano</a>
+                                <a class="nav-link header-link @(controladorActual == "PortalCiudadano" || controladorActual == "Inscripcion" ? "active" : "")"
+                                   aria-current="@(controladorActual == "PortalCiudadano" ? "page" : null)"
+                                   href="~/PortalCiudadano">Portal ciudadano</a>
                             </li>
                         }
                     </ul>

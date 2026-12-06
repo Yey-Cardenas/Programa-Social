@@ -169,6 +169,17 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
+// Rutas cortas de los dos portales independientes
+app.MapControllerRoute(
+    name: "portalTrabajadores",
+    pattern: "PortalTrabajadores",
+    defaults: new { controller = "PortalTrabajadores", action = "Index" });
+
+app.MapControllerRoute(
+    name: "portalCiudadano",
+    pattern: "PortalCiudadano",
+    defaults: new { controller = "PortalCiudadano", action = "Index" });
+
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")

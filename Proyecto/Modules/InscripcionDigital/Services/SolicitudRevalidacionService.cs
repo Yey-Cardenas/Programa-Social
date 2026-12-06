@@ -15,7 +15,12 @@ public sealed class SolicitudRevalidacionService(
     IRevalidacionService revalidacionService) : ISolicitudRevalidacionService
 {
     private static readonly EstadoSolicitud[] EstadosActivos =
-        [EstadoSolicitud.Presentada, EstadoSolicitud.Observada, EstadoSolicitud.EnSubsanacion];
+    [
+        EstadoSolicitud.Presentada,
+        EstadoSolicitud.Observada,
+        EstadoSolicitud.EnSubsanacion,
+        EstadoSolicitud.Subsanada
+    ];
 
     public async Task<ResultadoPresentacion> PresentarAsync(
         PresentarRevalidacionDto dto, CancellationToken ct = default)
@@ -107,9 +112,6 @@ public sealed class SolicitudRevalidacionService(
             .AsNoTracking()
             .FirstOrDefaultAsync(s => s.NumeroSeguimiento == numeroSeguimiento, ct);
 
-    private static readonly EstadoSolicitud[] EstadosActivosConSubsanada =
-        [EstadoSolicitud.Presentada, EstadoSolicitud.Observada,
-         EstadoSolicitud.EnSubsanacion, EstadoSolicitud.Subsanada];
 
     public async Task<IReadOnlyList<SolicitudRevalidacion>> ListarActivasAsync(
         int? comiteId, EstadoSolicitud? estado = null, string? dni = null, CancellationToken ct = default)

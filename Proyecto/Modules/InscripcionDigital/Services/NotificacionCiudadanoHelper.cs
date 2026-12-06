@@ -1,14 +1,14 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Proyecto.Data;
 using Proyecto.Modules.InscripcionDigital.Entities;
 
 namespace Proyecto.Modules.InscripcionDigital.Services;
 
 /// <summary>
-/// GeneraciÃ³n de notificaciones ciudadanas desde los servicios de solicitud.
-/// Es estÃ¡tico (como BitacoraHelper) para integrarse sin cambiar constructores.
-/// El caller ejecuta SaveChanges; aquÃ­ solo se agregan entidades.
-/// La unicidad (Dni+Tipo+Seguimiento) se protege ademÃ¡s con Ã­ndice Ãºnico filtrado.
+/// Generación de notificaciones ciudadanas desde los servicios de solicitud.
+/// Es estático (como BitacoraHelper) para integrarse sin cambiar constructores.
+/// El caller ejecuta SaveChanges; aquí solo se agregan entidades.
+/// La unicidad (Dni+Tipo+Seguimiento) se protege además con índice único filtrado.
 /// </summary>
 public static class NotificacionCiudadanoHelper
 {
@@ -24,7 +24,7 @@ public static class NotificacionCiudadanoHelper
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dni);
 
-        // Evitar duplicados del mismo evento sobre el mismo trÃ¡mite
+        // Evitar duplicados del mismo evento sobre el mismo trámite
         if (numeroSeguimiento is not null)
         {
             var yaExiste = await context.NotificacionesCiudadano
@@ -57,22 +57,22 @@ public static class NotificacionCiudadanoHelper
                 "Tu solicitud ha sido registrada correctamente. Puedes consultar su estado desde Mis solicitudes."),
             TipoNotificacionCiudadano.SolicitudObservada => (
                 $"Solicitud con observaciones",
-                "Tu solicitud tiene observaciones. Ingresa al portal para revisar los motivos y realizar la subsanaciÃ³n."),
+                "Tu solicitud tiene observaciones. Ingresa al portal para revisar los motivos y realizar la subsanación."),
             TipoNotificacionCiudadano.SolicitudAprobada => (
-                "Â¡Solicitud aprobada!",
+                "¡Solicitud aprobada!",
                 "Tu solicitud ha sido aprobada. Ingresa al portal para consultar los detalles."),
             TipoNotificacionCiudadano.SolicitudRechazada => (
                 "Solicitud rechazada",
                 "Tu solicitud fue rechazada. Ingresa al portal para revisar el motivo informado por el personal municipal."),
             TipoNotificacionCiudadano.SubsanacionRecibida => (
-                "SubsanaciÃ³n recibida",
-                "Recibimos los documentos de tu subsanaciÃ³n. Tu solicitud volviÃ³ a revisiÃ³n."),
+                "Subsanación recibida",
+                "Recibimos los documentos de tu subsanación. Tu solicitud volvió a revisión."),
             TipoNotificacionCiudadano.RevalidacionPendiente => (
-                "RevalidaciÃ³n en proceso",
-                "Tu solicitud de revalidaciÃ³n requiere atenciÃ³n. Consulta los documentos y pasos pendientes en el portal."),
+                "Revalidación en proceso",
+                "Tu solicitud de revalidación requiere atención. Consulta los documentos y pasos pendientes en el portal."),
             TipoNotificacionCiudadano.RevalidacionAprobada => (
-                "RevalidaciÃ³n aprobada",
-                "Tu revalidaciÃ³n fue aprobada por el personal municipal."),
-            _ => ("InformaciÃ³n", "Tenemos informaciÃ³n sobre tus trÃ¡mites. Ingresa al portal para consultarla.")
+                "Revalidación aprobada",
+                "Tu revalidación fue aprobada por el personal municipal."),
+            _ => ("Información", "Tenemos información sobre tus trámites. Ingresa al portal para consultarla.")
         };
 }

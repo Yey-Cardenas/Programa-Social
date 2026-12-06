@@ -25,8 +25,13 @@ public sealed class SolicitudInscripcionService(
     AppDbContext context,
     IBeneficiarioService beneficiarioService) : ISolicitudInscripcionService
 {
-    private static readonly EstadoSolicitud[] EstadosActivos =
-        [EstadoSolicitud.Presentada, EstadoSolicitud.Observada, EstadoSolicitud.EnSubsanacion];
+   private static readonly EstadoSolicitud[] EstadosActivos =
+    [
+        EstadoSolicitud.Presentada,
+        EstadoSolicitud.Observada,
+        EstadoSolicitud.EnSubsanacion,
+        EstadoSolicitud.Subsanada
+    ];
 
     public async Task<ResultadoPresentacion> PresentarAsync(
         PresentarInscripcionDto dto, CancellationToken ct = default)
@@ -101,9 +106,6 @@ public sealed class SolicitudInscripcionService(
             .AsNoTracking()
             .FirstOrDefaultAsync(s => s.NumeroSeguimiento == numeroSeguimiento, ct);
 
-    private static readonly EstadoSolicitud[] EstadosActivosConSubsanada =
-        [EstadoSolicitud.Presentada, EstadoSolicitud.Observada,
-         EstadoSolicitud.EnSubsanacion, EstadoSolicitud.Subsanada];
 
     public async Task<IReadOnlyList<SolicitudInscripcion>> ListarActivasAsync(
         int? comiteId, EstadoSolicitud? estado = null, string? dni = null, CancellationToken ct = default)

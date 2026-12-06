@@ -1,0 +1,237 @@
+@{
+    ViewData["Title"] = "Portal Ciudadano";
+    Layout = "_LayoutCiudadano";
+}
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════════════════════════════════ -->
+<section class="pc-hero">
+    <div class="pc-hero__inner">
+        <img src="~/img/escudo-huamanga.png"
+             alt="Escudo de la Municipalidad Provincial de Huamanga"
+             class="pc-hero__crest" />
+        <h1 class="pc-hero__title">Portal de Trámites Ciudadanos</h1>
+        <p class="pc-hero__desc">
+            Inscríbase en programas sociales municipales,<br />
+            revalide su beneficio y consulte el estado de sus solicitudes.
+        </p>
+        <a asp-controller="Inscripcion" asp-action="Index"
+           class="btn pc-hero__btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
+                 viewBox="0 0 16 16" class="me-2">
+                <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4"/>
+            </svg>
+            Registrarse / Acceder
+        </a>
+        <p class="pc-hero__hint">
+            Se identificará con su DNI y un código de verificación.
+            No necesita crear una contraseña.
+        </p>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     SERVICIOS
+══════════════════════════════════════════════════════════════════════════ -->
+<section class="pc-services">
+    <div class="container">
+        <h2 class="pc-services__title">Servicios disponibles</h2>
+        <div class="row g-4 justify-content-center">
+
+            <div class="col-sm-6 col-lg-3">
+                <div class="pc-service-card">
+                    <div class="pc-service-card__icon" style="background:#EBF5FB;color:#0B2F5B">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/>
+                            <path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2m0 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1z"/>
+                        </svg>
+                    </div>
+                    <h3 class="pc-service-card__name">Nueva inscripción</h3>
+                    <p class="pc-service-card__desc">
+                        Solicite su registro como beneficiario de Vaso de Leche
+                        u otros programas sociales municipales.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+                <div class="pc-service-card">
+                    <div class="pc-service-card__icon" style="background:#E9F7EF;color:#1E8E5A">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41m-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9"/>
+                            <path fill-rule="evenodd" d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5 5 0 0 0 8 3M3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9z"/>
+                        </svg>
+                    </div>
+                    <h3 class="pc-service-card__name">Revalidación</h3>
+                    <p class="pc-service-card__desc">
+                        Actualice su información para mantener activo
+                        su beneficio social municipal.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+                <div class="pc-service-card">
+                    <div class="pc-service-card__icon" style="background:#F3EFF9;color:#7B2FBE">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+                        </svg>
+                    </div>
+                    <h3 class="pc-service-card__name">Seguimiento</h3>
+                    <p class="pc-service-card__desc">
+                        Consulte el estado actual de sus solicitudes
+                        y las observaciones del personal municipal.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+                <div class="pc-service-card">
+                    <div class="pc-service-card__icon" style="background:#FEF9EC;color:#B5651D">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2M8 1.918l-.797.161A4 4 0 0 0 4 6c0 .628-.134 2.197-.459 3.742-.16.767-.376 1.566-.663 2.258h10.244c-.287-.692-.502-1.49-.663-2.258C12.134 8.197 12 6.628 12 6a4 4 0 0 0-3.203-3.92zM14.22 12c.223.447.481.801.78 1H1c.299-.199.557-.553.78-1C2.68 10.2 3 6.88 3 6c0-2.42 1.72-4.44 4.005-4.901a1 1 0 1 1 1.99 0A5 5 0 0 1 13 6c0 .88.32 4.2 1.22 6"/>
+                        </svg>
+                    </div>
+                    <h3 class="pc-service-card__name">Notificaciones</h3>
+                    <p class="pc-service-card__desc">
+                        Reciba avisos sobre aprobaciones, observaciones
+                        y novedades de sus trámites.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     CTA
+══════════════════════════════════════════════════════════════════════════ -->
+<section class="pc-cta">
+    <div class="container text-center">
+        <h2 class="pc-cta__title">¿Listo para comenzar?</h2>
+        <p class="pc-cta__desc">
+            Solo necesita su DNI. El proceso dura menos de 5 minutos.
+        </p>
+        <a asp-controller="Inscripcion" asp-action="Index"
+           class="btn pc-hero__btn">
+            Iniciar trámite
+        </a>
+        <p class="mt-3" style="font-size:.85rem;color:#6B7280">
+            ¿Ya tiene un número de seguimiento?
+            <a asp-controller="Inscripcion" asp-action="Seguimiento"
+               asp-route-numero="" style="color:var(--azul-marino)">
+                Consultar estado
+            </a>
+        </p>
+    </div>
+</section>
+
+<style>
+/* ── Portal ciudadano landing ─────────────────────────────────────────────── */
+.pc-hero {
+    background: linear-gradient(130deg, #0B2F5B 0%, #1a4f7a 60%, #1E8E5A 100%);
+    color: #fff;
+    padding: 4rem 1rem 3rem;
+    text-align: center;
+}
+.pc-hero__inner { max-width: 640px; margin: 0 auto; }
+.pc-hero__crest {
+    width: 80px; height: 80px;
+    object-fit: contain;
+    margin-bottom: 1.2rem;
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,.35));
+}
+.pc-hero__title {
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    font-weight: 700;
+    margin-bottom: .6rem;
+    line-height: 1.25;
+}
+.pc-hero__desc {
+    font-size: 1.05rem;
+    opacity: .88;
+    margin-bottom: 1.8rem;
+    line-height: 1.6;
+}
+.pc-hero__btn {
+    background: #fff;
+    color: #0B2F5B;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: .75rem 2rem;
+    border-radius: 30px;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    transition: transform .15s, box-shadow .15s;
+    box-shadow: 0 4px 18px rgba(0,0,0,.2);
+    text-decoration: none;
+}
+.pc-hero__btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,.3);
+    color: #0B2F5B;
+}
+.pc-hero__hint {
+    margin-top: 1rem;
+    font-size: .82rem;
+    opacity: .65;
+}
+
+.pc-services {
+    padding: 3.5rem 0;
+    background: #F3F7FB;
+}
+.pc-services__title {
+    text-align: center;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #0B2F5B;
+    margin-bottom: 2.2rem;
+}
+.pc-service-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 1.5rem 1.25rem;
+    text-align: center;
+    height: 100%;
+    box-shadow: 0 2px 10px rgba(0,0,0,.07);
+    transition: transform .15s;
+}
+.pc-service-card:hover { transform: translateY(-3px); }
+.pc-service-card__icon {
+    width: 60px; height: 60px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem;
+}
+.pc-service-card__name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1F2937;
+    margin-bottom: .5rem;
+}
+.pc-service-card__desc {
+    font-size: .85rem;
+    color: #6B7280;
+    line-height: 1.55;
+    margin: 0;
+}
+
+.pc-cta {
+    padding: 3rem 1rem;
+    background: #fff;
+}
+.pc-cta__title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #0B2F5B;
+    margin-bottom: .5rem;
+}
+.pc-cta__desc {
+    color: #6B7280;
+    margin-bottom: 1.5rem;
+}
+</style>
