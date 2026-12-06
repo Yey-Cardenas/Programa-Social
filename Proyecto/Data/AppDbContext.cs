@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Proyecto.Modules.Autenticacion.Entities;
 using Proyecto.Modules.Beneficiarios.Entities;
 using Proyecto.Modules.Duplicados.Entities;
+using Proyecto.Modules.InscripcionDigital.Entities;
 using Proyecto.Modules.Notificaciones.Entities;
 using Proyecto.Modules.Revalidacion.Entities;
 using Proyecto.Modules.Staging.Entities;
@@ -22,6 +23,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<Notificacion> Notificaciones => Set<Notificacion>();
     public DbSet<LoteImportacion> LotesImportacion => Set<LoteImportacion>();
     public DbSet<FilaImportacionStaging> FilasImportacionStaging => Set<FilaImportacionStaging>();
+    public DbSet<SesionCiudadana> SesionesCiudadanas => Set<SesionCiudadana>();
+    public DbSet<SolicitudInscripcion> SolicitudesInscripcion => Set<SolicitudInscripcion>();
+    public DbSet<SolicitudRevalidacion> SolicitudesRevalidacion => Set<SolicitudRevalidacion>();
+    public DbSet<DocumentoAdjunto> DocumentosAdjuntos => Set<DocumentoAdjunto>();
+    public DbSet<BitacoraInscripcionDigital> BitacoraInscripcion => Set<BitacoraInscripcionDigital>();
+    public DbSet<NotificacionCiudadano> NotificacionesCiudadano => Set<NotificacionCiudadano>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -284,5 +291,154 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             .WithMany()
             .HasForeignKey(fila => fila.ComiteId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // ── InscripcionDigital ──────────────────────────────────────────────
+
+        modelBuilder.Entity<SesionCiudadana>()
+            .HasIndex(s => s.Token)
+            .IsUnique();
+        modelBuilder.Entity<SesionCiudadana>()
+            .Property(s => s.Dni).HasMaxLength(8).IsRequired();
+        modelBuilder.Entity<SesionCiudadana>()
+            .Property(s => s.OtpHash).HasMaxLength(128).IsRequired();
+        modelBuilder.Entity<SesionCiudadana>()
+            .Property(s => s.IpOrigen).HasMaxLength(45);
+        modelBuilder.Entity<SesionCiudadana>()
+            .Property(s => s.UserAgent).HasMaxLength(500);
+        modelBuilder.Entity<SesionCiudadana>()
+            .HasIndex(s => s.OtpExpiracion);
+
+        modelBuilder.Entity<SolicitudInscripcion>()
+            .Property(s => s.Dni).HasMaxLength(8).IsRequired();
+        modelBuilder.Entity<SolicitudInscripcion>()
+            .Property(s => s.Nombres).HasMaxLength(150).IsRequired();
+        modelBuilder.Entity<SolicitudInscripcion>()
+            .Property(s => s.Apellidos).HasMaxLength(150).IsRequired();
+        modelBuilder.Entity<SolicitudInscripcion>()
+            .Property(s => s.FechaNacimiento).HasMaxLength(20);
+        modelBuilder.Entity<SolicitudInscripcion>()
+            .Property(s => s.Telefono).HasMaxLength(20);
+        modelBuilder.Entity<SolicitudInscripcion>()
+            .Property(s => s.Direccion).HasMaxLength(500);
+        modelBuilder.Entity<SolicitudInscripcion>()
+            .Property(s => s.NumeroSeguimiento).HasMaxLength(20).IsRequired();
+        modelBuilder.Entity<SolicitudInscripcion>()
+            .HasIndex(s => s.NumeroSeguimiento).IsUnique();
+        modelBuilder.Entity<SolicitudInscripcion>()
+            .Property(s => s.UsuarioRevisionId).HasMaxLength(450);
+        modelBuilder.Entity<SolicitudInscripcion>()
+            .Property(s => s.MotivoObservacion).HasMaxLength(1000);
+        modelBuilder.Entity<SolicitudInscripcion>()
+            .Property(s => s.MotivoRechazo).HasMaxLength(1000);
+        // índice único filtrado: solo un trámite activo por DNI
+        modelBuilder.Entity<SolicitudInscripcion>()
+            .HasIndex(s => s.Dni)
+            .HasFilter("[Estado] IN (0, 1, 4)")
+            .IsUnique()
+            .HasDatabaseName("UIX_SolicitudInscripcion_DniActiva");
+        modelBuilder.Entity<SolicitudInscripcion>()
+            .HasIndex(s => new { s.Estado, s.FechaPresentacion });
+        modelBuilder.Entity<SolicitudInscripcion>()
+            .HasOne(s => s.Comite).WithMany()
+            .HasForeignKey(s => s.ComiteId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<SolicitudInscripcion>()
+            .HasOne(s => s.Programa).WithMany()
+            .HasForeignKey(s => s.ProgramaId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<SolicitudInscripcion>()
+            .HasOne(s => s.UsuarioRevision).WithMany()
+            .HasForeignKey(s => s.UsuarioRevisionId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<SolicitudInscripcion>()
+            .HasOne(s => s.BeneficiarioAprobado).WithMany()
+            .HasForeignKey(s => s.BeneficiarioAprobadoId).OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<SolicitudRevalidacion>()
+            .Property(s => s.Dni).HasMaxLength(8).IsRequired();
+        modelBuilder.Entity<SolicitudRevalidacion>()
+            .Property(s => s.Telefono).HasMaxLength(20);
+        modelBuilder.Entity<SolicitudRevalidacion>()
+            .Property(s => s.DatosActualizados).HasMaxLength(4000);
+        modelBuilder.Entity<SolicitudRevalidacion>()
+            .Property(s => s.NumeroSeguimiento).HasMaxLength(20).IsRequired();
+        modelBuilder.Entity<SolicitudRevalidacion>()
+            .HasIndex(s => s.NumeroSeguimiento).IsUnique();
+        modelBuilder.Entity<SolicitudRevalidacion>()
+            .Property(s => s.UsuarioRevisionId).HasMaxLength(450);
+        modelBuilder.Entity<SolicitudRevalidacion>()
+            .Property(s => s.MotivoObservacion).HasMaxLength(1000);
+        modelBuilder.Entity<SolicitudRevalidacion>()
+            .Property(s => s.MotivoRechazo).HasMaxLength(1000);
+        // índice único filtrado: solo un trámite activo por beneficiario
+        modelBuilder.Entity<SolicitudRevalidacion>()
+            .HasIndex(s => s.BeneficiarioId)
+            .HasFilter("[Estado] IN (0, 1, 4)")
+            .IsUnique()
+            .HasDatabaseName("UIX_SolicitudRevalidacion_BeneficiarioActivo");
+        modelBuilder.Entity<SolicitudRevalidacion>()
+            .HasIndex(s => new { s.Estado, s.FechaPresentacion });
+        modelBuilder.Entity<SolicitudRevalidacion>()
+            .HasOne(s => s.Beneficiario).WithMany()
+            .HasForeignKey(s => s.BeneficiarioId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<SolicitudRevalidacion>()
+            .HasOne(s => s.UsuarioRevision).WithMany()
+            .HasForeignKey(s => s.UsuarioRevisionId).OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<DocumentoAdjunto>()
+            .Property(d => d.TipoDocumento).HasMaxLength(50).IsRequired();
+        modelBuilder.Entity<DocumentoAdjunto>()
+            .Property(d => d.NombreOriginal).HasMaxLength(255).IsRequired();
+        modelBuilder.Entity<DocumentoAdjunto>()
+            .Property(d => d.NombreEnDisco).HasMaxLength(36).IsRequired();
+        modelBuilder.Entity<DocumentoAdjunto>()
+            .Property(d => d.RutaRelativa).HasMaxLength(500).IsRequired();
+        modelBuilder.Entity<DocumentoAdjunto>()
+            .Property(d => d.TipoContenido).HasMaxLength(100).IsRequired();
+        modelBuilder.Entity<DocumentoAdjunto>()
+            .Property(d => d.IpCarga).HasMaxLength(45);
+        modelBuilder.Entity<DocumentoAdjunto>()
+            .HasOne(d => d.SolicitudInscripcion).WithMany(s => s.Documentos)
+            .HasForeignKey(d => d.SolicitudInscripcionId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<DocumentoAdjunto>()
+            .HasOne(d => d.SolicitudRevalidacion).WithMany(s => s.Documentos)
+            .HasForeignKey(d => d.SolicitudRevalidacionId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<DocumentoAdjunto>()
+            .HasOne(d => d.DocumentoReemplazado).WithMany()
+            .HasForeignKey(d => d.DocumentoReemplazadoId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<DocumentoAdjunto>()
+            .HasIndex(d => d.SolicitudInscripcionId)
+            .HasFilter("[SolicitudInscripcionId] IS NOT NULL");
+        modelBuilder.Entity<DocumentoAdjunto>()
+            .HasIndex(d => d.SolicitudRevalidacionId)
+            .HasFilter("[SolicitudRevalidacionId] IS NOT NULL");
+        modelBuilder.Entity<DocumentoAdjunto>()
+            .ToTable(tb => tb.HasCheckConstraint(
+                "CK_DocumentoAdjunto_UnaFK",
+                "([SolicitudInscripcionId] IS NOT NULL AND [SolicitudRevalidacionId] IS NULL) " +
+                "OR ([SolicitudInscripcionId] IS NULL AND [SolicitudRevalidacionId] IS NOT NULL)"));
+
+        modelBuilder.Entity<BitacoraInscripcionDigital>()
+            .Property(b => b.Actor).HasMaxLength(450).IsRequired();
+        modelBuilder.Entity<BitacoraInscripcionDigital>()
+            .Property(b => b.IpOrigen).HasMaxLength(45);
+        modelBuilder.Entity<BitacoraInscripcionDigital>()
+            .Property(b => b.Notas).HasMaxLength(1000);
+        modelBuilder.Entity<BitacoraInscripcionDigital>()
+            .HasIndex(b => new { b.TipoSolicitud, b.SolicitudId, b.FechaUtc });
+
+        modelBuilder.Entity<NotificacionCiudadano>()
+            .Property(n => n.Dni).HasMaxLength(8).IsRequired();
+        modelBuilder.Entity<NotificacionCiudadano>()
+            .Property(n => n.Titulo).HasMaxLength(200).IsRequired();
+        modelBuilder.Entity<NotificacionCiudadano>()
+            .Property(n => n.Mensaje).HasMaxLength(1000).IsRequired();
+        modelBuilder.Entity<NotificacionCiudadano>()
+            .Property(n => n.NumeroSeguimiento).HasMaxLength(20);
+        // Bandeja del ciudadano: listar por DNI, primero las no leídas y más recientes
+        modelBuilder.Entity<NotificacionCiudadano>()
+            .HasIndex(n => new { n.Dni, n.Leida, n.FechaCreacionUtc });
+        // Evitar duplicados del mismo evento sobre el mismo trámite
+        modelBuilder.Entity<NotificacionCiudadano>()
+            .HasIndex(n => new { n.Dni, n.Tipo, n.NumeroSeguimiento })
+            .IsUnique()
+            .HasFilter("[NumeroSeguimiento] IS NOT NULL");
     }
 }

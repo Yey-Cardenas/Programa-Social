@@ -1,0 +1,59 @@
+@{
+    ViewData["Title"] = "Portal Ciudadano";
+}
+
+<div class="login-wrap">
+    <section class="form-card login-card portal-citizen-card">
+
+        <img src="~/img/escudo-huamanga.png"
+             alt="Escudo de la Municipalidad Provincial de Huamanga"
+             class="login-crest" />
+
+        <p class="login-system-title">Portal de Trámites Ciudadanos</p>
+
+        <h1>Ingrese su DNI</h1>
+
+        <p class="secondary-copy">
+            Inscripción y revalidación de beneficiarios de programas sociales.
+        </p>
+
+        @if (TempData["Error"] is string error)
+        {
+            <div class="validation-summary" role="alert">@error</div>
+        }
+        @if (TempData["Mensaje"] is string mensaje)
+        {
+            <div class="portal-success-msg" role="status">@mensaje</div>
+        }
+
+        <form asp-action="IngresarDni" asp-controller="Inscripcion" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3 form-field">
+                <label for="dni" class="form-label">Número de DNI</label>
+                <input type="text"
+                       id="dni"
+                       name="dni"
+                       class="form-control"
+                       placeholder="12345678"
+                       maxlength="8"
+                       inputmode="numeric"
+                       pattern="\d{8}"
+                       autocomplete="off"
+                       autofocus
+                       required />
+                <div class="form-text portal-hint">8 dígitos sin espacios ni puntos.</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Continuar</button>
+        </form>
+
+        <p class="portal-alt-link">
+            ¿Ya tiene un número de seguimiento?
+            <a asp-action="Seguimiento"
+               asp-controller="Inscripcion"
+               asp-route-numero="">Consulte su trámite</a>
+        </p>
+
+    </section>
+</div>

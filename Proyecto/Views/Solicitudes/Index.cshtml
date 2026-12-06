@@ -1,0 +1,168 @@
+@model Proyecto.Modules.InscripcionDigital.Models.BandejaSolicitudesViewModel
+@{
+    ViewData["Title"] = "Bandeja de solicitudes";
+}
+
+<h1 class="h3 mb-4">Bandeja de solicitudes ciudadanas</h1>
+
+<form asp-action="Index" asp-controller="Solicitudes" method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-md-3">
+        <label class="form-label small fw-semibold">Tipo de trámite</label>
+        <select name="tipo" class="form-select form-select-sm">
+            @{
+                var tipos = new[] { ("todas", "Todos"), ("inscripcion", "Inscripciones"), ("revalidacion", "Revalidaciones") };
+            }
+            @foreach (var (valor, etiqueta) in tipos)
+            {
+                if (Model.FiltroTipo == valor)
+                {
+                    <option value="@valor" selected>@etiqueta</option>
+                }
+                else
+                {
+                    <option value="@valor">@etiqueta</option>
+                }
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label small fw-semibold">Estado</label>
+        <select name="estado" class="form-select form-select-sm">
+            @{
+                var estados = new[] { ("", "Todos"), ("Presentada", "Presentada"), ("Observada", "Observada"),
+                    ("EnSubsanacion", "En subsanación"), ("Subsanada", "Subsanada"),
+                    ("Aprobada", "Aprobada"), ("Rechazada", "Rechazada") };
+            }
+            @foreach (var (valor, etiqueta) in estados)
+            {
+                if (Model.FiltroEstado == valor)
+                {
+                    <option value="@valor" selected>@etiqueta</option>
+                }
+                else
+                {
+                    <option value="@valor">@etiqueta</option>
+                }
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label small fw-semibold">DNI exacto</label>
+        <input type="text" name="dni" value="@Model.FiltroDni" class="form-control form-control-sm"
+               maxlength="8" inputmode="numeric" placeholder="12345678" />
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-sm btn-primary flex-grow-1">Filtrar</button>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Limpiar</a>
+    </div>
+</form>
+
+@if (TempData["Mensaje"] is string msg)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @msg <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @err <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<h2 class="h5 mb-3">Inscripciones (@Model.Inscripciones.Count)</h2>
+@if (Model.Inscripciones.Count == 0)
+{
+    <p class="text-muted">No hay solicitudes de inscripción activas.</p>
+}
+else
+{
+    <div class="table-responsive mb-5">
+        <table class="table table-hover table-sm">
+            <thead class="table-light">
+                <tr>
+                    <th>Seguimiento</th>
+                    <th>DNI (parcial)</th>
+                    <th>Solicitante</th>
+                    <th>Comité</th>
+                    <th>Estado</th>
+                    <th>OTP</th>
+                    <th>Presentada</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Inscripciones)
+                {
+                    <tr>
+                        <td class="font-monospace">@s.NumeroSeguimiento</td>
+                        <td>@s.Dni</td>
+                        <td>@s.NombreSolicitante</td>
+                        <td>@(s.ComiteNombre ?? "—")</td>
+                        <td><span class="badge bg-@EstadoBadge(s.Estado)">@s.Estado</span></td>
+                        <td>@(s.OtpVerificado ? "✓" : "✗")</td>
+                        <td>@s.FechaPresentacion.ToLocalTime().ToString("dd/MM/yy HH:mm")</td>
+                        <td>
+                            <a asp-action="DetalleInscripcion" asp-route-id="@s.Id"
+                               class="btn btn-sm btn-outline-primary">Ver</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<h2 class="h5 mb-3">Revalidaciones (@Model.Revalidaciones.Count)</h2>
+@if (Model.Revalidaciones.Count == 0)
+{
+    <p class="text-muted">No hay solicitudes de revalidación activas.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover table-sm">
+            <thead class="table-light">
+                <tr>
+                    <th>Seguimiento</th>
+                    <th>DNI (parcial)</th>
+                    <th>Beneficiario</th>
+                    <th>Comité</th>
+                    <th>Estado</th>
+                    <th>OTP</th>
+                    <th>Presentada</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Revalidaciones)
+                {
+                    <tr>
+                        <td class="font-monospace">@s.NumeroSeguimiento</td>
+                        <td>@s.Dni</td>
+                        <td>@s.NombreSolicitante</td>
+                        <td>@(s.ComiteNombre ?? "—")</td>
+                        <td><span class="badge bg-@EstadoBadge(s.Estado)">@s.Estado</span></td>
+                        <td>@(s.OtpVerificado ? "✓" : "✗")</td>
+                        <td>@s.FechaPresentacion.ToLocalTime().ToString("dd/MM/yy HH:mm")</td>
+                        <td>
+                            <a asp-action="DetalleRevalidacion" asp-route-id="@s.Id"
+                               class="btn btn-sm btn-outline-success">Ver</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@functions {
+    static string EstadoBadge(string estado) => estado switch {
+        "Aprobada"      => "success",
+        "Rechazada"     => "danger",
+        "Observada"     => "warning text-dark",
+        "EnSubsanacion" => "warning text-dark",
+        "Subsanada"     => "info text-dark",
+        _               => "secondary"
+    };
+}

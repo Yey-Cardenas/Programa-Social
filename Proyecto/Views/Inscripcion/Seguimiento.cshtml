@@ -1,0 +1,80 @@
+@model Proyecto.Modules.InscripcionDigital.Models.SeguimientoViewModel
+@{
+    ViewData["Title"] = "Estado del trámite";
+    var estadoClass = Model.Estado switch {
+        "Aprobada"  => "success",
+        "Rechazada" => "danger",
+        "Observada" or "EnSubsanacion" => "warning",
+        _ => "info"
+    };
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <h1 class="h3 mb-1">Estado del trámite</h1>
+        <p class="text-muted mb-4">Información de su solicitud.</p>
+
+        @if (TempData["Mensaje"] is string mensaje)
+        {
+            <div class="alert alert-success">@mensaje</div>
+        }
+        @if (TempData["Error"] is string terror)
+        {
+            <div class="alert alert-danger">@terror</div>
+        }
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Número de seguimiento</dt>
+                    <dd class="col-sm-7 font-monospace fw-bold">@Model.NumeroSeguimiento</dd>
+
+                    <dt class="col-sm-5">Tipo de trámite</dt>
+                    <dd class="col-sm-7">@Model.TipoTramite</dd>
+
+                    <dt class="col-sm-5">Estado</dt>
+                    <dd class="col-sm-7">
+                        <span class="badge bg-@estadoClass">@Model.Estado</span>
+                    </dd>
+
+                    <dt class="col-sm-5">Presentado el</dt>
+                    <dd class="col-sm-7">@Model.FechaPresentacion.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+
+                    @if (Model.FechaResolucion.HasValue)
+                    {
+                        <dt class="col-sm-5">Resuelto el</dt>
+                        <dd class="col-sm-7">@Model.FechaResolucion.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.MotivoObservacion))
+                    {
+                        <dt class="col-sm-5">Observación</dt>
+                        <dd class="col-sm-7 text-warning-emphasis">@Model.MotivoObservacion</dd>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.MotivoRechazo))
+                    {
+                        <dt class="col-sm-5">Motivo de rechazo</dt>
+                        <dd class="col-sm-7 text-danger">@Model.MotivoRechazo</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+
+        @if (Model.Estado == "Observada")
+        {
+            <div class="alert alert-warning mt-3">
+                <strong>Atención:</strong> su solicitud fue observada.
+                Ingrese con su DNI y consulte
+                <a asp-action="MisSolicitudes" asp-controller="Inscripcion"><strong>Mis solicitudes</strong></a>
+                para subsanarla.
+            </div>
+        }
+
+        <div class="mt-4 text-center">
+            <a asp-action="Index" asp-controller="Inscripcion" class="btn btn-outline-primary">
+                Volver al inicio
+            </a>
+        </div>
+    </div>
+</div>

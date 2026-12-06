@@ -1,0 +1,9 @@
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Proyecto -> C:\Programa Social\Proyecto\bin\Debug\net10.0\Proyecto.dll
+  Proyecto.Tests -> C:\Programa Social\Proyecto.Tests\bin\Debug\net10.0\Proyecto.Tests.dll
+Serie de pruebas para C:\Programa Social\Proyecto.Tests\bin\Debug\net10.0\Proyecto.Tests.dll (.NETCoreApp,Version=v10.0)
+1 archivos de prueba en total coincidieron con el patrón especificado.
+Archivo de resultados: C:\Programa Social\Proyecto.Tests\TestResults\testresults.trx
+
+Correctas! - Con error:     0, Superado:    75, Omitido:     0, Total:    75, Duración: 1 m 25 s - Proyecto.Tests.dll (net10.0)

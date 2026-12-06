@@ -1,0 +1,102 @@
+@model Proyecto.Modules.InscripcionDigital.Models.MisSolicitudesViewModel
+@{
+    ViewData["Title"] = "Mis solicitudes";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Mis solicitudes</h1>
+    <a asp-action="Menu" class="btn btn-outline-primary btn-sm">← Menú</a>
+</div>
+
+@if (Model.Inscripciones.Count == 0 && Model.Revalidaciones.Count == 0)
+{
+    <div class="alert alert-info">Todavía no presentó solicitudes con este DNI.</div>
+}
+
+<h2 class="h5 mb-3">Inscripciones</h2>
+@if (Model.Inscripciones.Count > 0)
+{
+    <div class="table-responsive mb-4">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr><th>Seguimiento</th><th>Estado</th><th>Presentada</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Inscripciones)
+                {
+                    <tr>
+                        <td class="font-monospace">@s.NumeroSeguimiento</td>
+                        <td><span class="badge bg-@EstadoColor(s.Estado)">@s.Estado</span></td>
+                        <td>@s.FechaPresentacion.ToLocalTime().ToString("dd/MM/yy HH:mm")</td>
+                        <td class="text-end">
+                            <a asp-action="Seguimiento" asp-route-numero="@s.NumeroSeguimiento"
+                               class="btn btn-sm btn-outline-primary">Ver estado</a>
+                            @if (s.EsSubsanable)
+                            {
+                                <a asp-action="SubsanarInscripcion" asp-route-id="@s.Id"
+                                   class="btn btn-sm btn-warning ms-1">Subsanar</a>
+                            }
+                        </td>
+                    </tr>
+                    @if (s.EstaObservada && !string.IsNullOrEmpty(s.MotivoObservacion))
+                    {
+                        <tr class="table-warning">
+                            <td colspan="4" class="small">
+                                <strong>Observación:</strong> @s.MotivoObservacion
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<h2 class="h5 mb-3">Revalidaciones</h2>
+@if (Model.Revalidaciones.Count > 0)
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr><th>Seguimiento</th><th>Estado</th><th>Presentada</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Revalidaciones)
+                {
+                    <tr>
+                        <td class="font-monospace">@s.NumeroSeguimiento</td>
+                        <td><span class="badge bg-@EstadoColor(s.Estado)">@s.Estado</span></td>
+                        <td>@s.FechaPresentacion.ToLocalTime().ToString("dd/MM/yy HH:mm")</td>
+                        <td class="text-end">
+                            <a asp-action="Seguimiento" asp-route-numero="@s.NumeroSeguimiento"
+                               class="btn btn-sm btn-outline-primary">Ver estado</a>
+                            @if (s.EsSubsanable)
+                            {
+                                <a asp-action="SubsanarRevalidacion" asp-route-id="@s.Id"
+                                   class="btn btn-sm btn-warning ms-1">Subsanar</a>
+                            }
+                        </td>
+                    </tr>
+                    @if (s.EstaObservada && !string.IsNullOrEmpty(s.MotivoObservacion))
+                    {
+                        <tr class="table-warning">
+                            <td colspan="4" class="small">
+                                <strong>Observación:</strong> @s.MotivoObservacion
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@functions {
+    static string EstadoColor(string estado) => estado switch {
+        "Aprobada"  => "success",
+        "Rechazada" => "danger",
+        "Observada" or "EnSubsanacion" => "warning text-dark",
+        "Subsanada" => "info text-dark",
+        _           => "secondary"
+    };
+}

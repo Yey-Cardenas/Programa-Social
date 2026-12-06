@@ -501,6 +501,411 @@ namespace Proyecto.Data.Migrations
                     b.ToTable("AlertasDuplicados");
                 });
 
+            modelBuilder.Entity("Proyecto.Modules.InscripcionDigital.Entities.BitacoraInscripcionDigital", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Actor")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int?>("EstadoAnterior")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EstadoNuevo")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("FechaUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("IpOrigen")
+                        .HasMaxLength(45)
+                        .HasColumnType("nvarchar(45)");
+
+                    b.Property<string>("Notas")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("SolicitudId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TipoActor")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TipoSolicitud")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TipoSolicitud", "SolicitudId", "FechaUtc");
+
+                    b.ToTable("BitacoraInscripcion");
+                });
+
+            modelBuilder.Entity("Proyecto.Modules.InscripcionDigital.Entities.DocumentoAdjunto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CargadoUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int?>("DocumentoReemplazadoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
+
+                    b.Property<string>("IpCarga")
+                        .HasMaxLength(45)
+                        .HasColumnType("nvarchar(45)");
+
+                    b.Property<string>("NombreEnDisco")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<string>("NombreOriginal")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("RutaRelativa")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("SolicitudInscripcionId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SolicitudRevalidacionId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("TamanioBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TipoContenido")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("TipoDocumento")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentoReemplazadoId");
+
+                    b.HasIndex("SolicitudInscripcionId")
+                        .HasFilter("[SolicitudInscripcionId] IS NOT NULL");
+
+                    b.HasIndex("SolicitudRevalidacionId")
+                        .HasFilter("[SolicitudRevalidacionId] IS NOT NULL");
+
+                    b.ToTable("DocumentosAdjuntos", t =>
+                        {
+                            t.HasCheckConstraint("CK_DocumentoAdjunto_UnaFK", "([SolicitudInscripcionId] IS NOT NULL AND [SolicitudRevalidacionId] IS NULL) OR ([SolicitudInscripcionId] IS NULL AND [SolicitudRevalidacionId] IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Proyecto.Modules.InscripcionDigital.Entities.NotificacionCiudadano", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Dni")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<DateTimeOffset>("FechaCreacionUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("FechaLecturaUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("Leida")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Mensaje")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("NumeroSeguimiento")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int?>("SolicitudTipo")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Dni", "Leida", "FechaCreacionUtc");
+
+                    b.HasIndex("Dni", "Tipo", "NumeroSeguimiento")
+                        .IsUnique()
+                        .HasFilter("[NumeroSeguimiento] IS NOT NULL");
+
+                    b.ToTable("NotificacionesCiudadano");
+                });
+
+            modelBuilder.Entity("Proyecto.Modules.InscripcionDigital.Entities.SesionCiudadana", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreadaUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Dni")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<int>("IntentosFallidos")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Invalidada")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("IpOrigen")
+                        .HasMaxLength(45)
+                        .HasColumnType("nvarchar(45)");
+
+                    b.Property<DateTimeOffset>("OtpExpiracion")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("OtpHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<Guid>("Token")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("UltimaActividadUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("UserAgent")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("Verificada")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OtpExpiracion");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.ToTable("SesionesCiudadanas");
+                });
+
+            modelBuilder.Entity("Proyecto.Modules.InscripcionDigital.Entities.SolicitudInscripcion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Apellidos")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int?>("BeneficiarioAprobadoId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ComiteId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Direccion")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Dni")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FechaNacimiento")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset>("FechaPresentacion")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("FechaResolucion")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("FechaUltimaActividad")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("MotivoObservacion")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("MotivoRechazo")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Nombres")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("NumeroSeguimiento")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool>("OtpVerificado")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("ProgramaId")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("SesionCiudadanaToken")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Telefono")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("UsuarioRevisionId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BeneficiarioAprobadoId");
+
+                    b.HasIndex("ComiteId");
+
+                    b.HasIndex("Dni")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_SolicitudInscripcion_DniActiva")
+                        .HasFilter("[Estado] IN (0, 1, 4)");
+
+                    b.HasIndex("NumeroSeguimiento")
+                        .IsUnique();
+
+                    b.HasIndex("ProgramaId");
+
+                    b.HasIndex("UsuarioRevisionId");
+
+                    b.HasIndex("Estado", "FechaPresentacion");
+
+                    b.ToTable("SolicitudesInscripcion");
+                });
+
+            modelBuilder.Entity("Proyecto.Modules.InscripcionDigital.Entities.SolicitudRevalidacion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BeneficiarioId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DatosActualizados")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("Dni")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("FechaPresentacion")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("FechaResolucion")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("FechaUltimaActividad")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("MotivoObservacion")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("MotivoRechazo")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("NumeroSeguimiento")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool>("OtpVerificado")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid?>("SesionCiudadanaToken")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Telefono")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("UsuarioRevisionId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BeneficiarioId")
+                        .IsUnique()
+                        .HasDatabaseName("UIX_SolicitudRevalidacion_BeneficiarioActivo")
+                        .HasFilter("[Estado] IN (0, 1, 4)");
+
+                    b.HasIndex("NumeroSeguimiento")
+                        .IsUnique();
+
+                    b.HasIndex("UsuarioRevisionId");
+
+                    b.HasIndex("Estado", "FechaPresentacion");
+
+                    b.ToTable("SolicitudesRevalidacion");
+                });
+
             modelBuilder.Entity("Proyecto.Modules.Notificaciones.Entities.Notificacion", b =>
                 {
                     b.Property<int>("Id")
@@ -818,6 +1223,79 @@ namespace Proyecto.Data.Migrations
                     b.Navigation("ComiteSolicitado");
                 });
 
+            modelBuilder.Entity("Proyecto.Modules.InscripcionDigital.Entities.DocumentoAdjunto", b =>
+                {
+                    b.HasOne("Proyecto.Modules.InscripcionDigital.Entities.DocumentoAdjunto", "DocumentoReemplazado")
+                        .WithMany()
+                        .HasForeignKey("DocumentoReemplazadoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Proyecto.Modules.InscripcionDigital.Entities.SolicitudInscripcion", "SolicitudInscripcion")
+                        .WithMany("Documentos")
+                        .HasForeignKey("SolicitudInscripcionId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("Proyecto.Modules.InscripcionDigital.Entities.SolicitudRevalidacion", "SolicitudRevalidacion")
+                        .WithMany("Documentos")
+                        .HasForeignKey("SolicitudRevalidacionId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("DocumentoReemplazado");
+
+                    b.Navigation("SolicitudInscripcion");
+
+                    b.Navigation("SolicitudRevalidacion");
+                });
+
+            modelBuilder.Entity("Proyecto.Modules.InscripcionDigital.Entities.SolicitudInscripcion", b =>
+                {
+                    b.HasOne("Proyecto.Modules.Beneficiarios.Entities.Beneficiario", "BeneficiarioAprobado")
+                        .WithMany()
+                        .HasForeignKey("BeneficiarioAprobadoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Proyecto.Modules.Beneficiarios.Entities.Comite", "Comite")
+                        .WithMany()
+                        .HasForeignKey("ComiteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Proyecto.Modules.Beneficiarios.Entities.Programa", "Programa")
+                        .WithMany()
+                        .HasForeignKey("ProgramaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Proyecto.Modules.Autenticacion.Entities.ApplicationUser", "UsuarioRevision")
+                        .WithMany()
+                        .HasForeignKey("UsuarioRevisionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("BeneficiarioAprobado");
+
+                    b.Navigation("Comite");
+
+                    b.Navigation("Programa");
+
+                    b.Navigation("UsuarioRevision");
+                });
+
+            modelBuilder.Entity("Proyecto.Modules.InscripcionDigital.Entities.SolicitudRevalidacion", b =>
+                {
+                    b.HasOne("Proyecto.Modules.Beneficiarios.Entities.Beneficiario", "Beneficiario")
+                        .WithMany()
+                        .HasForeignKey("BeneficiarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Proyecto.Modules.Autenticacion.Entities.ApplicationUser", "UsuarioRevision")
+                        .WithMany()
+                        .HasForeignKey("UsuarioRevisionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Beneficiario");
+
+                    b.Navigation("UsuarioRevision");
+                });
+
             modelBuilder.Entity("Proyecto.Modules.Notificaciones.Entities.Notificacion", b =>
                 {
                     b.HasOne("Proyecto.Modules.Beneficiarios.Entities.Beneficiario", "Beneficiario")
@@ -874,6 +1352,16 @@ namespace Proyecto.Data.Migrations
                     b.Navigation("Beneficiarios");
 
                     b.Navigation("Dirigentes");
+                });
+
+            modelBuilder.Entity("Proyecto.Modules.InscripcionDigital.Entities.SolicitudInscripcion", b =>
+                {
+                    b.Navigation("Documentos");
+                });
+
+            modelBuilder.Entity("Proyecto.Modules.InscripcionDigital.Entities.SolicitudRevalidacion", b =>
+                {
+                    b.Navigation("Documentos");
                 });
 
             modelBuilder.Entity("Proyecto.Modules.Staging.Entities.LoteImportacion", b =>

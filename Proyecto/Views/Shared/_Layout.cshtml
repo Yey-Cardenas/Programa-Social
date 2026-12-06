@@ -6,6 +6,7 @@
     var controladorActual = ViewContext.RouteData.Values["controller"]?.ToString();
     var accionActual = ViewContext.RouteData.Values["action"]?.ToString();
     var esInicio = controladorActual == "Home" && accionActual == "Index";
+    // Login administrativo: tarjeta sola centrada sin page-card
     var esLogin = controladorActual == "Account" && accionActual == "Login";
     var autenticado = User.Identity?.IsAuthenticated == true;
     var esSubgerencia = User.IsInRole(IdentityRoles.PersonalSubGerencia);
@@ -34,6 +35,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
+    <div class="site-navigation">
     <header class="site-header">
     <nav class="navbar navbar-expand-md navbar-dark">
             <div class="container navbar-shell">
@@ -122,6 +124,14 @@
                                    asp-controller="Account" asp-action="Login">Iniciar sesión</a>
                             </li>
                         }
+                        @if (!autenticado || controladorActual == "Inscripcion")
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link header-link @(controladorActual == "Inscripcion" ? "active" : "")"
+                                   aria-current="@(controladorActual == "Inscripcion" ? "page" : null)"
+                                   asp-controller="Inscripcion" asp-action="Index">Portal ciudadano</a>
+                            </li>
+                        }
                     </ul>
                     @if (autenticado)
                     {
@@ -175,6 +185,9 @@
                 <a class="pestana @(controladorActual == "Reportes" ? "active" : "")"
                    aria-current="@(controladorActual == "Reportes" ? "page" : null)"
                    asp-controller="Reportes" asp-action="Cobertura">Cobertura</a>
+                <a class="pestana @(controladorActual == "Solicitudes" ? "active" : "")"
+                   aria-current="@(controladorActual == "Solicitudes" ? "page" : null)"
+                   asp-controller="Solicitudes" asp-action="Index">Solicitudes</a>
                 @if (esSubgerencia)
                 {
                     <a class="pestana @(controladorActual == "Importar" ? "active" : "")"
@@ -190,16 +203,21 @@
             </div>
         </nav>
     }
+    </div>
     <div class="container global-notice-wrap">
         <div class="notice notice-error" id="offline-global-error" role="alert" aria-live="assertive" hidden></div>
     </div>
+    @{
+        // Páginas del portal ciudadano que manejan su propio layout
+        var esPortalCiudadano = controladorActual == "Inscripcion";
+    }
     @if (esInicio)
     {
         <main class="home-page">
             @RenderBody()
         </main>
     }
-    else if (esLogin)
+    else if (esLogin || esPortalCiudadano)
     {
         <main class="login-page">
             @RenderBody()
@@ -213,9 +231,6 @@
             </div>
         </main>
     }
-    <footer class="site-footer">
-        <div class="container">Municipalidad Provincial de Huamanga · @DateTime.Now.Year</div>
-    </footer>
     @if (autenticado
         && (esSubgerencia || esDirigente)
         && !esFormularioBeneficiario)
@@ -227,6 +242,18 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    @{
+        // Chatbot: exclusivo del portal ciudadano con sesión activa.
+        // Se muestra en las páginas del portal (excepto el formulario inicial de DNI
+        // y la verificación OTP) únicamente cuando existe la cookie de sesión ciudadana.
+        var tieneCookieCiudadano = Context.Request.Cookies.ContainsKey("sesion_ciudadana");
+        var esPaginaPortal = controladorActual == "Inscripcion"
+            && accionActual is not ("Index" or "VerificarOtp");
+    }
+    @if (esPaginaPortal && tieneCookieCiudadano)
+    {
+        <script src="~/js/chatbot.js" asp-append-version="true"></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -1,0 +1,59 @@
+@model Proyecto.Modules.InscripcionDigital.Models.RevalidacionDigitalViewModel
+@{
+    ViewData["Title"] = "Solicitud de revalidación";
+}
+
+<h1 class="h3 mb-1">Solicitud de revalidación</h1>
+<p class="text-muted mb-4">Confirme y actualice sus datos para renovar su inscripción.</p>
+
+<div class="alert alert-info mb-4">
+    <strong>Beneficiario encontrado:</strong> @Model.NombresBeneficiario
+    &mdash; Comité: @Model.ComiteNombre
+</div>
+
+@if (TempData["AdvertenciaArchivo"] is string adv)
+{
+    <div class="alert alert-warning">@adv</div>
+}
+
+<form asp-action="Revalidacion" asp-controller="Inscripcion" method="post"
+      enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="BeneficiarioId" />
+    <input type="hidden" asp-for="Dni" />
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-semibold">Datos de contacto</div>
+        <div class="card-body">
+            <div class="col-md-4">
+                <label asp-for="Telefono" class="form-label">Teléfono actualizado</label>
+                <input asp-for="Telefono" class="form-control" inputmode="tel" />
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-semibold">Cambios propuestos (opcional)</div>
+        <div class="card-body">
+            <p class="text-muted small">Si algún dato cambió, descríbalo brevemente. El personal municipal lo evaluará.</p>
+            <textarea asp-for="DatosActualizados" class="form-control" rows="3"
+                      placeholder="Ej: cambié de dirección a..."></textarea>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-semibold">Documentos adjuntos</div>
+        <div class="card-body">
+            <p class="text-muted small">Adjunte su DNI actualizado u otros documentos en PDF, JPEG o PNG.</p>
+            <input type="file" name="archivos" class="form-control"
+                   multiple accept=".pdf,.jpg,.jpeg,.png" />
+        </div>
+    </div>
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-success">Presentar solicitud</button>
+        <a asp-action="Menu" asp-controller="Inscripcion" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form>

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
@@ -26,8 +27,22 @@ using Proyecto.Shared;
 using Proyecto.Modules.Beneficiarios.Data;
 using Proyecto.Modules.Beneficiarios.Swagger;
 using Proyecto.Modules.Autenticacion.Filters;
+using Proyecto.Modules.InscripcionDigital.Interfaces;
+using Proyecto.Modules.InscripcionDigital.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Validar el secreto OTP antes de iniciar en producción.
+if (!builder.Environment.IsDevelopment())
+{
+    var otpSecret = builder.Configuration["Otp:ClaveSecreta"];
+    if (string.IsNullOrWhiteSpace(otpSecret) ||
+        System.Text.Encoding.UTF8.GetByteCount(otpSecret) < 32)
+    {
+        throw new InvalidOperationException(
+            "Producción requiere Otp:ClaveSecreta configurada con al menos 32 bytes.");
+    }
+}
 
 // Add services to the container.
 builder.Services.AddScoped<AccountStateFilter>();
@@ -94,13 +109,42 @@ builder.Services.AddScoped<INotificador, NotificadorSimulado>();
 builder.Services.AddScoped<INotificacionesService, NotificacionesService>();
 builder.Services.AddHostedService<RevalidacionBackgroundService>();
 builder.Services.AddScoped<IStagingService, StagingService>();
+builder.Services.AddScoped<ISesionCiudadanaService, SesionCiudadanaService>();
+builder.Services.AddScoped<SesionCiudadanaService>(); // concrete for CrearSesionConCodigoAsync
+
+// OTP sender: Telesign en producción, simulado en desarrollo
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddSingleton<IOtpSender, OtpSenderSimulado>();
+}
+else
+{
+    builder.Services.AddHttpClient<IOtpSender, TelesignSmsSender>(client =>
+    {
+        client.Timeout = TimeSpan.FromSeconds(15);
+    });
+}
+builder.Services.AddScoped<ISolicitudInscripcionService, SolicitudInscripcionService>();
+builder.Services.AddScoped<ISolicitudRevalidacionService, SolicitudRevalidacionService>();
+builder.Services.AddScoped<IDocumentoService, DocumentoService>();
+builder.Services.AddScoped<
+    Proyecto.Modules.InscripcionDigital.Interfaces.INotificacionCiudadanoService,
+    Proyecto.Modules.InscripcionDigital.Services.NotificacionCiudadanoService>();
 
 var app = builder.Build();
+
+// Necesario para que HTTPS y cookies funcionen correctamente detrás del
+// load balancer de Azure App Service (el SSL termina antes de llegar al contenedor).
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+});
 
 await RoleSeeder.EnsureRolesAsync(app.Services);
 if (app.Environment.IsDevelopment())
 {
     await DevelopmentDataSeeder.SeedAsync(app.Services);
+    await Proyecto.Modules.InscripcionDigital.Data.DemoSeeder.SeedAsync(app.Services);
 }
 
 // Configure the HTTP request pipeline.

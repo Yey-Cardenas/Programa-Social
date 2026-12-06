@@ -1,0 +1,166 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using System.IO.Compression;
+using Proyecto.Data.Interfaces;
+using Proyecto.Modules.Autenticacion;
+using Proyecto.Modules.Autenticacion.Entities;
+using Proyecto.Modules.Autenticacion.Services;
+using Proyecto.Modules.Beneficiarios.Interfaces;
+using Proyecto.Modules.Beneficiarios.Services;
+using Proyecto.Modules.Duplicados.Interfaces;
+using Proyecto.Modules.Duplicados.Services;
+using Proyecto.Modules.Notificaciones.Interfaces;
+using Proyecto.Modules.Notificaciones.Services;
+using Proyecto.Modules.Revalidacion.Interfaces;
+using Proyecto.Modules.Revalidacion.Services;
+using Proyecto.Modules.Reportes.Interfaces;
+using Proyecto.Modules.Reportes.Services;
+using Proyecto.Modules.Staging.Interfaces;
+using Proyecto.Modules.Staging.Services;
+using Proyecto.Data;
+using Proyecto.Shared.Auditoria;
+using Proyecto.Shared;
+using Proyecto.Modules.Beneficiarios.Data;
+using Proyecto.Modules.Beneficiarios.Swagger;
+using Proyecto.Modules.Autenticacion.Filters;
+using Proyecto.Modules.InscripcionDigital.Interfaces;
+using Proyecto.Modules.InscripcionDigital.Services;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+builder.Services.AddScoped<AccountStateFilter>();
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.AddService<AccountStateFilter>());
+builder.Services.AddMemoryCache();
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.MimeTypes =
+    [
+        "application/json",
+        "application/problem+json",
+        "text/json"
+    ];
+    options.Providers.Add<BrotliCompressionProvider>();
+    options.Providers.Add<GzipCompressionProvider>();
+});
+builder.Services.Configure<BrotliCompressionProviderOptions>(options =>
+    options.Level = CompressionLevel.Fastest);
+builder.Services.Configure<GzipCompressionProviderOptions>(options =>
+    options.Level = CompressionLevel.Fastest);
+
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
+
+builder.Services.AddDbContextPool<AppDbContext>(
+    options => options.UseSqlServer(connectionString),
+    poolSize: 200);
+builder.Services
+    .AddIdentity<ApplicationUser, IdentityRole>(options =>
+        options.User.RequireUniqueEmail = true)
+    .AddEntityFrameworkStores<AppDbContext>()
+    .AddDefaultTokenProviders();
+builder.Services.AddScoped<
+    IUserClaimsPrincipalFactory<ApplicationUser>,
+    ApplicationUserClaimsPrincipalFactory>();
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+});
+builder.Services.AddAuthorization(options =>
+    options.AddPolicy("ComiteAccess", policy =>
+        policy.RequireAuthenticatedUser()
+            .AddRequirements(new ComiteAccessRequirement())));
+builder.Services.AddScoped<IAuthorizationHandler, ComiteAccessHandler>();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.OperationFilter<BeneficiariosApiOperationFilter>();
+});
+builder.Services.AddSingleton<ReportCacheVersion>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<DirigenteAccountService>();
+builder.Services.AddScoped<IAuditoriaService, AuditoriaService>();
+builder.Services.AddScoped<IBeneficiarioService, BeneficiarioService>();
+builder.Services.AddScoped<IDuplicateDetectionService, DuplicateDetectionService>();
+builder.Services.AddScoped<IAlertasDuplicadosService, AlertasDuplicadosService>();
+builder.Services.AddScoped<IRevalidacionService, RevalidacionService>();
+builder.Services.AddScoped<IReportesService, ReportesService>();
+builder.Services.AddScoped<INotificacionService, NotificacionService>();
+builder.Services.AddScoped<INotificador, NotificadorSimulado>();
+builder.Services.AddScoped<INotificacionesService, NotificacionesService>();
+builder.Services.AddHostedService<RevalidacionBackgroundService>();
+builder.Services.AddScoped<IStagingService, StagingService>();
+builder.Services.AddScoped<ISesionCiudadanaService, SesionCiudadanaService>();
+builder.Services.AddScoped<SesionCiudadanaService>(); // concrete for CrearSesionConCodigoAsync
+
+// OTP sender: Telesign en producción, simulado en desarrollo
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddSingleton<IOtpSender, OtpSenderSimulado>();
+}
+else
+{
+    builder.Services.AddHttpClient<IOtpSender, TelesignSmsSender>(client =>
+    {
+        client.Timeout = TimeSpan.FromSeconds(15);
+    });
+}
+builder.Services.AddScoped<ISolicitudInscripcionService, SolicitudInscripcionService>();
+builder.Services.AddScoped<ISolicitudRevalidacionService, SolicitudRevalidacionService>();
+builder.Services.AddScoped<IDocumentoService, DocumentoService>();
+builder.Services.AddScoped<
+    Proyecto.Modules.InscripcionDigital.Interfaces.INotificacionCiudadanoService,
+    Proyecto.Modules.InscripcionDigital.Services.NotificacionCiudadanoService>();
+
+var app = builder.Build();
+
+// Necesario para que HTTPS y cookies funcionen correctamente detrás del
+// load balancer de Azure App Service (el SSL termina antes de llegar al contenedor).
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+});
+
+await RoleSeeder.EnsureRolesAsync(app.Services);
+if (app.Environment.IsDevelopment())
+{
+    await DevelopmentDataSeeder.SeedAsync(app.Services);
+    await Proyecto.Modules.InscripcionDigital.Data.DemoSeeder.SeedAsync(app.Services);
+}
+
+// Configure the HTTP request pipeline.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+}
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+app.UseStaticFiles(new StaticFileOptions
+{
+    ContentTypeProvider = PwaStaticFiles.CreateContentTypeProvider()
+});
+app.UseResponseCompression();
+app.UseRouting();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapStaticAssets();
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}")
+    .WithStaticAssets();
+
+
+app.Run();

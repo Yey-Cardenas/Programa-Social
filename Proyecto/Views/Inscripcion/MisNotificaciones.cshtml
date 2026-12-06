@@ -1,0 +1,127 @@
+@model IReadOnlyList<Proyecto.Modules.InscripcionDigital.Entities.NotificacionCiudadano>
+@{
+    ViewData["Title"] = "Mis notificaciones";
+    var noLeidas = (int)(ViewBag.NotificacionesNoLeidas ?? 0);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-0">Mis notificaciones</h1>
+        @if (noLeidas > 0)
+        {
+            <span class="badge bg-danger">@noLeidas sin leer</span>
+        }
+    </div>
+    <div class="d-flex gap-2">
+        @if (noLeidas > 0)
+        {
+            <form method="post" id="form-leer-todas">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-sm btn-outline-primary"
+                        onclick="leerTodas(event)">
+                    Marcar todas como leídas
+                </button>
+            </form>
+        }
+        <a asp-action="Menu" class="btn btn-sm btn-outline-secondary">← Volver</a>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No tienes notificaciones todavía. Cuando haya novedades sobre tus trámites, aparecerán aquí.</div>
+}
+else
+{
+    <div class="list-group" id="notif-lista">
+        @foreach (var n in Model)
+        {
+            var badgeClass = n.Tipo switch {
+                Proyecto.Modules.InscripcionDigital.Entities.TipoNotificacionCiudadano.SolicitudAprobada => "success",
+                Proyecto.Modules.InscripcionDigital.Entities.TipoNotificacionCiudadano.RevalidacionAprobada => "success",
+                Proyecto.Modules.InscripcionDigital.Entities.TipoNotificacionCiudadano.SolicitudRechazada => "danger",
+                Proyecto.Modules.InscripcionDigital.Entities.TipoNotificacionCiudadano.SolicitudObservada => "warning",
+                _ => "primary"
+            };
+            <div class="list-group-item @(n.Leida ? "text-muted" : "fw-semibold")"
+                 id="notif-@n.Id" style="cursor:pointer"
+                 onclick="marcarLeida(@n.Id)">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="d-flex gap-2 align-items-start flex-grow-1">
+                        @if (!n.Leida)
+                        {
+                            <span class="d-inline-block rounded-circle bg-primary flex-shrink-0"
+                                  style="width:8px;height:8px;margin-top:6px"></span>
+                        }
+                        else
+                        {
+                            <span class="d-inline-block flex-shrink-0" style="width:8px;"></span>
+                        }
+                        <div>
+                            <span class="badge bg-@badgeClass me-1 mb-1">@n.Tipo</span>
+                            <div>@n.Titulo</div>
+                            <p class="mb-1 small @(n.Leida ? "" : "text-body")">@n.Mensaje</p>
+                            <small class="text-muted">@n.FechaCreacionUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(n.NumeroSeguimiento))
+                    {
+                        <a asp-action="Seguimiento" asp-route-numero="@n.NumeroSeguimiento"
+                           class="btn btn-xs btn-outline-secondary ms-2 flex-shrink-0 align-self-center"
+                           onclick="event.stopPropagation()">Ver trámite</a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@section Scripts {
+<script>
+const tokenMeta = document.querySelector('meta[name="RequestVerificationToken"]');
+const afToken = tokenMeta?.content
+    ?? document.querySelector('input[name="__RequestVerificationToken"]')?.value ?? '';
+
+async function marcarLeida(id) {
+    const el = document.getElementById('notif-' + id);
+    if (!el || el.classList.contains('text-muted')) return;
+    try {
+        const r = await fetch('/api/portal/notificaciones/' + id + '/leer', {
+            method: 'POST',
+            headers: { 'RequestVerificationToken': afToken }
+        });
+        if (r.ok) {
+            el.classList.remove('fw-semibold');
+            el.classList.add('text-muted');
+            const punto = el.querySelector('.rounded-circle.bg-primary');
+            if (punto) {
+                punto.classList.remove('bg-primary', 'rounded-circle');
+                punto.style.width = '8px';
+            }
+            actualizarConteo();
+        }
+    } catch {}
+}
+
+async function leerTodas(e) {
+    e.preventDefault();
+    try {
+        const r = await fetch('/api/portal/notificaciones/leer-todas', {
+            method: 'POST',
+            headers: { 'RequestVerificationToken': afToken }
+        });
+        if (r.ok) location.reload();
+    } catch {}
+}
+
+async function actualizarConteo() {
+    try {
+        const r = await fetch('/api/portal/notificaciones/conteo');
+        if (!r.ok) return;
+        const d = await r.json();
+        const el = document.getElementById('notif-conteo-badge');
+        if (el) el.textContent = d.conteo > 0 ? d.conteo : '';
+    } catch {}
+}
+</script>
+}

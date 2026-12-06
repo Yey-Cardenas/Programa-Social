@@ -188,18 +188,17 @@ public sealed class RevalidacionService(
         var beneficiarios = await context.Beneficiarios
             .AsNoTracking()
             .Where(item => item.Activo)
-            .Select(item => new { item.Id, item.FechaAltaUtc })
+            .Select(item => new { item.Id, item.Dni, item.FechaAltaUtc })
             .ToListAsync(cancellationToken);
         if (beneficiarios.Count == 0)
         {
             return;
         }
 
-        var ids = beneficiarios.Select(item => item.Id).ToArray();
+        // Consultas globales (JOIN en BD) — evita listas IN de miles de parámetros
         var ultimasFechas = await context.Revalidaciones
             .AsNoTracking()
-            .Where(item => ids.Contains(item.BeneficiarioId)
-                && item.Estado == EstadoRevalidacion.Completa
+            .Where(item => item.Estado == EstadoRevalidacion.Completa
                 && item.FechaResultadoUtc != null)
             .GroupBy(item => item.BeneficiarioId)
             .Select(grupo => new
@@ -209,8 +208,8 @@ public sealed class RevalidacionService(
             })
             .ToDictionaryAsync(item => item.BeneficiarioId, item => item.Fecha, cancellationToken);
         var pendientes = await context.Revalidaciones
-            .Where(item => ids.Contains(item.BeneficiarioId)
-                && item.Estado == EstadoRevalidacion.Pendiente)
+            .AsNoTracking()
+            .Where(item => item.Estado == EstadoRevalidacion.Pendiente)
             .Select(item => item.BeneficiarioId)
             .ToHashSetAsync(cancellationToken);
 
@@ -228,6 +227,18 @@ public sealed class RevalidacionService(
                     FechaProgramadaUtc = vencimiento,
                     Estado = EstadoRevalidacion.Pendiente
                 });
+
+                // Notificación ciudadana: habilita el trámite de revalidación digital
+                var textos = Proyecto.Modules.InscripcionDigital.Services.NotificacionCiudadanoHelper
+                    .Textos(
+                        Proyecto.Modules.InscripcionDigital.Entities.TipoNotificacionCiudadano.RevalidacionPendiente,
+                        Proyecto.Modules.InscripcionDigital.Entities.TipoSolicitudBitacora.Revalidacion);
+                await Proyecto.Modules.InscripcionDigital.Services.NotificacionCiudadanoHelper
+                    .RegistrarAsync(context, beneficiario.Dni,
+                        Proyecto.Modules.InscripcionDigital.Entities.TipoNotificacionCiudadano.RevalidacionPendiente,
+                        textos.Titulo, textos.Mensaje,
+                        Proyecto.Modules.InscripcionDigital.Entities.TipoSolicitudBitacora.Revalidacion,
+                        numeroSeguimiento: null, cancellationToken);
             }
         }
 

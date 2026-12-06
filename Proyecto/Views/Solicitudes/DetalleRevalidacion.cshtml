@@ -1,0 +1,164 @@
+@model Proyecto.Modules.InscripcionDigital.Entities.SolicitudRevalidacion
+@using Proyecto.Modules.InscripcionDigital.Entities
+@{
+    ViewData["Title"] = "Solicitud de revalidación";
+    var bitacora = ViewBag.Bitacora as List<BitacoraInscripcionDigital> ?? [];
+    // puedeActuar: Presentada y Subsanada permiten Aprobar + Observar + Rechazar.
+    // Observada permite solo Rechazar (el ciudadano ya fue notificado; se puede cerrar sin esperar subsanación).
+    bool puedeActuar = Model.Estado is EstadoSolicitud.Presentada or EstadoSolicitud.Subsanada;
+    bool estaObservada = Model.Estado is EstadoSolicitud.Observada;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Revalidación — @Model.NumeroSeguimiento</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">← Volver</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header fw-semibold">Datos del beneficiario</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">DNI</dt><dd class="col-sm-8">@Model.Dni</dd>
+                    <dt class="col-sm-4">Nombre</dt>
+                    <dd class="col-sm-8">@Model.Beneficiario?.Nombres @Model.Beneficiario?.Apellidos</dd>
+                    <dt class="col-sm-4">Comité</dt>
+                    <dd class="col-sm-8">@(Model.Beneficiario?.Comite?.Nombre ?? "—")</dd>
+                    <dt class="col-sm-4">Teléfono nuevo</dt><dd class="col-sm-8">@(Model.Telefono ?? "—")</dd>
+                    <dt class="col-sm-4">OTP verificado</dt><dd class="col-sm-8">@(Model.OtpVerificado ? "Sí" : "No")</dd>
+                    <dt class="col-sm-4">Estado</dt>
+                    <dd class="col-sm-8"><span class="badge bg-secondary">@Model.Estado</span></dd>
+                    @if (!string.IsNullOrEmpty(Model.DatosActualizados))
+                    {
+                        <dt class="col-sm-4">Cambios propuestos</dt>
+                        <dd class="col-sm-8">@Model.DatosActualizados</dd>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.MotivoObservacion))
+                    {
+                        <dt class="col-sm-4">Observación</dt>
+                        <dd class="col-sm-8 text-warning-emphasis">@Model.MotivoObservacion</dd>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.MotivoRechazo))
+                    {
+                        <dt class="col-sm-4">Rechazo</dt>
+                        <dd class="col-sm-8 text-danger">@Model.MotivoRechazo</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+
+        @if (Model.Documentos.Any())
+        {
+            <div class="card shadow-sm mb-4">
+                <div class="card-header fw-semibold">Documentos adjuntos</div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var doc in Model.Documentos)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <span>@doc.NombreOriginal <small class="text-muted">(@doc.TipoDocumento)</small></span>
+                            <div class="d-flex gap-2 align-items-center flex-wrap">
+                                <span class="badge bg-@(doc.Estado == Proyecto.Modules.InscripcionDigital.Entities.EstadoDocumento.Rechazado ? "danger" : doc.Estado == Proyecto.Modules.InscripcionDigital.Entities.EstadoDocumento.Aceptado ? "success" : "secondary")">@doc.Estado</span>
+                                <a asp-controller="Solicitudes" asp-action="DescargarDocumento"
+                                   asp-route-id="@doc.Id" class="btn btn-sm btn-outline-primary">Descargar</a>
+                                @if (doc.Estado == Proyecto.Modules.InscripcionDigital.Entities.EstadoDocumento.Cargado)
+                                {
+                                    <form asp-action="AceptarDocumento" asp-route-id="@doc.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-success">Aceptar</button>
+                                    </form>
+                                    <form asp-action="RechazarDocumento" asp-route-id="@doc.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Rechazar</button>
+                                    </form>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+
+    <div class="col-md-5">
+        @if (puedeActuar)
+        {
+            <div class="card shadow-sm mb-3 border-success">
+                <div class="card-body">
+                    <form asp-action="AprobarRevalidacion" asp-route-id="@Model.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <button class="btn btn-success w-100" type="submit"
+                                onclick="return confirm('¿Aprobar la revalidación de este beneficiario?')">
+                            Aprobar revalidación
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-3 border-warning">
+                <div class="card-header">Observar solicitud</div>
+                <div class="card-body">
+                    <form asp-action="ObservarRevalidacion" asp-route-id="@Model.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-2">
+                            <textarea name="motivo" class="form-control" rows="2"
+                                      placeholder="Motivo..." required maxlength="1000"></textarea>
+                        </div>
+                        <button class="btn btn-warning w-100" type="submit">Observar</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-3 border-danger">
+                <div class="card-header">Rechazar solicitud</div>
+                <div class="card-body">
+                    <form asp-action="RechazarRevalidacion" asp-route-id="@Model.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-2">
+                            <textarea name="motivo" class="form-control" rows="2"
+                                      placeholder="Motivo..." required maxlength="1000"></textarea>
+                        </div>
+                        <button class="btn btn-danger w-100" type="submit">Rechazar</button>
+                    </form>
+                </div>
+            </div>
+        }
+        @if (estaObservada)
+        {
+            <div class="card shadow-sm mb-3 border-danger">
+                <div class="card-header">Rechazar solicitud observada</div>
+                <div class="card-body">
+                    <p class="card-text small text-muted mb-2">
+                        Una solicitud observada puede rechazarse directamente si el beneficiario no puede subsanarla.
+                    </p>
+                    <form asp-action="RechazarRevalidacion" asp-route-id="@Model.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-2">
+                            <textarea name="motivo" class="form-control" rows="2"
+                                      placeholder="Motivo..." required maxlength="1000"></textarea>
+                        </div>
+                        <button class="btn btn-danger w-100" type="submit">Rechazar</button>
+                    </form>
+                </div>
+            </div>
+        }
+
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Historial</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var entrada in bitacora)
+                {
+                    <li class="list-group-item small">
+                        <div><strong>@entrada.EstadoNuevo</strong>
+                            <span class="text-muted">— @entrada.FechaUtc.ToLocalTime().ToString("dd/MM/yy HH:mm")</span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(entrada.Notas))
+                        {
+                            <div class="fst-italic text-secondary">@entrada.Notas</div>
+                        }
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
