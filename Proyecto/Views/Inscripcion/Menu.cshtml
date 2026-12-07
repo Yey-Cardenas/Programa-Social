@@ -16,10 +16,10 @@
     var ultimas = ViewBag.UltimasNotificaciones as IReadOnlyList<NotificacionCiudadano> ?? [];
 }
 
-<div class="portal-layout">
+<div class="portal-layout citizen-dashboard">
 
     <!-- ── Bienvenida ── -->
-    <div class="portal-welcome">
+    <div class="portal-welcome citizen-welcome">
         <div class="d-flex align-items-center gap-3">
             <div class="portal-avatar">
                 <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
@@ -27,10 +27,11 @@
                 </svg>
             </div>
             <div>
-                <h1 class="h4 mb-0 fw-bold">Bienvenido(a)</h1>
-                <small class="text-muted">DNI: @dniFin</small>
+                <h1 class="citizen-welcome__title">Bienvenido(a)</h1>
+                <small class="citizen-welcome__identity">DNI protegido: @dniFin</small>
             </div>
         </div>
+        <p class="citizen-welcome__copy">Revise sus trámites, consulte notificaciones o inicie una gestión disponible.</p>
         @if (tienePendientes)
         {
             <div class="alert alert-warning d-flex align-items-center gap-2 mt-3 mb-0 py-2">
@@ -106,7 +107,7 @@
     </div>
 
     <!-- ── Acciones principales ── -->
-    <h2 class="h6 fw-semibold mt-4 mb-2 text-muted text-uppercase" style="letter-spacing:.05em">Trámites</h2>
+    <h2 class="citizen-section-title">Trámites disponibles</h2>
     <div class="row g-3">
         <div class="col-sm-6">
             @if (puedeNuevaInscripcion)
@@ -197,7 +198,7 @@
     <!-- ── Últimas notificaciones ── -->
     @if (ultimas.Count > 0)
     {
-        <h2 class="h6 fw-semibold mt-4 mb-2 text-muted text-uppercase" style="letter-spacing:.05em">Últimas novedades</h2>
+        <h2 class="citizen-section-title">Últimas novedades</h2>
         <div class="list-group">
             @foreach (var n in ultimas)
             {
@@ -206,12 +207,7 @@
                     <span class="mt-1 @(n.Leida ? "text-muted" : "text-primary")">
                         @if (!n.Leida)
                         {
-                            <span class="d-inline-block rounded-circle bg-primary"
-                                  style="width:8px;height:8px;vertical-align:middle;"></span>
-                        }
-                        else
-                        {
-                            <span class="d-inline-block" style="width:8px;"></span>
+                            <span class="citizen-unread-dot" aria-label="No leída"></span>
                         }
                     </span>
                     <div class="flex-grow-1 overflow-hidden">
@@ -227,7 +223,7 @@
     }
 
     <!-- ── Cierre de sesión ── -->
-    <div class="mt-4 text-center">
+    <div class="citizen-logout">
         <form asp-action="CerrarSesion" method="post">
             @Html.AntiForgeryToken()
             <button type="submit" class="btn btn-sm btn-outline-secondary">

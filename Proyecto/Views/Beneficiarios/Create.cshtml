@@ -101,8 +101,8 @@
                 <div class="form-grid">
                     <div class="form-field">
                         <span class="form-label">Programa</span>
-                        <div class="readonly-field" aria-readonly="true">No asignado al registrar</div>
-                        <small class="field-help">La asignación de programas no forma parte de este formulario.</small>
+                        <div class="readonly-field" aria-readonly="true">@(Model.NombreProgramaPrincipal ?? "No disponible")</div>
+                        <small class="field-help">Programa principal del sistema; la asignación de programas no forma parte de este formulario.</small>
                     </div>
                     <div class="form-field">
                         <span class="form-label">Estado</span>

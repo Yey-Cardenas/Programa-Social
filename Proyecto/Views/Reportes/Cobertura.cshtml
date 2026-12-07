@@ -48,7 +48,7 @@
 <section class="form-card mb-4">
     <h2 class="h4 mb-3">Por comité</h2>
     <div class="table-responsive">
-        <table class="table align-middle">
+        <table class="table align-middle table--coverage">
             <thead>
                 <tr>
                     <th scope="col">Comité</th>
@@ -59,7 +59,7 @@
             <tbody>
                 @if (Model.PorComite.Count == 0)
                 {
-                    <tr><td colspan="3" class="text-muted">No hay comités para mostrar.</td></tr>
+                    <tr><td colspan="3" class="table-empty-state">No hay comités para mostrar.</td></tr>
                 }
                 @foreach (var comite in Model.PorComite)
                 {
@@ -77,7 +77,7 @@
 <section class="form-card">
     <h2 class="h4 mb-3">Por programa</h2>
     <div class="table-responsive">
-        <table class="table align-middle">
+        <table class="table align-middle table--coverage">
             <thead>
                 <tr>
                     <th scope="col">Programa</th>
@@ -88,7 +88,7 @@
             <tbody>
                 @if (Model.PorPrograma.Count == 0)
                 {
-                    <tr><td colspan="3" class="text-muted">No hay programas para mostrar.</td></tr>
+                    <tr><td colspan="3" class="table-empty-state">No hay programas para mostrar.</td></tr>
                 }
                 @foreach (var programa in Model.PorPrograma)
                 {

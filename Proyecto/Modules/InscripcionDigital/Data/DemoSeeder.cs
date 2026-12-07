@@ -13,6 +13,8 @@ namespace Proyecto.Modules.InscripcionDigital.Data;
 /// </summary>
 public static class DemoSeeder
 {
+    public const string EnableDemoDataConfigurationKey = "Seeder:EnableDemoData";
+
     // DNI ficticios para la demostración — serie 90xxxxxx
     public const string DniInscripcionNueva        = "90000001"; // ciudadano sin padrón → puede inscribirse
     public const string DniInscripcionObservada    = "90000002"; // solicitud observada aguardando subsanación

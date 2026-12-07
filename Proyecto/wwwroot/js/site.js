@@ -1,4 +1,118 @@
 (() => {
+    const shell = document.querySelector(".worker-layout--with-sidebar[data-worker-layout]");
+    if (!shell) {
+        return;
+    }
+
+    const sidebar = shell.querySelector("[data-worker-sidebar]");
+    const main = shell.querySelector(".worker-layout-main");
+    const desktopToggle = shell.querySelector("[data-sidebar-collapse]");
+    const mobileClose = shell.querySelector("[data-sidebar-close]");
+    const mobileToggles = [...shell.querySelectorAll("[data-sidebar-mobile-toggle]")];
+    const backdrop = shell.querySelector("[data-sidebar-backdrop]");
+    const mobileViewport = window.matchMedia("(max-width: 767.98px)");
+    let mobileOpen = false;
+
+    if (!sidebar || !main || !backdrop || mobileToggles.length === 0) {
+        return;
+    }
+
+    const updateDesktopToggle = () => {
+        if (!desktopToggle) {
+            return;
+        }
+
+        const expanded = !shell.classList.contains("is-sidebar-collapsed");
+        const label = expanded ? "Contraer menú lateral" : "Expandir menú lateral";
+        desktopToggle.setAttribute("aria-expanded", String(expanded));
+        desktopToggle.setAttribute("aria-label", label);
+        desktopToggle.title = label;
+    };
+
+    const updateMobileState = () => {
+        const isMobile = mobileViewport.matches;
+        const isOpen = isMobile && mobileOpen;
+        shell.classList.toggle("is-mobile-open", isOpen);
+        backdrop.hidden = !isOpen;
+        document.body.classList.toggle("worker-sidebar-open", isOpen);
+        sidebar.setAttribute("aria-hidden", String(isMobile && !isOpen));
+
+        if (isMobile && !isOpen) {
+            sidebar.setAttribute("inert", "");
+        } else {
+            sidebar.removeAttribute("inert");
+        }
+
+        if (isOpen) {
+            main.setAttribute("inert", "");
+        } else {
+            main.removeAttribute("inert");
+        }
+
+        mobileToggles.forEach((toggle) => {
+            toggle.setAttribute("aria-expanded", String(isOpen));
+            const label = isOpen ? "Cerrar menú de módulos" : "Abrir menú de módulos";
+            toggle.setAttribute("aria-label", label);
+            toggle.title = label;
+        });
+        mobileClose?.setAttribute("aria-expanded", String(isOpen));
+        updateDesktopToggle();
+    };
+
+    const setMobileOpen = (open, restoreFocus = false) => {
+        if (!mobileViewport.matches) {
+            return;
+        }
+
+        mobileOpen = open;
+        updateMobileState();
+
+        if (open) {
+            (sidebar.querySelector(".worker-sidebar__link.active")
+                ?? sidebar.querySelector(".worker-sidebar__link"))?.focus();
+        } else if (restoreFocus) {
+            mobileToggles[0]?.focus();
+        }
+    };
+
+    desktopToggle?.addEventListener("click", () => {
+        if (mobileViewport.matches) {
+            return;
+        }
+
+        shell.classList.toggle("is-sidebar-collapsed");
+        updateDesktopToggle();
+    });
+
+    mobileToggles.forEach((toggle) => {
+        toggle.addEventListener("click", () => setMobileOpen(!mobileOpen, mobileOpen));
+    });
+    mobileClose?.addEventListener("click", () => setMobileOpen(false, true));
+    backdrop.addEventListener("click", () => setMobileOpen(false, true));
+    sidebar.querySelectorAll(".worker-sidebar__link").forEach((link) => {
+        link.addEventListener("click", () => setMobileOpen(false));
+    });
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && mobileViewport.matches && mobileOpen) {
+            setMobileOpen(false, true);
+        }
+    });
+
+    const handleViewportChange = () => {
+        if (!mobileViewport.matches) {
+            mobileOpen = false;
+        }
+        updateMobileState();
+    };
+    if (typeof mobileViewport.addEventListener === "function") {
+        mobileViewport.addEventListener("change", handleViewportChange);
+    } else {
+        mobileViewport.addListener(handleViewportChange);
+    }
+    updateMobileState();
+})();
+
+(() => {
     const counters = document.querySelectorAll("[data-count]");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -712,5 +826,195 @@
 
     initialize().catch((error) => {
         console.error("No se pudo inicializar el modo offline.", error);
+    });
+})();
+
+(() => {
+    const hasTouchInput = navigator.maxTouchPoints > 0
+        || (typeof window.matchMedia === "function"
+            && window.matchMedia("(pointer: coarse)").matches);
+
+    const readPosition = (storageKey) => {
+        let serialized;
+        try {
+            serialized = window.localStorage.getItem(storageKey);
+        } catch (error) {
+            console.warn("No se pudo leer la posición de la burbuja.", error);
+            return null;
+        }
+
+        if (!serialized) {
+            return null;
+        }
+
+        let position;
+        try {
+            position = JSON.parse(serialized);
+        } catch (error) {
+            console.warn("La posición guardada de la burbuja no es válida.", error);
+            return null;
+        }
+
+        if (!position
+            || typeof position !== "object"
+            || !Number.isFinite(position.left)
+            || !Number.isFinite(position.top)) {
+            console.warn("La posición guardada de la burbuja no contiene coordenadas válidas.");
+            return null;
+        }
+        return position;
+    };
+
+    const registerMovableBubble = (element, storageKey) => {
+        if (!element || !hasTouchInput || element.dataset.movableReady === "true") {
+            return;
+        }
+
+        const initialRect = element.getBoundingClientRect();
+        const state = {
+            left: initialRect.left,
+            top: initialRect.top,
+            pointerId: null,
+            captureTarget: null,
+            startX: 0,
+            startY: 0,
+            originLeft: 0,
+            originTop: 0,
+            dragging: false,
+            suppressPointerClick: false,
+            clickSuppressionTimer: null
+        };
+        element.dataset.movableReady = "true";
+        element.classList.add("is-movable");
+
+        const focusTarget = element.matches("a, button, [tabindex]")
+            ? element
+            : element.querySelector("a, button, [tabindex]");
+        if (focusTarget && !focusTarget.hasAttribute("aria-description")) {
+            focusTarget.setAttribute(
+                "aria-description",
+                "Arrastre con un dedo para mover este control.");
+        }
+
+        const savePosition = () => {
+            try {
+                window.localStorage.setItem(
+                    storageKey,
+                    JSON.stringify({ left: state.left, top: state.top }));
+            } catch (error) {
+                console.warn("No se pudo guardar la posición de la burbuja.", error);
+            }
+        };
+
+        const applyPosition = (left, top) => {
+            const maxLeft = Math.max(0, window.innerWidth - element.offsetWidth);
+            const maxTop = Math.max(0, window.innerHeight - element.offsetHeight);
+            state.left = Math.min(Math.max(0, left), maxLeft);
+            state.top = Math.min(Math.max(0, top), maxTop);
+            element.style.position = "fixed";
+            element.style.left = `${state.left}px`;
+            element.style.top = `${state.top}px`;
+            element.style.right = "auto";
+            element.style.bottom = "auto";
+            if (element.id === "chatbot-bubble") {
+                element.dataset.labelSide = state.left < 140 ? "left" : "right";
+            }
+        };
+
+        const savedPosition = readPosition(storageKey);
+        applyPosition(
+            savedPosition ? savedPosition.left : initialRect.left,
+            savedPosition ? savedPosition.top : initialRect.top);
+
+        element.addEventListener("pointerdown", (event) => {
+            if (state.pointerId === null) {
+                state.suppressPointerClick = false;
+                window.clearTimeout(state.clickSuppressionTimer);
+            }
+            if (event.pointerType !== "touch"
+                || event.isPrimary === false
+                || event.button !== 0) {
+                return;
+            }
+
+            state.pointerId = event.pointerId;
+            state.startX = event.clientX;
+            state.startY = event.clientY;
+            state.originLeft = state.left;
+            state.originTop = state.top;
+            state.captureTarget = event.target instanceof Element
+                ? event.target
+                : element;
+            state.dragging = false;
+            if (typeof state.captureTarget.setPointerCapture === "function") {
+                state.captureTarget.setPointerCapture(event.pointerId);
+            }
+        });
+
+        element.addEventListener("pointermove", (event) => {
+            if (event.pointerId !== state.pointerId) {
+                return;
+            }
+
+            const deltaX = event.clientX - state.startX;
+            const deltaY = event.clientY - state.startY;
+            if (!state.dragging && Math.hypot(deltaX, deltaY) >= 6) {
+                state.dragging = true;
+                element.classList.add("is-dragging");
+            }
+            if (state.dragging) {
+                event.preventDefault();
+                applyPosition(state.originLeft + deltaX, state.originTop + deltaY);
+            }
+        }, { passive: false });
+
+        const finishPointer = (event, canceled) => {
+            if (event.pointerId !== state.pointerId) {
+                return;
+            }
+
+            if (state.dragging) {
+                savePosition();
+                element.classList.remove("is-dragging");
+                if (!canceled) {
+                    state.suppressPointerClick = true;
+                    window.clearTimeout(state.clickSuppressionTimer);
+                    state.clickSuppressionTimer = window.setTimeout(() => {
+                        state.suppressPointerClick = false;
+                    }, 400);
+                }
+            }
+            state.pointerId = null;
+            state.captureTarget = null;
+            state.dragging = false;
+        };
+
+        element.addEventListener("pointerup", (event) => finishPointer(event, false));
+        element.addEventListener("pointercancel", (event) => finishPointer(event, true));
+        element.addEventListener("click", (event) => {
+            if (!state.suppressPointerClick || event.detail === 0) {
+                return;
+            }
+            state.suppressPointerClick = false;
+            window.clearTimeout(state.clickSuppressionTimer);
+            event.preventDefault();
+            event.stopPropagation();
+        }, true);
+
+        const clampToViewport = () => {
+            const previousLeft = state.left;
+            const previousTop = state.top;
+            applyPosition(state.left, state.top);
+            if (state.left !== previousLeft || state.top !== previousTop) {
+                savePosition();
+            }
+        };
+        window.addEventListener("resize", clampToViewport, { passive: true });
+        window.addEventListener("orientationchange", clampToViewport, { passive: true });
+    };
+
+    window.registerProgramSocialMovableBubble = registerMovableBubble;
+    document.querySelectorAll(".beneficiary-fab").forEach((bubble) => {
+        registerMovableBubble(bubble, "program-social-beneficiary-fab-position");
     });
 })();

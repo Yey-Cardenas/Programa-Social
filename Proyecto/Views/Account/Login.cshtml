@@ -4,13 +4,13 @@
 }
 
 <div class="login-wrap">
-    <section class="form-card login-card">
+    <section class="form-card login-card worker-login-card">
         <img src="~/img/escudo-huamanga.png"
              alt="Escudo de la Municipalidad Provincial de Huamanga"
              class="login-crest" />
-        <p class="login-system-title">Sistema de Gestión de Programas Sociales</p>
+        <p class="section-eyebrow text-center">Acceso del personal municipal</p>
         <h1>Iniciar sesión</h1>
-        <p class="secondary-copy">Ingresa tus credenciales para continuar.</p>
+        <p class="secondary-copy">Ingrese sus credenciales institucionales para continuar.</p>
         <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
         <form asp-action="Login" method="post">
             <input asp-for="ReturnUrl" type="hidden" />
@@ -24,7 +24,7 @@
                 <input asp-for="Contrasena" class="form-control" autocomplete="current-password" />
                 <span asp-validation-for="Contrasena" class="validation-message"></span>
             </div>
-            <button type="submit" class="btn btn-primary w-100">Ingresar</button>
+            <button type="submit" class="btn btn-action w-100">Ingresar</button>
         </form>
     </section>
 </div>

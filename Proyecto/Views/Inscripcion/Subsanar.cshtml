@@ -5,72 +5,81 @@
         ? "SubsanarInscripcion" : "SubsanarRevalidacion";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-7">
-        <h1 class="h3 mb-1">Subsanar solicitud de @Model.Tipo.ToLower()</h1>
-        <p class="text-muted">N.º seguimiento: <span class="font-monospace">@Model.NumeroSeguimiento</span></p>
-
-        <div class="alert alert-warning">
-            <strong>Motivo de la observación:</strong>
-            @(Model.MotivoObservacion ?? "El personal municipal solicitó subsanar su solicitud.")
+<div class="citizen-page citizen-form-page">
+    <header class="citizen-page-heading">
+        <div>
+            <p class="section-eyebrow">Corrección de trámite</p>
+            <h1>Subsanar solicitud de @Model.Tipo.ToLower()</h1>
+            <p class="citizen-page-intro">N.º de seguimiento: <span class="font-monospace">@Model.NumeroSeguimiento</span></p>
         </div>
+        <span class="badge status-tag status-observado">Requiere corrección</span>
+    </header>
 
-        @if (TempData["AdvertenciaArchivo"] is string adv)
-        {
-            <div class="alert alert-danger">@adv</div>
-        }
-
-        @if (Model.Documentos.Any(d => d.Rechazado))
-        {
-            <div class="card border-danger mb-4 shadow-sm">
-                <div class="card-header text-bg-danger">Documentos rechazados</div>
-                <ul class="list-group list-group-flush">
-                    @foreach (var doc in Model.Documentos.Where(d => d.Rechazado))
-                    {
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span>@doc.NombreOriginal</span>
-                            <span class="badge bg-danger">Rechazado — debe reemplazarlo</span>
-                        </li>
-                    }
-                </ul>
-            </div>
-        }
-
-        @if (Model.Documentos.Any(d => !d.Rechazado))
-        {
-            <div class="card mb-4 shadow-sm">
-                <div class="card-header fw-semibold">Documentos ya aceptados o en revisión</div>
-                <ul class="list-group list-group-flush">
-                    @foreach (var doc in Model.Documentos.Where(d => !d.Rechazado))
-                    {
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            <span>@doc.NombreOriginal</span>
-                            <span class="badge bg-secondary">@doc.Estado</span>
-                        </li>
-                    }
-                </ul>
-            </div>
-        }
-
-        <div class="card shadow-sm mb-4">
-            <div class="card-body">
-                <form asp-action="@action" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
-                    @Html.AntiForgeryToken()
-                    <p class="text-muted small">
-                        Adjunte los documentos corregidos en PDF, JPEG o PNG
-                        (hasta 5 archivos de 5 MB cada uno).
-                    </p>
-                    <input type="file" name="archivos" class="form-control mb-3"
-                           multiple accept=".pdf,.jpg,.jpeg,.png" required />
-                    <button type="submit" class="btn btn-primary w-100">
-                        Completar subsanación
-                    </button>
-                </form>
-            </div>
-        </div>
-
-        <div class="text-center">
-            <a asp-action="MisSolicitudes" class="btn btn-outline-secondary btn-sm">Cancelar</a>
-        </div>
+    <div class="feedback-message feedback-message--warning citizen-observation">
+        <strong>Motivo de la observación</strong>
+        <p class="mb-0 mt-1">@(Model.MotivoObservacion ?? "El personal municipal solicitó subsanar su solicitud.")</p>
     </div>
+
+    @if (TempData["AdvertenciaArchivo"] is string adv)
+    {
+        <div class="alert alert-danger" role="alert">@adv</div>
+    }
+
+    @if (Model.Documentos.Any(d => d.Rechazado))
+    {
+        <section class="card citizen-document-card mb-4">
+            <div class="card-header">
+                <h2 class="h5 mb-0">Documentos que debe corregir</h2>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var doc in Model.Documentos.Where(d => d.Rechazado))
+                {
+                    <li class="list-group-item citizen-document-row">
+                        <span class="citizen-document-name">@doc.NombreOriginal</span>
+                        <span class="badge status-tag status-rechazado">Rechazado — debe reemplazarlo</span>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    @if (Model.Documentos.Any(d => !d.Rechazado))
+    {
+        <section class="card citizen-document-card mb-4">
+            <div class="card-header">
+                <h2 class="h5 mb-0">Documentos aceptados o en revisión</h2>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var doc in Model.Documentos.Where(d => !d.Rechazado))
+                {
+                    <li class="list-group-item citizen-document-row">
+                        <span class="citizen-document-name">@doc.NombreOriginal</span>
+                        <span class="badge status-tag status-pendiente">@doc.Estado</span>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    <section class="card citizen-document-card mb-4">
+        <div class="card-header">
+            <h2 class="h5 mb-0">Adjuntar documentos corregidos</h2>
+        </div>
+        <div class="card-body">
+            <form asp-action="@action" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <p class="text-muted">
+                    Seleccione los documentos corregidos en PDF, JPEG o PNG. Puede adjuntar hasta 5 archivos de 5 MB cada uno.
+                </p>
+                <label for="archivos-corregidos" class="form-label">Documentos corregidos</label>
+                <input id="archivos-corregidos" type="file" name="archivos" class="form-control mb-3"
+                       multiple accept=".pdf,.jpg,.jpeg,.png" required />
+                <button type="submit" class="btn btn-action">
+                    Completar subsanación
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <a asp-action="MisSolicitudes" class="btn btn-outline-secondary">Volver a mis solicitudes</a>
 </div>

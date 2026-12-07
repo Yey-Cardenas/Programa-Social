@@ -2,18 +2,21 @@
     ViewData["Title"] = "Verificar código";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <h1 class="h3 mb-1">Verificar código</h1>
-        <p class="text-muted mb-4">Ingrese el código enviado a su teléfono.</p>
+<div class="citizen-page citizen-access-page">
+    <section class="form-card login-card portal-citizen-card">
+        <p class="section-eyebrow text-center">Acceso seguro · Paso 2 de 2</p>
+        <h1 class="citizen-access-title">Verifique su identidad</h1>
+        <p class="secondary-copy citizen-access-copy">
+            Ingrese el código temporal que recibió en su teléfono para continuar.
+        </p>
 
         @if (TempData["Error"] is string error)
         {
-            <div class="alert alert-danger">@error</div>
+            <div class="alert alert-danger" role="alert">@error</div>
         }
         @if (TempData["OtpInfo"] is string info)
         {
-            <div class="alert alert-info">
+            <div class="alert alert-info" role="status">
                 <strong>Modo desarrollo:</strong> @info
                 @if (TempData["OtpDevMode"] is string codigo)
                 {
@@ -22,24 +25,25 @@
             </div>
         }
 
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <form asp-action="VerificarOtp" asp-controller="Inscripcion" method="post">
-                    @Html.AntiForgeryToken()
-                    <div class="mb-3">
-                        <label for="codigo" class="form-label fw-semibold">Código recibido</label>
-                        <input type="text" id="codigo" name="codigo"
-                               class="form-control form-control-lg text-center font-monospace"
-                               placeholder="123456" maxlength="8"
-                               inputmode="numeric" autocomplete="one-time-code" required />
-                    </div>
-                    <button type="submit" class="btn btn-primary w-100">Verificar</button>
-                </form>
+        <form asp-action="VerificarOtp" asp-controller="Inscripcion" method="post" class="citizen-access-form">
+            @Html.AntiForgeryToken()
+            <div class="mb-3 form-field">
+                <label for="codigo" class="form-label">Código de verificación</label>
+                <input type="text" id="codigo" name="codigo"
+                       class="form-control form-control-lg text-center font-monospace"
+                       placeholder="123456" maxlength="8"
+                       inputmode="numeric" autocomplete="one-time-code" required />
+                <span class="form-text">Use el código temporal recibido en su teléfono.</span>
             </div>
-        </div>
+            <button type="submit" class="btn btn-action w-100">Verificar y continuar</button>
+        </form>
+
+        <p class="citizen-security-note">
+            Por seguridad, el código es personal y solo puede utilizarse para verificar este acceso.
+        </p>
 
         <p class="mt-3 text-center">
             <a asp-action="Index" asp-controller="Inscripcion">Volver a ingresar DNI</a>
         </p>
-    </div>
+    </section>
 </div>

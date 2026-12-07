@@ -144,7 +144,11 @@ await RoleSeeder.EnsureRolesAsync(app.Services);
 if (app.Environment.IsDevelopment())
 {
     await DevelopmentDataSeeder.SeedAsync(app.Services);
-    await Proyecto.Modules.InscripcionDigital.Data.DemoSeeder.SeedAsync(app.Services);
+    if (app.Configuration.GetValue<bool>(
+            Proyecto.Modules.InscripcionDigital.Data.DemoSeeder.EnableDemoDataConfigurationKey))
+    {
+        await Proyecto.Modules.InscripcionDigital.Data.DemoSeeder.SeedAsync(app.Services);
+    }
 }
 
 // Configure the HTTP request pipeline.

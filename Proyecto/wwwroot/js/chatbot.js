@@ -65,6 +65,11 @@
                 <span id="chatbot-badge"></span>
             </button>`;
         document.body.appendChild(bubble);
+        if (typeof window.registerProgramSocialMovableBubble === 'function') {
+            window.registerProgramSocialMovableBubble(
+                bubble,
+                'program-social-chatbot-position');
+        }
 
         // Ventana
         const win = document.createElement('div');

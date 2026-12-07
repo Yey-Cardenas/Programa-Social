@@ -1,0 +1,81 @@
+﻿
+Controllers\BeneficiariosApiController.cs:20:public 
+sealed class BeneficiariosApiController(
+Controllers\BeneficiariosController.cs:15:public sealed 
+class BeneficiariosController(
+Modules\Autenticacion\Models\DirigenteCreateViewModel.cs:
+9:    [StringLength(256)]
+Modules\Autenticacion\Models\DirigenteCreateViewModel.cs:
+14:    [StringLength(256)]
+Modules\Beneficiarios\Entities\Beneficiario.cs:3:public 
+class Beneficiario
+Modules\Beneficiarios\Models\BeneficiarioDto.cs:5:public 
+sealed class BeneficiarioDto
+Modules\Beneficiarios\Models\BeneficiarioDto.cs:9:    
+[Required]
+Modules\Beneficiarios\Models\BeneficiarioDto.cs:13:    
+[Required]
+Modules\Beneficiarios\Models\BeneficiarioDto.cs:14:    
+[MaxLength(150)]
+Modules\Beneficiarios\Models\BeneficiarioDto.cs:17:    
+[Required]
+Modules\Beneficiarios\Models\BeneficiarioDto.cs:18:    
+[MaxLength(150)]
+Modules\Beneficiarios\Models\BeneficiarioDto.cs:21:    
+[MaxLength(500)]
+Modules\Beneficiarios\Models\BeneficiarioDto.cs:33:public
+ sealed class BeneficiarioInactivarDto
+Modules\Beneficiarios\Models\BeneficiarioDto.cs:35:    
+[Required]
+Modules\Beneficiarios\Models\BeneficiarioDto.cs:36:    
+[MaxLength(500)]
+Modules\Beneficiarios\Models\BeneficiariosViewModels.cs:6
+:public sealed class BeneficiariosIndexViewModel
+Modules\Beneficiarios\Models\BeneficiariosViewModels.cs:1
+5:public sealed class BeneficiarioFormViewModel
+Modules\Beneficiarios\Services\BeneficiarioService.cs:14:
+public sealed class BeneficiarioService(
+Modules\Beneficiarios\Swagger\BeneficiariosApiOperationFi
+lter.cs:6:public sealed class 
+BeneficiariosApiOperationFilter : IOperationFilter
+Modules\Comites\Models\ComiteFormViewModel.cs:8:    
+[StringLength(150, ErrorMessage = "El nombre no puede 
+superar 150 caracteres.")]
+Modules\InscripcionDigital\Models\ViewModels.cs:10:    
+[MaxLength(150)]
+Modules\InscripcionDigital\Models\ViewModels.cs:14:    
+[MaxLength(150)]
+Modules\InscripcionDigital\Models\ViewModels.cs:17:    
+[MaxLength(20)]
+Modules\InscripcionDigital\Models\ViewModels.cs:20:    
+[MaxLength(20)]
+Modules\InscripcionDigital\Models\ViewModels.cs:23:    
+[MaxLength(500)]
+Modules\InscripcionDigital\Models\ViewModels.cs:37:    
+[MaxLength(20)]
+Modules\InscripcionDigital\Models\ViewModels.cs:40:    
+[MaxLength(4000)]
+Modules\InscripcionDigital\Models\ViewModels.cs:68:    
+[MaxLength(1000)]
+Views\Beneficiarios\Create.cshtml:19:    <form 
+asp-action="Create" method="post" 
+class="beneficiary-wizard"
+Views\Beneficiarios\Index.cshtml:13:        <a 
+class="btn btn-register d-none d-md-inline-flex" 
+asp-action="Create">+ Nuevo beneficiario</a>
+Views\Comites\Create.cshtml:16:    <form 
+asp-action="Create" method="post" class="row g-3 
+form-grid">
+Views\Comites\Index.cshtml:13:        <a class="btn 
+btn-primary" asp-action="Create">Crear comité</a>
+Views\Dirigentes\Create.cshtml:17:    <form 
+asp-action="Create" method="post" class="row g-3 
+form-grid">
+Views\Dirigentes\Index.cshtml:15:        <a class="btn 
+btn-primary" asp-action="Create">Crear cuenta</a>
+Views\Shared\_Layout.cshtml:221:           
+asp-controller="Beneficiarios" asp-action="Create"
+Views\Shared\_LayoutTrabajadores.cshtml:136:       
+asp-controller="Beneficiarios" asp-action="Create"
+
+

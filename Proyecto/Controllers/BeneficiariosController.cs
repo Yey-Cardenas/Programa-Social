@@ -304,6 +304,11 @@ public sealed class BeneficiariosController(
             .OrderBy(item => item.Nombre)
             .Select(item => new SelectListItem(item.Nombre, item.Id.ToString()))
             .ToListAsync(cancellationToken);
+        modelo.NombreProgramaPrincipal = await context.Programas
+            .AsNoTracking()
+            .OrderBy(item => item.Id)
+            .Select(item => item.Nombre)
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     private static Beneficiario Mapear(BeneficiarioDto dto) =>

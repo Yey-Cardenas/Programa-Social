@@ -2,79 +2,90 @@
 @{
     ViewData["Title"] = "Estado del trámite";
     var estadoClass = Model.Estado switch {
-        "Aprobada"  => "success",
-        "Rechazada" => "danger",
-        "Observada" or "EnSubsanacion" => "warning",
-        _ => "info"
+        "Aprobada" => "status-aprobado",
+        "Rechazada" => "status-rechazado",
+        "Observada" => "status-observado",
+        "EnSubsanacion" => "status-en-subsanacion",
+        "Subsanada" => "status-subsanado",
+        _ => "status-pendiente"
     };
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-7">
-        <h1 class="h3 mb-1">Estado del trámite</h1>
-        <p class="text-muted mb-4">Información de su solicitud.</p>
-
-        @if (TempData["Mensaje"] is string mensaje)
-        {
-            <div class="alert alert-success">@mensaje</div>
-        }
-        @if (TempData["Error"] is string terror)
-        {
-            <div class="alert alert-danger">@terror</div>
-        }
-
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <dl class="row mb-0">
-                    <dt class="col-sm-5">Número de seguimiento</dt>
-                    <dd class="col-sm-7 font-monospace fw-bold">@Model.NumeroSeguimiento</dd>
-
-                    <dt class="col-sm-5">Tipo de trámite</dt>
-                    <dd class="col-sm-7">@Model.TipoTramite</dd>
-
-                    <dt class="col-sm-5">Estado</dt>
-                    <dd class="col-sm-7">
-                        <span class="badge bg-@estadoClass">@Model.Estado</span>
-                    </dd>
-
-                    <dt class="col-sm-5">Presentado el</dt>
-                    <dd class="col-sm-7">@Model.FechaPresentacion.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
-
-                    @if (Model.FechaResolucion.HasValue)
-                    {
-                        <dt class="col-sm-5">Resuelto el</dt>
-                        <dd class="col-sm-7">@Model.FechaResolucion.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
-                    }
-
-                    @if (!string.IsNullOrEmpty(Model.MotivoObservacion))
-                    {
-                        <dt class="col-sm-5">Observación</dt>
-                        <dd class="col-sm-7 text-warning-emphasis">@Model.MotivoObservacion</dd>
-                    }
-
-                    @if (!string.IsNullOrEmpty(Model.MotivoRechazo))
-                    {
-                        <dt class="col-sm-5">Motivo de rechazo</dt>
-                        <dd class="col-sm-7 text-danger">@Model.MotivoRechazo</dd>
-                    }
-                </dl>
-            </div>
+<div class="citizen-page citizen-status-page">
+    <header class="citizen-page-heading">
+        <div>
+            <p class="section-eyebrow">Seguimiento</p>
+            <h1>Estado del trámite</h1>
+            <p class="citizen-page-intro">Consulte la información más reciente de su solicitud.</p>
         </div>
+        <a asp-action="Index" asp-controller="Inscripcion" class="btn btn-outline-secondary">Volver al portal</a>
+    </header>
 
-        @if (Model.Estado == "Observada")
+    @if (TempData["Mensaje"] is string mensaje)
+    {
+        <div class="alert alert-success" role="status">@mensaje</div>
+    }
+    @if (TempData["Error"] is string terror)
+    {
+        <div class="alert alert-danger" role="alert">@terror</div>
+    }
+
+    <section class="card citizen-status-panel" aria-label="Detalle de la solicitud">
+        <div class="citizen-status-panel__top">
+            <div>
+                <span class="citizen-request-card__label">N.º de seguimiento</span>
+                <strong class="font-monospace citizen-request-card__number">@Model.NumeroSeguimiento</strong>
+            </div>
+            <span class="badge status-tag @estadoClass">@EstadoTexto(Model.Estado)</span>
+        </div>
+        <dl class="citizen-status-details">
+            <div>
+                <dt>Tipo de trámite</dt>
+                <dd>@Model.TipoTramite</dd>
+            </div>
+            <div>
+                <dt>Presentado el</dt>
+                <dd>@Model.FechaPresentacion.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+            </div>
+            @if (Model.FechaResolucion.HasValue)
+            {
+                <div>
+                    <dt>Resuelto el</dt>
+                    <dd>@Model.FechaResolucion.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+                </div>
+            }
+        </dl>
+
+        @if (!string.IsNullOrEmpty(Model.MotivoObservacion))
         {
-            <div class="alert alert-warning mt-3">
-                <strong>Atención:</strong> su solicitud fue observada.
-                Ingrese con su DNI y consulte
-                <a asp-action="MisSolicitudes" asp-controller="Inscripcion"><strong>Mis solicitudes</strong></a>
-                para subsanarla.
+            <div class="feedback-message feedback-message--warning citizen-status-message">
+                <strong>Observación</strong>
+                <p class="mb-0 mt-1">@Model.MotivoObservacion</p>
             </div>
         }
 
-        <div class="mt-4 text-center">
-            <a asp-action="Index" asp-controller="Inscripcion" class="btn btn-outline-primary">
-                Volver al inicio
-            </a>
+        @if (!string.IsNullOrEmpty(Model.MotivoRechazo))
+        {
+            <div class="feedback-message feedback-message--error citizen-status-message">
+                <strong>Motivo de rechazo</strong>
+                <p class="mb-0 mt-1">@Model.MotivoRechazo</p>
+            </div>
+        }
+    </section>
+
+    @if (Model.Estado == "Observada")
+    {
+        <div class="alert alert-warning mt-3" role="status">
+            Su solicitud tiene observaciones. Ingrese con su DNI y consulte
+            <a asp-action="MisSolicitudes" asp-controller="Inscripcion" class="alert-link">Mis solicitudes</a>
+            para adjuntar los documentos corregidos.
         </div>
-    </div>
+    }
 </div>
+
+@functions {
+    static string EstadoTexto(string estado) => estado switch {
+        "EnSubsanacion" => "En subsanación",
+        _ => estado
+    };
+}

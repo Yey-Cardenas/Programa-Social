@@ -81,12 +81,18 @@ namespace Proyecto.Controllers
                 ? porComite.Sum(item => item.Total)
                 : await reportesService.ContarBeneficiariosActivosAsync(cancellationToken);
             var totalProgramas = await context.Programas.CountAsync(cancellationToken);
+            var nombreProgramaPrincipal = await context.Programas
+                .AsNoTracking()
+                .OrderBy(programa => programa.Id)
+                .Select(programa => programa.Nombre)
+                .FirstOrDefaultAsync(cancellationToken);
 
             return View(new ResumenBeneficiariosViewModel
             {
                 TotalActivos = totalActivos,
                 PorComite = porComite,
-                TotalProgramas = totalProgramas > 0 ? totalProgramas : null
+                TotalProgramas = totalProgramas > 0 ? totalProgramas : null,
+                NombreProgramaPrincipal = nombreProgramaPrincipal
             });
         }
 

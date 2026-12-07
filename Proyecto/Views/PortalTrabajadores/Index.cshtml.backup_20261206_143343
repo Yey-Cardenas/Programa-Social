@@ -1,0 +1,66 @@
+@{
+    ViewData["Title"] = "Portal de Trabajadores";
+    Layout = "_LayoutTrabajadores";
+}
+
+<section class="pt-hero login-wrap">
+    <div class="pt-hero__card form-card login-card">
+
+        <img src="~/img/escudo-huamanga.png"
+             alt="Escudo de la Municipalidad Provincial de Huamanga"
+             class="login-crest" />
+
+        <p class="login-system-title">Sistema de Gestión de Programas Sociales</p>
+        <h1>Portal de Trabajadores</h1>
+
+        <p class="secondary-copy">
+            Acceso exclusivo para personal municipal autorizado.
+        </p>
+
+        <a asp-controller="Account" asp-action="Login"
+           class="btn btn-primary w-100 mb-3">
+            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor"
+                 viewBox="0 0 16 16" class="me-2">
+                <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
+                <path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"/>
+            </svg>
+            Iniciar sesión
+        </a>
+
+        <div class="pt-hero__separator">
+            <span>¿Eres ciudadano?</span>
+        </div>
+
+        <a href="~/PortalCiudadano"
+           class="btn btn-outline-secondary w-100">
+            Ir al portal ciudadano
+        </a>
+
+    </div>
+</section>
+
+<style>
+.pt-hero {
+    display: grid;
+    place-items: center;
+    min-height: calc(100vh - 70px);
+    padding: 1.5rem 1rem;
+    background: var(--fondo-pagina, #EEF2F7);
+}
+.pt-hero__card { /* hereda form-card + login-card */ }
+.pt-hero__separator {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin: 1rem 0;
+    color: #9CA3AF;
+    font-size: .8rem;
+}
+.pt-hero__separator::before,
+.pt-hero__separator::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #E5E7EB;
+}
+</style>

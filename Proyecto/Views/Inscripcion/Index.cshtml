@@ -2,20 +2,24 @@
     ViewData["Title"] = "Portal Ciudadano";
 }
 
-<div class="login-wrap">
+<div class="citizen-page citizen-access-page">
     <section class="form-card login-card portal-citizen-card">
 
         <img src="~/img/escudo-huamanga.png"
              alt="Escudo de la Municipalidad Provincial de Huamanga"
              class="login-crest" />
 
-        <p class="login-system-title">Portal de Trámites Ciudadanos</p>
+        <p class="section-eyebrow text-center">Acceso seguro</p>
+        <h1 class="citizen-access-title">Ingrese su DNI</h1>
 
-        <h1>Ingrese su DNI</h1>
-
-        <p class="secondary-copy">
-            Inscripción y revalidación de beneficiarios de programas sociales.
+        <p class="secondary-copy citizen-access-copy">
+            Use su documento de identidad para ingresar o iniciar un trámite de programas sociales.
         </p>
+
+        <ol class="citizen-access-steps" aria-label="Pasos para acceder">
+            <li class="is-current"><span>1</span><div><strong>Identificación</strong><small>Ingrese su DNI</small></div></li>
+            <li><span>2</span><div><strong>Verificación</strong><small>Confirme el código recibido</small></div></li>
+        </ol>
 
         @if (TempData["Error"] is string error)
         {
@@ -26,11 +30,11 @@
             <div class="portal-success-msg" role="status">@mensaje</div>
         }
 
-        <form asp-action="IngresarDni" asp-controller="Inscripcion" method="post">
+        <form asp-action="IngresarDni" asp-controller="Inscripcion" method="post" class="citizen-access-form">
             @Html.AntiForgeryToken()
 
             <div class="mb-3 form-field">
-                <label for="dni" class="form-label">Número de DNI</label>
+                <label for="dni" class="form-label">Número de DNI <span class="required-mark">*</span></label>
                 <input type="text"
                        id="dni"
                        name="dni"
@@ -45,8 +49,12 @@
                 <div class="form-text portal-hint">8 dígitos sin espacios ni puntos.</div>
             </div>
 
-            <button type="submit" class="btn btn-primary w-100">Continuar</button>
+            <button type="submit" class="btn btn-action w-100">Continuar</button>
         </form>
+
+        <p class="citizen-security-note">
+            Su identidad se verifica mediante un código temporal. Nunca comparta ese código con otras personas.
+        </p>
 
         <p class="portal-alt-link">
             ¿Ya tiene un número de seguimiento?

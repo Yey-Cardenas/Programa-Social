@@ -16,6 +16,7 @@ public sealed class BeneficiarioFormViewModel
 {
     public BeneficiarioDto Beneficiario { get; set; } = new();
     public IReadOnlyList<SelectListItem> Comites { get; set; } = [];
+    public string? NombreProgramaPrincipal { get; set; }
 }
 
 public sealed class HistorialBeneficiarioViewModel

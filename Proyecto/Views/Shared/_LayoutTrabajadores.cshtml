@@ -1,4 +1,5 @@
 @using Microsoft.AspNetCore.Identity
+@using System.Security.Claims
 @using Proyecto.Modules.Autenticacion
 @using Proyecto.Modules.Autenticacion.Entities
 @inject UserManager<ApplicationUser> UserManager
@@ -8,6 +9,7 @@
     var autenticado       = User.Identity?.IsAuthenticated == true;
     var esSubgerencia     = User.IsInRole(IdentityRoles.PersonalSubGerencia);
     var esDirigente       = User.IsInRole(IdentityRoles.DirigenteComite);
+    var mostrarSidebar    = autenticado && (esSubgerencia || esDirigente);
     var solicitudCacheOffline = Context.Request.Headers["X-Offline-Form-Cache"] == "1";
 }
 <!DOCTYPE html>
@@ -15,7 +17,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0B2F5B" />
+    <meta name="theme-color" content="#142B4A" />
     <title>@ViewData["Title"] – Portal Trabajadores | Municipalidad de Huamanga</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,89 +25,25 @@
           rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <style>
-        /* ── Navbar trabajadores ──────────────────────────────────────────── */
-        .navbar-trabajadores {
-            background: #08233F;
-            border-bottom: 3px solid #B5651D;
-            padding: .5rem 0;
-        }
-        .navbar-trabajadores .brand-title {
-            font-size: .82rem;
-            font-weight: 700;
-            color: rgba(255,255,255,.9);
-            text-transform: uppercase;
-            letter-spacing: .03em;
-        }
-        .navbar-trabajadores .brand-subtitle {
-            font-size: .7rem;
-            color: rgba(255,255,255,.55);
-        }
-        .navbar-trabajadores .nav-link-staff {
-            color: rgba(255,255,255,.8);
-            font-size: .88rem;
-            padding: .3rem .75rem;
-            border-radius: 5px;
-            transition: background .15s;
-        }
-        .navbar-trabajadores .nav-link-staff:hover,
-        .navbar-trabajadores .nav-link-staff.active {
-            background: rgba(255,255,255,.1);
-            color: #fff;
-        }
-        .navbar-trabajadores .btn-portal-link {
-            background: rgba(255,255,255,.08);
-            color: rgba(255,255,255,.7);
-            border: 1px solid rgba(255,255,255,.18);
-            font-size: .78rem;
-            padding: .28rem .75rem;
-            border-radius: 20px;
-        }
-        .navbar-trabajadores .btn-portal-link:hover {
-            background: rgba(255,255,255,.15);
-            color: #fff;
-        }
-        /* Pestañas */
-        .pestanas-trabajadores {
-            background: #0D2F4E;
-            border-bottom: 1px solid #1a3c5e;
-            padding: 0;
-            overflow-x: auto;
-        }
-        .pestanas-trabajadores .pestana {
-            color: rgba(255,255,255,.65);
-            font-size: .82rem;
-            padding: .55rem 1rem;
-            white-space: nowrap;
-            border-bottom: 3px solid transparent;
-            text-decoration: none;
-            display: inline-block;
-        }
-        .pestanas-trabajadores .pestana:hover {
-            color: #fff;
-            border-bottom-color: rgba(255,255,255,.3);
-        }
-        .pestanas-trabajadores .pestana.active {
-            color: #fff;
-            border-bottom-color: #B5651D;
-        }
-        .worker-main {
-            min-height: calc(100vh - 120px);
-        }
-    </style>
 </head>
 <body>
 
+<div class="worker-layout @(mostrarSidebar ? "worker-layout--with-sidebar" : "")" data-worker-layout>
+    @if (mostrarSidebar)
+    {
+        <partial name="_SidebarTrabajadores" />
+    }
+    <div class="worker-layout-main">
 <div class="site-navigation">
     <header>
-        <nav class="navbar-trabajadores">
+        <nav class="navbar-trabajadores" aria-label="Navegación principal">
             <div class="container d-flex align-items-center justify-content-between flex-wrap gap-2">
                 <!-- Marca -->
                 <a href="@(autenticado ? Url.Action("Index", "Home") : Url.Action("Index", "PortalTrabajadores"))"
                    class="text-decoration-none d-flex align-items-center gap-2">
                     <img src="~/img/escudo-huamanga.png"
                          alt="Escudo de Huamanga"
-                         style="width:38px;height:38px;object-fit:contain" />
+                         class="portal-brand-crest" />
                     <div>
                         <div class="brand-title">Municipalidad Provincial de Huamanga</div>
                         <div class="brand-subtitle">Sistema de Gestión de Programas Sociales</div>
@@ -113,7 +51,18 @@
                 </a>
 
                 <!-- Cuenta / acciones -->
-                <div class="d-flex align-items-center gap-2 flex-wrap">
+                <div class="worker-header-actions d-flex align-items-center gap-2 flex-wrap">
+                    @if (mostrarSidebar)
+                    {
+                        <button class="worker-sidebar-mobile-toggle" type="button"
+                                data-sidebar-mobile-toggle aria-controls="workerSidebar"
+                                aria-expanded="false" aria-label="Abrir menú de módulos"
+                                title="Abrir menú de módulos">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+                            </svg>
+                        </button>
+                    }
                     @if (autenticado)
                     {
                         var usuario = await UserManager.GetUserAsync(User);
@@ -122,7 +71,10 @@
                             : esSubgerencia ? "Personal" : "Usuario";
                         var nombreUsuario = solicitudCacheOffline
                             ? "Sesión iniciada"
-                            : usuario?.UserName ?? User.Identity?.Name ?? "Usuario";
+                            : User.FindFirst(ClaimTypes.GivenName)?.Value
+                                ?? usuario?.UserName
+                                ?? User.Identity?.Name
+                                ?? "Usuario";
                         var iniciales = nombreUsuario.Split('@')[0].Trim()
                             .Split(new[] { ' ', '.', '_', '-' }, StringSplitOptions.RemoveEmptyEntries)
                             is { Length: > 1 } partes
@@ -131,8 +83,8 @@
                                 ? nombreUsuario[..Math.Min(2, nombreUsuario.Length)]
                                 : "U";
                         iniciales = iniciales.ToUpperInvariant();
-                        <span class="text-white opacity-75" style="font-size:.8rem">@nombreUsuario</span>
-                        <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline">
+                        <span class="worker-account-name">@nombreUsuario</span>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="worker-logout-form">
                             @Html.AntiForgeryToken()
                             <button type="submit" class="btn btn-portal-link btn-sm border-0">
                                 Cerrar sesión
@@ -146,46 +98,13 @@
                             Inicio
                         </a>
                         <a asp-controller="Account" asp-action="Login"
-                           class="btn btn-sm btn-primary">Iniciar sesión</a>
+                           class="btn btn-sm btn-action">Iniciar sesión</a>
                     }
                 </div>
             </div>
         </nav>
     </header>
 
-    @if (autenticado && (esSubgerencia || esDirigente))
-    {
-        <nav class="pestanas-trabajadores" aria-label="Navegación principal">
-            <div class="container">
-                <a class="pestana @(controladorActual == "Home" ? "active" : "")"
-                   asp-controller="Home" asp-action="Index">Inicio</a>
-                <a class="pestana @(controladorActual == "Beneficiarios" ? "active" : "")"
-                   asp-controller="Beneficiarios" asp-action="Index">Beneficiarios</a>
-                <a class="pestana @(controladorActual == "Revalidacion" ? "active" : "")"
-                   asp-controller="Revalidacion" asp-action="Index">Revalidación</a>
-                @if (esSubgerencia)
-                {
-                    <a class="pestana @(controladorActual == "Alertas" ? "active" : "")"
-                       asp-controller="Alertas" asp-action="Index">Alertas</a>
-                }
-                <a class="pestana @(controladorActual == "Notificaciones" ? "active" : "")"
-                   asp-controller="Notificaciones" asp-action="Index">Notificaciones</a>
-                <a class="pestana @(controladorActual == "Reportes" ? "active" : "")"
-                   asp-controller="Reportes" asp-action="Cobertura">Cobertura</a>
-                <a class="pestana @(controladorActual == "Solicitudes" ? "active" : "")"
-                   asp-controller="Solicitudes" asp-action="Index">Solicitudes</a>
-                @if (esSubgerencia)
-                {
-                    <a class="pestana @(controladorActual == "Importar" ? "active" : "")"
-                       asp-controller="Importar" asp-action="Index">Importar</a>
-                    <a class="pestana @(controladorActual == "Comites" ? "active" : "")"
-                       asp-controller="Comites" asp-action="Index">Comités</a>
-                    <a class="pestana @(controladorActual == "Dirigentes" ? "active" : "")"
-                       asp-controller="Dirigentes" asp-action="Index">Dirigentes</a>
-                }
-            </div>
-        </nav>
-    }
 </div>
 
 <div class="container global-notice-wrap" style="display:none">
@@ -218,6 +137,8 @@ else
        aria-label="Registrar beneficiario">+</a>
 }
 
+</div>
+</div>
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>

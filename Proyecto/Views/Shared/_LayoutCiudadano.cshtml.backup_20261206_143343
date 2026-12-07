@@ -1,0 +1,123 @@
+@{
+    var controladorActual = ViewContext.RouteData.Values["controller"]?.ToString();
+    var accionActual      = ViewContext.RouteData.Values["action"]?.ToString();
+    var esPaginaFormulario = controladorActual == "Inscripcion"
+        && accionActual is "Index" or "VerificarOtp";
+    var tieneSesion = Context.Request.Cookies.ContainsKey("sesion_ciudadana");
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0B2F5B" />
+    <title>@ViewData["Title"] – Portal Ciudadano | Municipalidad de Huamanga</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+          rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        /* ── Navbar ciudadano ─────────────────────────────────────────────── */
+        .navbar-ciudadano {
+            background: var(--azul-marino);
+            padding: .6rem 0;
+        }
+        .navbar-ciudadano .brand-title {
+            font-size: .82rem;
+            font-weight: 700;
+            color: rgba(255,255,255,.85);
+            letter-spacing: .03em;
+            text-transform: uppercase;
+        }
+        .navbar-ciudadano .brand-subtitle {
+            font-size: .72rem;
+            color: rgba(255,255,255,.6);
+        }
+        .navbar-ciudadano .nav-link-citizen {
+            color: rgba(255,255,255,.85);
+            font-size: .88rem;
+            padding: .35rem .8rem;
+            border-radius: 6px;
+            transition: background .15s;
+        }
+        .navbar-ciudadano .nav-link-citizen:hover,
+        .navbar-ciudadano .nav-link-citizen.active {
+            background: rgba(255,255,255,.12);
+            color: #fff;
+        }
+        .navbar-ciudadano .btn-portal-link {
+            background: rgba(255,255,255,.12);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,.25);
+            font-size: .8rem;
+            padding: .3rem .8rem;
+            border-radius: 20px;
+        }
+        .navbar-ciudadano .btn-portal-link:hover {
+            background: rgba(255,255,255,.22);
+            color: #fff;
+        }
+        .citizen-main {
+            min-height: calc(100vh - 120px);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <nav class="navbar-ciudadano">
+        <div class="container d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <!-- Marca -->
+            <a href="~/PortalCiudadano" class="text-decoration-none d-flex align-items-center gap-2">
+                <img src="~/img/escudo-huamanga.png"
+                     alt="Escudo de Huamanga"
+                     style="width:38px;height:38px;object-fit:contain" />
+                <div>
+                    <div class="brand-title">Municipalidad Provincial de Huamanga</div>
+                    <div class="brand-subtitle">Portal Ciudadano</div>
+                </div>
+            </a>
+
+            <!-- Navegación -->
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <a href="~/PortalCiudadano"
+                   class="nav-link-citizen @(controladorActual == "PortalCiudadano" ? "active" : "")">
+                    Inicio
+                </a>
+                <a asp-controller="Inscripcion" asp-action="Index"
+                   class="nav-link-citizen @(controladorActual == "Inscripcion" && !tieneSesion ? "active" : "")">
+                    Portal ciudadano
+                </a>
+                @if (tieneSesion)
+                {
+                    <a asp-controller="Inscripcion" asp-action="MisSolicitudes"
+                       class="nav-link-citizen">
+                        Mis solicitudes
+                    </a>
+                }
+                <!-- Acceso discreto al portal de trabajadores -->
+                <a href="~/PortalTrabajadores"
+                   class="btn-portal-link text-decoration-none">
+                    Soy trabajador municipal
+                </a>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<main class="citizen-main">
+    @RenderBody()
+</main>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@if (tieneSesion)
+{
+    <script src="~/js/chatbot.js" asp-append-version="true"></script>
+}
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -3,90 +3,105 @@
     ViewData["Title"] = "Nueva inscripción";
 }
 
-<h1 class="h3 mb-1">Solicitud de inscripción</h1>
-<p class="text-muted mb-4">Complete sus datos para registrarse como beneficiario.</p>
-
-@if (TempData["AdvertenciaArchivo"] is string adv)
-{
-    <div class="alert alert-warning">@adv</div>
-}
-
-<form asp-action="NuevaInscripcion" asp-controller="Inscripcion" method="post"
-      enctype="multipart/form-data">
-    @Html.AntiForgeryToken()
-
-    <div class="card shadow-sm mb-4">
-        <div class="card-header fw-semibold">Datos personales</div>
-        <div class="card-body">
-            <div class="mb-3">
-                <label class="form-label">DNI</label>
-                <input class="form-control" value="@Model.Dni" readonly />
-            </div>
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label asp-for="Nombres" class="form-label">Nombres *</label>
-                    <input asp-for="Nombres" class="form-control" />
-                    <span asp-validation-for="Nombres" class="text-danger small"></span>
-                </div>
-                <div class="col-md-6">
-                    <label asp-for="Apellidos" class="form-label">Apellidos *</label>
-                    <input asp-for="Apellidos" class="form-control" />
-                    <span asp-validation-for="Apellidos" class="text-danger small"></span>
-                </div>
-            </div>
-            <div class="row g-3 mt-1">
-                <div class="col-md-4">
-                    <label asp-for="FechaNacimiento" class="form-label">Fecha de nacimiento</label>
-                    <input asp-for="FechaNacimiento" type="date" class="form-control" />
-                </div>
-                <div class="col-md-4">
-                    <label asp-for="Telefono" class="form-label">Teléfono</label>
-                    <input asp-for="Telefono" class="form-control" inputmode="tel" />
-                </div>
-                <div class="col-md-4">
-                    <label asp-for="Direccion" class="form-label">Dirección</label>
-                    <input asp-for="Direccion" class="form-control" />
-                </div>
-            </div>
+<div class="citizen-page citizen-form-page">
+    <header class="citizen-page-heading">
+        <div>
+            <p class="section-eyebrow">Programas sociales</p>
+            <h1>Solicitud de inscripción</h1>
+            <p class="citizen-page-intro">Complete sus datos para registrarse como beneficiario.</p>
         </div>
-    </div>
+        <span class="page-status">Inscripción</span>
+    </header>
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-header fw-semibold">Programa social</div>
-        <div class="card-body">
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label asp-for="ComiteId" class="form-label">Comité (opcional)</label>
-                    <select asp-for="ComiteId" asp-items="ViewBag.Comites" class="form-select">
-                        <option value="">— No sé a qué comité pertenezco —</option>
-                    </select>
+    @if (TempData["AdvertenciaArchivo"] is string adv)
+    {
+        <div class="alert alert-warning" role="alert">@adv</div>
+    }
+
+    <form asp-action="NuevaInscripcion" asp-controller="Inscripcion" method="post"
+          enctype="multipart/form-data" class="citizen-form">
+        @Html.AntiForgeryToken()
+
+        <section class="card citizen-form-section mb-4">
+            <div class="card-header">
+                <h2 class="h5 mb-0">Datos personales</h2>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">DNI</label>
+                    <input class="form-control" value="@Model.Dni" readonly />
                 </div>
-                <div class="col-md-6">
-                    <label asp-for="ProgramaId" class="form-label">Programa (opcional)</label>
-                    <select asp-for="ProgramaId" asp-items="ViewBag.Programas" class="form-select">
-                        <option value="">— Seleccionar —</option>
-                    </select>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Nombres" class="form-label">Nombres *</label>
+                        <input asp-for="Nombres" class="form-control" />
+                        <span asp-validation-for="Nombres" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Apellidos" class="form-label">Apellidos *</label>
+                        <input asp-for="Apellidos" class="form-control" />
+                        <span asp-validation-for="Apellidos" class="text-danger small"></span>
+                    </div>
+                </div>
+                <div class="row g-3 mt-1">
+                    <div class="col-md-4">
+                        <label asp-for="FechaNacimiento" class="form-label">Fecha de nacimiento</label>
+                        <input asp-for="FechaNacimiento" type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Telefono" class="form-label">Teléfono</label>
+                        <input asp-for="Telefono" class="form-control" inputmode="tel" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Direccion" class="form-label">Dirección</label>
+                        <input asp-for="Direccion" class="form-control" />
+                    </div>
                 </div>
             </div>
+        </section>
+
+        <section class="card citizen-form-section mb-4">
+            <div class="card-header">
+                <h2 class="h5 mb-0">Programa social</h2>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="ComiteId" class="form-label">Comité (opcional)</label>
+                        <select asp-for="ComiteId" asp-items="ViewBag.Comites" class="form-select">
+                            <option value="">— No sé a qué comité pertenezco —</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ProgramaId" class="form-label">Programa (opcional)</label>
+                        <select asp-for="ProgramaId" asp-items="ViewBag.Programas" class="form-select">
+                            <option value="">— Seleccionar —</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card citizen-form-section mb-4">
+            <div class="card-header">
+                <h2 class="h5 mb-0">Documentos adjuntos</h2>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Adjunte su DNI u otros documentos en PDF, JPEG o PNG. Máximo 5 archivos de 5 MB cada uno.</p>
+                <label for="archivos-inscripcion" class="form-label">Seleccionar documentos</label>
+                <input id="archivos-inscripcion" type="file" name="archivos" class="form-control"
+                       multiple accept=".pdf,.jpg,.jpeg,.png" />
+            </div>
+        </section>
+
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <div class="citizen-form-actions">
+            <button type="submit" class="btn btn-action">Presentar solicitud</button>
+            <a asp-action="Menu" asp-controller="Inscripcion" class="btn btn-outline-secondary">Cancelar</a>
         </div>
-    </div>
-
-    <div class="card shadow-sm mb-4">
-        <div class="card-header fw-semibold">Documentos adjuntos</div>
-        <div class="card-body">
-            <p class="text-muted small">Adjunte su DNI u otros documentos en PDF, JPEG o PNG. Máximo 5 archivos de 5 MB cada uno.</p>
-            <input type="file" name="archivos" class="form-control"
-                   multiple accept=".pdf,.jpg,.jpeg,.png" />
-        </div>
-    </div>
-
-    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-
-    <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-primary">Presentar solicitud</button>
-        <a asp-action="Menu" asp-controller="Inscripcion" class="btn btn-outline-secondary">Cancelar</a>
-    </div>
-</form>
+    </form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

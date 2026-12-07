@@ -3,57 +3,75 @@
     ViewData["Title"] = "Solicitud de revalidación";
 }
 
-<h1 class="h3 mb-1">Solicitud de revalidación</h1>
-<p class="text-muted mb-4">Confirme y actualice sus datos para renovar su inscripción.</p>
+<div class="citizen-page citizen-form-page">
+    <header class="citizen-page-heading">
+        <div>
+            <p class="section-eyebrow">Programas sociales</p>
+            <h1>Solicitud de revalidación</h1>
+            <p class="citizen-page-intro">Confirme y actualice sus datos para renovar su inscripción.</p>
+        </div>
+        <span class="page-status">Revalidación</span>
+    </header>
 
-<div class="alert alert-info mb-4">
-    <strong>Beneficiario encontrado:</strong> @Model.NombresBeneficiario
-    &mdash; Comité: @Model.ComiteNombre
-</div>
+    <div class="alert alert-info citizen-beneficiary-banner">
+        <strong>Beneficiario encontrado:</strong> @Model.NombresBeneficiario
+        <span>Comité: @Model.ComiteNombre</span>
+    </div>
 
-@if (TempData["AdvertenciaArchivo"] is string adv)
-{
-    <div class="alert alert-warning">@adv</div>
-}
+    @if (TempData["AdvertenciaArchivo"] is string adv)
+    {
+        <div class="alert alert-warning" role="alert">@adv</div>
+    }
 
-<form asp-action="Revalidacion" asp-controller="Inscripcion" method="post"
-      enctype="multipart/form-data">
-    @Html.AntiForgeryToken()
-    <input type="hidden" asp-for="BeneficiarioId" />
-    <input type="hidden" asp-for="Dni" />
+    <form asp-action="Revalidacion" asp-controller="Inscripcion" method="post"
+          enctype="multipart/form-data" class="citizen-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="BeneficiarioId" />
+        <input type="hidden" asp-for="Dni" />
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-header fw-semibold">Datos de contacto</div>
-        <div class="card-body">
-            <div class="col-md-4">
-                <label asp-for="Telefono" class="form-label">Teléfono actualizado</label>
-                <input asp-for="Telefono" class="form-control" inputmode="tel" />
+        <section class="card citizen-form-section mb-4">
+            <div class="card-header">
+                <h2 class="h5 mb-0">Datos de contacto</h2>
             </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Telefono" class="form-label">Teléfono actualizado</label>
+                        <input asp-for="Telefono" class="form-control" inputmode="tel" />
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card citizen-form-section mb-4">
+            <div class="card-header">
+                <h2 class="h5 mb-0">Cambios propuestos (opcional)</h2>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Si algún dato cambió, descríbalo brevemente. El personal municipal lo evaluará.</p>
+                <label asp-for="DatosActualizados" class="form-label">Información que desea actualizar</label>
+                <textarea asp-for="DatosActualizados" class="form-control" rows="3"
+                          placeholder="Ej: cambié de dirección a..."></textarea>
+            </div>
+        </section>
+
+        <section class="card citizen-form-section mb-4">
+            <div class="card-header">
+                <h2 class="h5 mb-0">Documentos adjuntos</h2>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Adjunte su DNI actualizado u otros documentos en PDF, JPEG o PNG.</p>
+                <label for="archivos-revalidacion" class="form-label">Seleccionar documentos</label>
+                <input id="archivos-revalidacion" type="file" name="archivos" class="form-control"
+                       multiple accept=".pdf,.jpg,.jpeg,.png" />
+            </div>
+        </section>
+
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <div class="citizen-form-actions">
+            <button type="submit" class="btn btn-action">Presentar solicitud</button>
+            <a asp-action="Menu" asp-controller="Inscripcion" class="btn btn-outline-secondary">Cancelar</a>
         </div>
-    </div>
-
-    <div class="card shadow-sm mb-4">
-        <div class="card-header fw-semibold">Cambios propuestos (opcional)</div>
-        <div class="card-body">
-            <p class="text-muted small">Si algún dato cambió, descríbalo brevemente. El personal municipal lo evaluará.</p>
-            <textarea asp-for="DatosActualizados" class="form-control" rows="3"
-                      placeholder="Ej: cambié de dirección a..."></textarea>
-        </div>
-    </div>
-
-    <div class="card shadow-sm mb-4">
-        <div class="card-header fw-semibold">Documentos adjuntos</div>
-        <div class="card-body">
-            <p class="text-muted small">Adjunte su DNI actualizado u otros documentos en PDF, JPEG o PNG.</p>
-            <input type="file" name="archivos" class="form-control"
-                   multiple accept=".pdf,.jpg,.jpeg,.png" />
-        </div>
-    </div>
-
-    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-
-    <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-success">Presentar solicitud</button>
-        <a asp-action="Menu" asp-controller="Inscripcion" class="btn btn-outline-secondary">Cancelar</a>
-    </div>
-</form>
+    </form>
+</div>

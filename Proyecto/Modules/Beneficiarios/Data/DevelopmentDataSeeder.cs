@@ -11,7 +11,10 @@ namespace Proyecto.Modules.Beneficiarios.Data;
 public static class DevelopmentDataSeeder
 {
     public const string TotalBeneficiariosConfigurationKey = "Seeder:TotalBeneficiarios";
+    public const string EnableDataConfigurationKey = "Seeder:EnableDevelopmentData";
     public const int DefaultTotalBeneficiarios = 1000;
+    private const string NombreProgramaPrincipal = "Programa del Vaso de Leche";
+    private const string NombreProgramaAnterior = "Programa de prueba";
     private const int TamanoLote = 500;
     private static readonly string[] NombresFemeninos =
     [
@@ -31,6 +34,12 @@ public static class DevelopmentDataSeeder
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         context.Database.SetCommandTimeout(120);
         await context.Database.MigrateAsync();
+
+        var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+        if (!configuration.GetValue<bool>(EnableDataConfigurationKey))
+        {
+            return;
+        }
 
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var comites = new List<Comite>(5);
@@ -60,12 +69,16 @@ public static class DevelopmentDataSeeder
             .FirstOrDefaultAsync();
         if (programa is null)
         {
-            programa = new Programa { Nombre = "Programa de prueba" };
+            programa = new Programa { Nombre = NombreProgramaPrincipal };
             context.Programas.Add(programa);
             await context.SaveChangesAsync();
         }
+        else if (string.Equals(programa.Nombre, NombreProgramaAnterior, StringComparison.Ordinal))
+        {
+            programa.Nombre = NombreProgramaPrincipal;
+            await context.SaveChangesAsync();
+        }
 
-        var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
         var totalBeneficiarios = configuration.GetValue(
             TotalBeneficiariosConfigurationKey,
             DefaultTotalBeneficiarios);

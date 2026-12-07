@@ -3,100 +3,140 @@
     ViewData["Title"] = "Mis solicitudes";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h3 mb-0">Mis solicitudes</h1>
-    <a asp-action="Menu" class="btn btn-outline-primary btn-sm">← Menú</a>
-</div>
+<div class="citizen-page citizen-records-page">
+    <header class="citizen-page-heading">
+        <div>
+            <p class="section-eyebrow">Seguimiento personal</p>
+            <h1>Mis solicitudes</h1>
+            <p class="citizen-page-intro">Consulte el estado y las observaciones de sus trámites.</p>
+        </div>
+        <a asp-action="Menu" class="btn btn-outline-secondary">Volver al panel</a>
+    </header>
 
-@if (Model.Inscripciones.Count == 0 && Model.Revalidaciones.Count == 0)
-{
-    <div class="alert alert-info">Todavía no presentó solicitudes con este DNI.</div>
-}
+    @if (Model.Inscripciones.Count == 0 && Model.Revalidaciones.Count == 0)
+    {
+        <div class="empty-state citizen-empty-state">
+            <h2>Aún no tiene solicitudes</h2>
+            <p>Cuando presente un trámite, su estado y número de seguimiento aparecerán aquí.</p>
+            <a asp-action="Menu" class="btn btn-primary">Ir al panel ciudadano</a>
+        </div>
+    }
 
-<h2 class="h5 mb-3">Inscripciones</h2>
-@if (Model.Inscripciones.Count > 0)
-{
-    <div class="table-responsive mb-4">
-        <table class="table table-hover align-middle">
-            <thead class="table-light">
-                <tr><th>Seguimiento</th><th>Estado</th><th>Presentada</th><th></th></tr>
-            </thead>
-            <tbody>
+    <section class="citizen-record-section" aria-labelledby="inscripciones-heading">
+        <div class="citizen-section-heading">
+            <div>
+                <p class="section-eyebrow">Trámites</p>
+                <h2 id="inscripciones-heading">Inscripciones</h2>
+            </div>
+            <span class="page-status">@Model.Inscripciones.Count registros</span>
+        </div>
+
+        @if (Model.Inscripciones.Count > 0)
+        {
+            <div class="citizen-request-list">
                 @foreach (var s in Model.Inscripciones)
                 {
-                    <tr>
-                        <td class="font-monospace">@s.NumeroSeguimiento</td>
-                        <td><span class="badge bg-@EstadoColor(s.Estado)">@s.Estado</span></td>
-                        <td>@s.FechaPresentacion.ToLocalTime().ToString("dd/MM/yy HH:mm")</td>
-                        <td class="text-end">
+                    <article class="citizen-request-card">
+                        <div class="citizen-request-card__top">
+                            <div class="citizen-request-card__identity">
+                                <span class="citizen-request-card__label">N.º de seguimiento</span>
+                                <span class="font-monospace citizen-request-card__number">@s.NumeroSeguimiento</span>
+                            </div>
+                            <span class="badge status-tag @EstadoClase(s.Estado)">@EstadoTexto(s.Estado)</span>
+                        </div>
+                        <div class="citizen-request-card__details">
+                            <span class="citizen-request-card__label">Presentada</span>
+                            <time>@s.FechaPresentacion.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</time>
+                        </div>
+                        @if (s.EstaObservada && !string.IsNullOrEmpty(s.MotivoObservacion))
+                        {
+                            <div class="feedback-message feedback-message--warning citizen-request-observation">
+                                <strong>Observación:</strong> @s.MotivoObservacion
+                            </div>
+                        }
+                        <div class="citizen-request-card__actions">
                             <a asp-action="Seguimiento" asp-route-numero="@s.NumeroSeguimiento"
-                               class="btn btn-sm btn-outline-primary">Ver estado</a>
+                               class="btn btn-outline-primary">Ver estado</a>
                             @if (s.EsSubsanable)
                             {
                                 <a asp-action="SubsanarInscripcion" asp-route-id="@s.Id"
-                                   class="btn btn-sm btn-warning ms-1">Subsanar</a>
+                                   class="btn btn-action">Subsanar solicitud</a>
                             }
-                        </td>
-                    </tr>
-                    @if (s.EstaObservada && !string.IsNullOrEmpty(s.MotivoObservacion))
-                    {
-                        <tr class="table-warning">
-                            <td colspan="4" class="small">
-                                <strong>Observación:</strong> @s.MotivoObservacion
-                            </td>
-                        </tr>
-                    }
+                        </div>
+                    </article>
                 }
-            </tbody>
-        </table>
-    </div>
-}
+            </div>
+        }
+        else
+        {
+            <p class="citizen-section-empty">No tiene inscripciones registradas.</p>
+        }
+    </section>
 
-<h2 class="h5 mb-3">Revalidaciones</h2>
-@if (Model.Revalidaciones.Count > 0)
-{
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead class="table-light">
-                <tr><th>Seguimiento</th><th>Estado</th><th>Presentada</th><th></th></tr>
-            </thead>
-            <tbody>
+    <section class="citizen-record-section" aria-labelledby="revalidaciones-heading">
+        <div class="citizen-section-heading">
+            <div>
+                <p class="section-eyebrow">Trámites</p>
+                <h2 id="revalidaciones-heading">Revalidaciones</h2>
+            </div>
+            <span class="page-status">@Model.Revalidaciones.Count registros</span>
+        </div>
+
+        @if (Model.Revalidaciones.Count > 0)
+        {
+            <div class="citizen-request-list">
                 @foreach (var s in Model.Revalidaciones)
                 {
-                    <tr>
-                        <td class="font-monospace">@s.NumeroSeguimiento</td>
-                        <td><span class="badge bg-@EstadoColor(s.Estado)">@s.Estado</span></td>
-                        <td>@s.FechaPresentacion.ToLocalTime().ToString("dd/MM/yy HH:mm")</td>
-                        <td class="text-end">
+                    <article class="citizen-request-card">
+                        <div class="citizen-request-card__top">
+                            <div class="citizen-request-card__identity">
+                                <span class="citizen-request-card__label">N.º de seguimiento</span>
+                                <span class="font-monospace citizen-request-card__number">@s.NumeroSeguimiento</span>
+                            </div>
+                            <span class="badge status-tag @EstadoClase(s.Estado)">@EstadoTexto(s.Estado)</span>
+                        </div>
+                        <div class="citizen-request-card__details">
+                            <span class="citizen-request-card__label">Presentada</span>
+                            <time>@s.FechaPresentacion.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</time>
+                        </div>
+                        @if (s.EstaObservada && !string.IsNullOrEmpty(s.MotivoObservacion))
+                        {
+                            <div class="feedback-message feedback-message--warning citizen-request-observation">
+                                <strong>Observación:</strong> @s.MotivoObservacion
+                            </div>
+                        }
+                        <div class="citizen-request-card__actions">
                             <a asp-action="Seguimiento" asp-route-numero="@s.NumeroSeguimiento"
-                               class="btn btn-sm btn-outline-primary">Ver estado</a>
+                               class="btn btn-outline-primary">Ver estado</a>
                             @if (s.EsSubsanable)
                             {
                                 <a asp-action="SubsanarRevalidacion" asp-route-id="@s.Id"
-                                   class="btn btn-sm btn-warning ms-1">Subsanar</a>
+                                   class="btn btn-action">Subsanar solicitud</a>
                             }
-                        </td>
-                    </tr>
-                    @if (s.EstaObservada && !string.IsNullOrEmpty(s.MotivoObservacion))
-                    {
-                        <tr class="table-warning">
-                            <td colspan="4" class="small">
-                                <strong>Observación:</strong> @s.MotivoObservacion
-                            </td>
-                        </tr>
-                    }
+                        </div>
+                    </article>
                 }
-            </tbody>
-        </table>
-    </div>
-}
+            </div>
+        }
+        else
+        {
+            <p class="citizen-section-empty">No tiene revalidaciones registradas.</p>
+        }
+    </section>
+</div>
 
 @functions {
-    static string EstadoColor(string estado) => estado switch {
-        "Aprobada"  => "success",
-        "Rechazada" => "danger",
-        "Observada" or "EnSubsanacion" => "warning text-dark",
-        "Subsanada" => "info text-dark",
-        _           => "secondary"
+    static string EstadoClase(string estado) => estado switch {
+        "Aprobada" => "status-aprobado",
+        "Rechazada" => "status-rechazado",
+        "Observada" => "status-observado",
+        "EnSubsanacion" => "status-en-subsanacion",
+        "Subsanada" => "status-subsanado",
+        _ => "status-pendiente"
+    };
+
+    static string EstadoTexto(string estado) => estado switch {
+        "EnSubsanacion" => "En subsanación",
+        _ => estado
     };
 }
