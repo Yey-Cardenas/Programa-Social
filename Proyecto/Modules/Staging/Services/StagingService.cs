@@ -36,7 +36,11 @@ public sealed partial class StagingService(
 
         ValidarCampo(registro.Nombres, "Nombres", 150, errores);
         ValidarCampo(registro.Apellidos, "Apellidos", 150, errores);
-        ValidarCampo(registro.Direccion, "Dirección", 500, errores);
+        if (!string.IsNullOrWhiteSpace(registro.Direccion)
+            && registro.Direccion.Length > 500)
+        {
+            errores.Add("El campo Dirección supera los 500 caracteres.");
+        }
         ValidarCampo(registro.Comite, "Comité", 150, errores);
 
         return errores;

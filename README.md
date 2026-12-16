@@ -13,9 +13,8 @@ Este proyecto busca eliminar la duplicidad de beneficiarios, depurar los padrone
 ## Curso
 Arquitectura de Software (IS-488) – Semestre 2026-II
 
-## Integrantes
+## Integrante
 Cárdenas García, Yery May  
-Chipana Nuñez, Ever Neils
 
 
 ## 🎯 Objetivos del Sistema

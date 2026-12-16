@@ -643,7 +643,10 @@ public sealed class DomainServicesTests : IAsyncLifetime
 
         Assert.Equal(1, borrador.BeneficiarioId);
         Assert.Equal(TimeSpan.Zero, new DateTimeOffset(borrador.CreadaUtc).Offset);
-        Assert.Equal(5, errores.Count);
+        Assert.Equal(4, errores.Count);
+
+        var registroSinDireccion = new RegistroStaging(2, 5, 5, "12345678", "Ana", "Valida", "", "Comite");
+        Assert.Empty(new StagingService(_context).ValidarRegistro(registroSinDireccion));
     }
 
     [Fact]

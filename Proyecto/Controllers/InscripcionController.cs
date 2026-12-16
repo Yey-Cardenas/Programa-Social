@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
@@ -30,13 +30,15 @@ public sealed class InscripcionController(
         if (User.Identity?.IsAuthenticated == true)
             return RedirectToAction("Index", "Home");
 
+        ViewBag.EsDesarrollo = env.IsDevelopment();
         return View();
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> IngresarDni(string dni, CancellationToken ct)
+    public async Task<IActionResult> IngresarDni(string dni, string? telefono, CancellationToken ct)
     {
+        ViewBag.EsDesarrollo = env.IsDevelopment();
         // Anti-enumeración: respuesta uniforme sin revelar si el DNI existe.
         if (string.IsNullOrWhiteSpace(dni) || dni.Length != 8 || !dni.All(char.IsAsciiDigit))
         {
@@ -44,10 +46,31 @@ public sealed class InscripcionController(
             return View("Index");
         }
 
+        if (string.IsNullOrWhiteSpace(telefono) ||
+            telefono.Length != 9 ||
+            !telefono.All(char.IsAsciiDigit))
+        {
+            ViewBag.Error = "Ingrese un celular peruano válido de 9 dígitos.";
+            return View("Index");
+        }
+
         var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
         var ua = Request.Headers.UserAgent.ToString();
 
-        var (token, codigo) = await sesionService.CrearSesionConCodigoAsync(dni, ip ?? "", ua, ct);
+        (Guid Token, string Codigo) resultadoOtp;
+
+        try
+        {
+            resultadoOtp = await sesionService.CrearSesionConCodigoAsync(
+                dni, ip ?? "", ua, ct, telefono);
+        }
+        catch (InvalidOperationException)
+        {
+            ViewBag.Error = "No fue posible enviar el código de verificación. Verifique el celular e inténtelo nuevamente.";
+            return View("Index");
+        }
+
+        var (token, codigo) = resultadoOtp;
 
         // SEGURIDAD: el código OTP solo se muestra en pantalla en entorno de desarrollo.
         // En producción el código llega por INotificador (SMS/WhatsApp) y nunca se expone en la vista.
@@ -156,6 +179,7 @@ public sealed class InscripcionController(
             ? "La revalidación se habilitará cuando recibas una notificación oficial al respecto."
             : null;
 
+        ViewBag.EsDesarrollo = env.IsDevelopment();
         return View();
     }
 
@@ -199,6 +223,23 @@ public sealed class InscripcionController(
 
         modelo.Dni = sesion.Dni;
         ModelState.Remove(nameof(modelo.Dni));
+        if (modelo.ComiteId is null || modelo.ComiteId <= 0 ||
+            !await context.Comites.AnyAsync(
+                c => c.Id == modelo.ComiteId.Value && c.Activo, ct))
+        {
+            ModelState.AddModelError(
+                nameof(modelo.ComiteId),
+                "Seleccione un comité válido y activo.");
+        }
+
+        if (modelo.ProgramaId is null || modelo.ProgramaId <= 0 ||
+            !await context.Programas.AnyAsync(
+                p => p.Id == modelo.ProgramaId.Value, ct))
+        {
+            ModelState.AddModelError(
+                nameof(modelo.ProgramaId),
+                "Seleccione un programa válido.");
+        }
 
         if (!ModelState.IsValid)
         {
@@ -217,6 +258,8 @@ public sealed class InscripcionController(
             await CargarListasAsync(ct);
             return View(modelo);
         }
+
+
 
         var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
         var dto = new PresentarInscripcionDto(
@@ -331,6 +374,8 @@ public sealed class InscripcionController(
                 $"El archivo '{archivosGrandes[0]}' supera el límite de 5 MB.");
             return View(modelo);
         }
+
+
 
         var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
         var dto = new PresentarRevalidacionDto(
@@ -537,6 +582,8 @@ public sealed class InscripcionController(
         if (solicitud.Estado != EstadoSolicitud.EnSubsanacion)
             return RedirectToAction(nameof(MisSolicitudes));
 
+
+
         var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
         var documentoService = HttpContext.RequestServices.GetRequiredService<IDocumentoService>();
 
@@ -596,6 +643,8 @@ public sealed class InscripcionController(
         if (solicitud is null || solicitud.Dni != sesion.Dni) return NotFound();
         if (solicitud.Estado != EstadoSolicitud.EnSubsanacion)
             return RedirectToAction(nameof(MisSolicitudes));
+
+
 
         var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
         var documentoService = HttpContext.RequestServices.GetRequiredService<IDocumentoService>();

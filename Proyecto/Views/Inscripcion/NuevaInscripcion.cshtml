@@ -34,27 +34,30 @@
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label asp-for="Nombres" class="form-label">Nombres *</label>
-                        <input asp-for="Nombres" class="form-control" />
+                        <input asp-for="Nombres" class="form-control" required />
                         <span asp-validation-for="Nombres" class="text-danger small"></span>
                     </div>
                     <div class="col-md-6">
                         <label asp-for="Apellidos" class="form-label">Apellidos *</label>
-                        <input asp-for="Apellidos" class="form-control" />
+                        <input asp-for="Apellidos" class="form-control" required />
                         <span asp-validation-for="Apellidos" class="text-danger small"></span>
                     </div>
                 </div>
                 <div class="row g-3 mt-1">
                     <div class="col-md-4">
-                        <label asp-for="FechaNacimiento" class="form-label">Fecha de nacimiento</label>
-                        <input asp-for="FechaNacimiento" type="date" class="form-control" />
+                        <label asp-for="FechaNacimiento" class="form-label">Fecha de nacimiento *</label>
+                        <input asp-for="FechaNacimiento" type="date" class="form-control" required />
+                        <span asp-validation-for="FechaNacimiento" class="text-danger small"></span>
                     </div>
                     <div class="col-md-4">
-                        <label asp-for="Telefono" class="form-label">Teléfono</label>
-                        <input asp-for="Telefono" class="form-control" inputmode="tel" />
+                        <label asp-for="Telefono" class="form-label">Teléfono *</label>
+                        <input asp-for="Telefono" class="form-control" inputmode="tel" required />
+                        <span asp-validation-for="Telefono" class="text-danger small"></span>
                     </div>
                     <div class="col-md-4">
-                        <label asp-for="Direccion" class="form-label">Dirección</label>
-                        <input asp-for="Direccion" class="form-control" />
+                        <label asp-for="Direccion" class="form-label">Dirección *</label>
+                        <input asp-for="Direccion" class="form-control" required />
+                        <span asp-validation-for="Direccion" class="text-danger small"></span>
                     </div>
                 </div>
             </div>
@@ -67,15 +70,17 @@
             <div class="card-body">
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label asp-for="ComiteId" class="form-label">Comité (opcional)</label>
-                        <select asp-for="ComiteId" asp-items="ViewBag.Comites" class="form-select">
-                            <option value="">— No sé a qué comité pertenezco —</option>
+                        <label asp-for="ComiteId" class="form-label">Comité *</label>
+                        <select asp-for="ComiteId" asp-items="ViewBag.Comites" class="form-select" required>
+                        <span asp-validation-for="ComiteId" class="text-danger small"></span>
+                            <option value="">Seleccione un comité</option>
                         </select>
                     </div>
                     <div class="col-md-6">
-                        <label asp-for="ProgramaId" class="form-label">Programa (opcional)</label>
-                        <select asp-for="ProgramaId" asp-items="ViewBag.Programas" class="form-select">
-                            <option value="">— Seleccionar —</option>
+                        <label asp-for="ProgramaId" class="form-label">Programa *</label>
+                        <select asp-for="ProgramaId" asp-items="ViewBag.Programas" class="form-select" required>
+                        <span asp-validation-for="ProgramaId" class="text-danger small"></span>
+                            <option value="">Seleccione un programa</option>
                         </select>
                     </div>
                 </div>

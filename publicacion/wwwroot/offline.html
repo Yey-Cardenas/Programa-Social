@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#2469A0">
+    <title>Sin conexión - Programas Sociales</title>
+    <link rel="stylesheet" href="/lib/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+    <main class="container page-content">
+        <section class="page-heading">
+            <div>
+                <p class="eyebrow">Programas Sociales</p>
+                <h1>Sin conexión</h1>
+                <p class="secondary-copy">Las páginas con datos requieren conexión. Los registros guardados en este dispositivo se conservan hasta sincronizarlos o descartarlos.</p>
+            </div>
+        </section>
+        <p id="connection-status" class="connection-status" role="status">Sin conexión</p>
+        <div class="notice notice-success" id="offline-sync-message" role="status" hidden></div>
+        <div class="notice" id="offline-sync-error" role="alert" hidden></div>
+        <button type="button" class="btn btn-primary" id="sync-now-button" hidden>Sincronizar ahora</button>
+        <div class="offline-queue-list" id="offline-queue-list" aria-live="polite">
+            <div class="empty-state">Cargando registros pendientes…</div>
+        </div>
+        <a class="btn btn-quiet" href="/Beneficiarios/Create">Abrir registro de beneficiario</a>
+    </main>
+    <script src="/js/site.js"></script>
+</body>
+</html>

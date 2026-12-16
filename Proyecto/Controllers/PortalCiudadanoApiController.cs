@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Proyecto.Data;
 using Proyecto.Modules.InscripcionDigital.Entities;
 using Proyecto.Modules.InscripcionDigital.Interfaces;
 using Proyecto.Modules.InscripcionDigital.Models;
@@ -16,7 +15,6 @@ namespace Proyecto.Controllers;
 [ApiController]
 [Route("api/portal")]
 public sealed class PortalCiudadanoApiController(
-    AppDbContext context,
     SesionCiudadanaService sesionService,
     INotificacionCiudadanoService notificacionService,
     ISolicitudInscripcionService inscripcionService,

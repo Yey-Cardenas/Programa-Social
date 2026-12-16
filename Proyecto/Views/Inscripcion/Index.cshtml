@@ -1,5 +1,6 @@
 @{
     ViewData["Title"] = "Portal Ciudadano";
+    var esDesarrollo = ViewBag.EsDesarrollo == true;
 }
 
 <div class="citizen-page citizen-access-page">
@@ -25,6 +26,10 @@
         {
             <div class="validation-summary" role="alert">@error</div>
         }
+        @if (ViewBag.Error is string errorVista)
+        {
+            <div class="validation-summary" role="alert">@errorVista</div>
+        }
         @if (TempData["Mensaje"] is string mensaje)
         {
             <div class="portal-success-msg" role="status">@mensaje</div>
@@ -49,6 +54,28 @@
                 <div class="form-text portal-hint">8 dígitos sin espacios ni puntos.</div>
             </div>
 
+            <div class="mb-3 form-field">
+                <label for="telefono" class="form-label">Número de celular <span class="required-mark">*</span></label>
+                <input type="tel"
+                       id="telefono"
+                       name="telefono"
+                       class="form-control"
+                       placeholder="987654321"
+                       maxlength="9"
+                       minlength="9"
+                       inputmode="numeric"
+                       pattern="[0-9]{9}"
+                       autocomplete="tel"
+                       required />
+                @if (esDesarrollo)
+                {
+                    <div class="form-text portal-hint">Ingrese un celular peruano de 9 dígitos. El OTP será simulado y aparecerá en pantalla.</div>
+                }
+                else
+                {
+                    <div class="form-text portal-hint">Ingrese su celular peruano de 9 dígitos. El código de verificación se enviará por SMS a este número.</div>
+                }
+            </div>
             <button type="submit" class="btn btn-action w-100">Continuar</button>
         </form>
 

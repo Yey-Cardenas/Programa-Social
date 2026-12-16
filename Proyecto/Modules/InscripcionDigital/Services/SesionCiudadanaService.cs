@@ -35,12 +35,12 @@ public sealed class SesionCiudadanaService(
     }
 
     /// <summary>
-    /// Crea una sesión nueva, persiste el hash del OTP y lo envía por SMS
-    /// si el ciudadano tiene teléfono y el sender lo requiere.
-    /// Devuelve (Token, CodigoOtp): el código solo se usa en desarrollo (pantalla).
+    /// Crea una sesiÃƒÆ’Ã‚Â³n nueva, persiste el hash del OTP y lo envÃƒÆ’Ã‚Â­a por SMS
+    /// si el ciudadano tiene telÃƒÆ’Ã‚Â©fono y el sender lo requiere.
+    /// Devuelve (Token, CodigoOtp): el cÃƒÆ’Ã‚Â³digo solo se usa en desarrollo (pantalla).
     /// </summary>
     public async Task<(Guid Token, string Codigo)> CrearSesionConCodigoAsync(
-        string dni, string ip, string? userAgent, CancellationToken ct = default)
+        string dni, string ip, string? userAgent, CancellationToken ct = default, string? telefonoPrueba = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dni);
         var codigo = GenerarCodigo();
@@ -61,32 +61,54 @@ public sealed class SesionCiudadanaService(
         context.SesionesCiudadanas.Add(sesion);
         await context.SaveChangesAsync(ct);
 
-        // Enviar OTP: en producción busca el teléfono del ciudadano en el padrón
         if (otpSender.RequiereTelefono)
         {
-            var telefono = await context.SolicitudesInscripcion
-                .AsNoTracking()
-                .Where(s => s.Dni == dni && s.Telefono != null)
-                .OrderByDescending(s => s.FechaPresentacion)
-                .Select(s => s.Telefono)
-                .FirstOrDefaultAsync(ct)
-                ?? await context.SolicitudesRevalidacion
-                .AsNoTracking()
-                .Where(s => s.Dni == dni && s.Telefono != null)
-                .OrderByDescending(s => s.FechaPresentacion)
-                .Select(s => s.Telefono)
-                .FirstOrDefaultAsync(ct);
+            try
+            {
+                if (string.IsNullOrWhiteSpace(telefonoPrueba) ||
+                    telefonoPrueba.Length != 9 ||
+                    !telefonoPrueba.All(char.IsAsciiDigit))
+                {
+                    throw new InvalidOperationException(
+                        "El número de celular no es válido.");
+                }
 
-            if (telefono is not null)
-                await otpSender.EnviarAsync(telefono, codigo, ct);
-            // Si no hay teléfono registrado, el ciudadano debe usar el número de seguimiento
-            // para contactar a la municipalidad (limitación documentada CF-01)
+                var enviado = await otpSender.EnviarAsync(
+                    telefonoPrueba, codigo, ct);
+
+                if (!enviado)
+                {
+                    throw new InvalidOperationException(
+                        "El proveedor no confirmó el envío del OTP.");
+                }
+            }
+            catch (Exception ex)
+            {
+                // Si el envío falla, la sesión no puede utilizarse.
+                sesion.Invalidada = true;
+                sesion.OtpHash = string.Empty;
+
+                try
+                {
+                    await context.SaveChangesAsync(CancellationToken.None);
+                }
+                catch
+                {
+                    // Se conserva el error original del envío.
+                }
+
+                if (ex is OperationCanceledException)
+                    throw;
+
+                throw new InvalidOperationException(
+                    "No fue posible enviar el código OTP.", ex);
+            }
         }
 
         return (sesion.Token, codigo);
     }
 
-    /// <summary>Implementación de ISesionCiudadanaService: solo devuelve el token.</summary>
+    /// <summary>ImplementaciÃƒÆ’Ã‚Â³n de ISesionCiudadanaService: solo devuelve el token.</summary>
     public async Task<Guid> CrearSesionAsync(
         string dni, string ip, string? userAgent, CancellationToken ct = default)
         => (await CrearSesionConCodigoAsync(dni, ip, userAgent, ct)).Token;
@@ -140,7 +162,7 @@ public sealed class SesionCiudadanaService(
 
     /// <summary>
     /// Elimina sesiones vencidas usando ExecuteDeleteAsync para evitar cargar
-    /// todas las filas en memoria en volúmenes grandes.
+    /// todas las filas en memoria en volÃƒÆ’Ã‚Âºmenes grandes.
     /// </summary>
     public async Task<int> LimpiarSesionesExpiradasAsync(CancellationToken ct = default)
     {
@@ -151,10 +173,10 @@ public sealed class SesionCiudadanaService(
     }
 
     /// <summary>
-    /// Invalida la sesión cuyo token coincide exactamente.
-    /// Pone <c>Invalidada = true</c> y vacía <c>OtpHash</c> para que no pueda
+    /// Invalida la sesiÃƒÆ’Ã‚Â³n cuyo token coincide exactamente.
+    /// Pone <c>Invalidada = true</c> y vacÃƒÆ’Ã‚Â­a <c>OtpHash</c> para que no pueda
     /// reutilizarse aunque el ciudadano conserve la cookie.
-    /// Solo toca la sesión correspondiente a ese token; no afecta otras sesiones.
+    /// Solo toca la sesiÃƒÆ’Ã‚Â³n correspondiente a ese token; no afecta otras sesiones.
     /// </summary>
     public async Task<bool> InvalidarSesionAsync(Guid token, CancellationToken ct = default)
     {

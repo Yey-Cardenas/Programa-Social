@@ -1,3 +1,5 @@
+using Azure.Storage.Blobs;
+using Azure.Storage.Blobs.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Proyecto.Data;
@@ -6,26 +8,63 @@ using Proyecto.Modules.InscripcionDigital.Interfaces;
 
 namespace Proyecto.Modules.InscripcionDigital.Services;
 
-public sealed class DocumentoService(
-    AppDbContext context,
-    IConfiguration configuration) : IDocumentoService
+public sealed class DocumentoService : IDocumentoService
 {
     private static readonly (byte[] Magic, string Mime)[] TiposPermitidos =
     [
-        (new byte[] { 0x25, 0x50, 0x44, 0x46 }, "application/pdf"),        // %PDF
-        (new byte[] { 0xFF, 0xD8, 0xFF },        "image/jpeg"),             // JPEG
-        (new byte[] { 0x89, 0x50, 0x4E, 0x47 }, "image/png")               // PNG
+        (new byte[] { 0x25, 0x50, 0x44, 0x46 }, "application/pdf"),
+        (new byte[] { 0xFF, 0xD8, 0xFF }, "image/jpeg"),
+        (new byte[] { 0x89, 0x50, 0x4E, 0x47 }, "image/png")
     ];
 
-    /// <summary>
-    /// Ruta base para almacenamiento de documentos.
-    /// Si está vacía en appsettings.json (producción sin configurar), usa una carpeta
-    /// temporal como fallback seguro. En producción debe configurarse explícitamente
-    /// fuera del árbol de publicación web (p.ej. D:\ProgramaSocialDocs o /var/programasocial/docs).
-    /// </summary>
-    private string RutaBase => string.IsNullOrWhiteSpace(configuration["Documentos:RutaBase"])
-        ? Path.Combine(Path.GetTempPath(), "programas-sociales-docs")
-        : configuration["Documentos:RutaBase"]!;
+    private readonly AppDbContext context;
+    private readonly IConfiguration configuration;
+    private readonly BlobServiceClient? blobServiceClient;
+    private readonly BlobContainerClient? blobContainerClient;
+
+    // Constructor conservado para las pruebas existentes.
+    public DocumentoService(AppDbContext context, IConfiguration configuration)
+        : this(context, configuration, null)
+    {
+    }
+
+    // Constructor utilizado por Azure en producción.
+    public DocumentoService(
+        AppDbContext context,
+        IConfiguration configuration,
+        BlobServiceClient? blobServiceClient)
+    {
+        this.context = context;
+        this.configuration = configuration;
+        this.blobServiceClient = blobServiceClient;
+
+        if (UsaAzureBlob)
+        {
+            if (blobServiceClient is null)
+                throw new InvalidOperationException(
+                    "Azure Blob está configurado, pero BlobServiceClient no está registrado.");
+
+            var nombreContenedor = configuration["Documentos:Contenedor"];
+
+            if (string.IsNullOrWhiteSpace(nombreContenedor))
+                throw new InvalidOperationException(
+                    "Falta configurar Documentos:Contenedor.");
+
+            blobContainerClient =
+                blobServiceClient.GetBlobContainerClient(nombreContenedor);
+        }
+    }
+
+    private bool UsaAzureBlob =>
+        string.Equals(
+            configuration["Documentos:Proveedor"],
+            "AzureBlob",
+            StringComparison.OrdinalIgnoreCase);
+
+    private string RutaBase =>
+        string.IsNullOrWhiteSpace(configuration["Documentos:RutaBase"])
+            ? Path.Combine(Path.GetTempPath(), "programas-sociales-docs")
+            : configuration["Documentos:RutaBase"]!;
 
     private long TamanioMaximo =>
         configuration.GetValue("Documentos:TamanioMaximoMb", 5L) * 1024 * 1024;
@@ -44,12 +83,13 @@ public sealed class DocumentoService(
         CancellationToken ct = default)
     {
         if (solicitudInscripcionId is null == (solicitudRevalidacionId is null))
-            throw new ArgumentException("Exactamente una FK de solicitud debe tener valor.");
+            throw new ArgumentException(
+                "Exactamente una FK de solicitud debe tener valor.");
+
         if (tamanioBytes <= 0 || tamanioBytes > TamanioMaximo)
             throw new InvalidOperationException(
                 $"El archivo debe pesar entre 1 byte y {TamanioMaximo / 1024 / 1024} MB.");
 
-        // Validar límite por solicitud
         var existentes = solicitudInscripcionId.HasValue
             ? await context.DocumentosAdjuntos.CountAsync(
                 d => d.SolicitudInscripcionId == solicitudInscripcionId
@@ -62,29 +102,39 @@ public sealed class DocumentoService(
             throw new InvalidOperationException(
                 $"No puede adjuntar más de {MaxPorSolicitud} documentos por solicitud.");
 
-        // Leer encabezado y validar magic numbers
-        var cabecera = new byte[8];
-        var leidos = await contenido.ReadAsync(cabecera, ct);
-        contenido.Seek(0, SeekOrigin.Begin);
+        // Copiar con límite de tamaño y validar el contenido real.
+        await using var buffer = new MemoryStream();
+        var bloque = new byte[81920];
+        long total = 0;
 
-        var mime = DetectarMime(cabecera, leidos)
+        int leidos;
+        while ((leidos = await contenido.ReadAsync(bloque.AsMemory(), ct)) > 0)
+        {
+            total += leidos;
+
+            if (total > TamanioMaximo)
+                throw new InvalidOperationException(
+                    "El archivo supera el tamaño máximo permitido.");
+
+            await buffer.WriteAsync(bloque.AsMemory(0, leidos), ct);
+        }
+
+        if (total != tamanioBytes)
+            throw new InvalidOperationException(
+                "El tamaño real del archivo no coincide con el tamaño declarado.");
+
+        var bytes = buffer.ToArray();
+        var cabecera = bytes.Take(8).ToArray();
+
+        var mime = DetectarMime(cabecera, cabecera.Length)
             ?? throw new InvalidOperationException(
                 "El tipo de archivo no está permitido. Use PDF, JPEG o PNG.");
 
-        // Determinar carpeta y guardar
-        var carpeta = solicitudInscripcionId.HasValue
-            ? Path.Combine(RutaBase, "inscripciones", solicitudInscripcionId.ToString()!)
-            : Path.Combine(RutaBase, "revalidaciones", solicitudRevalidacionId.ToString()!);
-
-        Directory.CreateDirectory(carpeta);
         var uuid = Guid.NewGuid().ToString("N");
-        var rutaFisica = Path.Combine(carpeta, uuid + ".bin");
+
         var rutaRelativa = solicitudInscripcionId.HasValue
             ? $"inscripciones/{solicitudInscripcionId}/{uuid}.bin"
             : $"revalidaciones/{solicitudRevalidacionId}/{uuid}.bin";
-
-        await using (var archivo = File.Create(rutaFisica))
-            await contenido.CopyToAsync(archivo, ct);
 
         var doc = new DocumentoAdjunto
         {
@@ -95,14 +145,61 @@ public sealed class DocumentoService(
             NombreEnDisco = uuid,
             RutaRelativa = rutaRelativa,
             TipoContenido = mime,
-            TamanioBytes = tamanioBytes,
+            TamanioBytes = total,
             CargadoUtc = DateTimeOffset.UtcNow,
             IpCarga = ip
         };
 
-        context.DocumentosAdjuntos.Add(doc);
-        await context.SaveChangesAsync(ct);
-        return doc;
+        buffer.Position = 0;
+
+        if (UsaAzureBlob)
+        {
+            var blob = blobContainerClient!.GetBlobClient(rutaRelativa);
+
+            await blob.UploadAsync(
+                buffer,
+                new BlobUploadOptions
+                {
+                    HttpHeaders = new BlobHttpHeaders
+                    {
+                        ContentType = mime
+                    }
+                },
+                ct);
+        }
+        else
+        {
+            var rutaFisica = ObtenerRutaLocal(rutaRelativa);
+            Directory.CreateDirectory(Path.GetDirectoryName(rutaFisica)!);
+
+            await using var archivo = File.Create(rutaFisica);
+            await buffer.CopyToAsync(archivo, ct);
+        }
+
+        try
+        {
+            context.DocumentosAdjuntos.Add(doc);
+            await context.SaveChangesAsync(ct);
+            return doc;
+        }
+        catch
+        {
+            // Evitar archivos huérfanos si falla el registro en la base de datos.
+            if (UsaAzureBlob)
+            {
+                await blobContainerClient!
+                    .GetBlobClient(rutaRelativa)
+                    .DeleteIfExistsAsync(cancellationToken: ct);
+            }
+            else
+            {
+                var rutaFisica = ObtenerRutaLocal(rutaRelativa);
+                if (File.Exists(rutaFisica))
+                    File.Delete(rutaFisica);
+            }
+
+            throw;
+        }
     }
 
     public async Task<DocumentoAdjunto> ReemplazarAsync(
@@ -116,79 +213,148 @@ public sealed class DocumentoService(
     {
         var anterior = await context.DocumentosAdjuntos
             .FirstOrDefaultAsync(d => d.Id == documentoAReemplazarId, ct)
-            ?? throw new InvalidOperationException("El documento a reemplazar no existe.");
+            ?? throw new InvalidOperationException(
+                "El documento a reemplazar no existe.");
 
         if (anterior.Estado != EstadoDocumento.Rechazado)
             throw new InvalidOperationException(
                 "Solo se puede reemplazar un documento marcado como rechazado.");
 
-        // Marcar el anterior como Reemplazado primero, para liberar el cupo
-        // de documentos por solicitud y conservar la cadena de reemplazos.
         anterior.Estado = EstadoDocumento.Reemplazado;
         await context.SaveChangesAsync(ct);
 
         var nuevo = await GuardarAsync(
-            contenido, nombreOriginal, tamanioBytes, tipoDocumento,
-            anterior.SolicitudInscripcionId, anterior.SolicitudRevalidacionId, ip, ct);
+            contenido,
+            nombreOriginal,
+            tamanioBytes,
+            tipoDocumento,
+            anterior.SolicitudInscripcionId,
+            anterior.SolicitudRevalidacionId,
+            ip,
+            ct);
 
         nuevo.DocumentoReemplazadoId = anterior.Id;
         await context.SaveChangesAsync(ct);
+
         return nuevo;
     }
 
     public async Task<bool> CambiarEstadoAsync(
-        int documentoId, EstadoDocumento estado, string usuarioId, CancellationToken ct = default)
+        int documentoId,
+        EstadoDocumento estado,
+        string usuarioId,
+        CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(usuarioId);
+
         if (estado is not (EstadoDocumento.Aceptado or EstadoDocumento.Rechazado))
             return false;
 
         var doc = await context.DocumentosAdjuntos
             .FirstOrDefaultAsync(d => d.Id == documentoId, ct);
+
         if (doc is null || doc.Estado is not EstadoDocumento.Cargado)
             return false;
 
         doc.Estado = estado;
         await context.SaveChangesAsync(ct);
+
         return true;
     }
 
     public async Task<(Stream Contenido, string TipoContenido, string NombreOriginal)?> ObtenerAsync(
-        int documentoId, CancellationToken ct = default)
+        int documentoId,
+        CancellationToken ct = default)
     {
         var doc = await context.DocumentosAdjuntos
             .AsNoTracking()
             .FirstOrDefaultAsync(d => d.Id == documentoId, ct);
 
-        if (doc is null) return null;
+        if (doc is null)
+            return null;
 
-        var rutaFisica = Path.Combine(RutaBase, doc.RutaRelativa.Replace('/', Path.DirectorySeparatorChar));
-        if (!File.Exists(rutaFisica)) return null;
+        if (UsaAzureBlob)
+        {
+            var blob = blobContainerClient!.GetBlobClient(doc.RutaRelativa);
 
-        var stream = File.OpenRead(rutaFisica);
-        return (stream, doc.TipoContenido, doc.NombreOriginal);
+            var existe = await blob.ExistsAsync(ct);
+            if (!existe.Value)
+                return null;
+
+            var memoria = new MemoryStream();
+            await blob.DownloadToAsync(memoria, ct);
+            memoria.Position = 0;
+
+            return (memoria, doc.TipoContenido, doc.NombreOriginal);
+        }
+
+        var rutaFisica = ObtenerRutaLocal(doc.RutaRelativa);
+
+        if (!File.Exists(rutaFisica))
+            return null;
+
+        return (
+            File.OpenRead(rutaFisica),
+            doc.TipoContenido,
+            doc.NombreOriginal);
     }
 
-    public async Task EliminarAsync(int documentoId, CancellationToken ct = default)
+    public async Task EliminarAsync(
+        int documentoId,
+        CancellationToken ct = default)
     {
         var doc = await context.DocumentosAdjuntos
             .FirstOrDefaultAsync(d => d.Id == documentoId, ct);
-        if (doc is null) return;
 
-        var rutaFisica = Path.Combine(RutaBase, doc.RutaRelativa.Replace('/', Path.DirectorySeparatorChar));
-        if (File.Exists(rutaFisica)) File.Delete(rutaFisica);
+        if (doc is null)
+            return;
+
+        if (UsaAzureBlob)
+        {
+            await blobContainerClient!
+                .GetBlobClient(doc.RutaRelativa)
+                .DeleteIfExistsAsync(cancellationToken: ct);
+        }
+        else
+        {
+            var rutaFisica = ObtenerRutaLocal(doc.RutaRelativa);
+
+            if (File.Exists(rutaFisica))
+                File.Delete(rutaFisica);
+        }
 
         context.DocumentosAdjuntos.Remove(doc);
         await context.SaveChangesAsync(ct);
+    }
+
+    private string ObtenerRutaLocal(string rutaRelativa)
+    {
+        var raiz = Path.GetFullPath(RutaBase);
+        var ruta = Path.GetFullPath(
+            Path.Combine(
+                raiz,
+                rutaRelativa.Replace('/', Path.DirectorySeparatorChar)));
+
+        var prefijo = raiz.TrimEnd(
+            Path.DirectorySeparatorChar,
+            Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+
+        if (!ruta.StartsWith(prefijo, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException(
+                "La ruta del documento no es válida.");
+
+        return ruta;
     }
 
     private static string? DetectarMime(byte[] cabecera, int leidos)
     {
         foreach (var (magic, mime) in TiposPermitidos)
         {
-            if (leidos >= magic.Length && cabecera.Take(magic.Length).SequenceEqual(magic))
+            if (leidos >= magic.Length &&
+                cabecera.Take(magic.Length).SequenceEqual(magic))
                 return mime;
         }
+
         return null;
     }
 }

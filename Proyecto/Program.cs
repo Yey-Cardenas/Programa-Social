@@ -1,3 +1,5 @@
+using Azure.Storage.Blobs;
+using Azure.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -32,7 +34,7 @@ using Proyecto.Modules.InscripcionDigital.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Validar el secreto OTP antes de iniciar en producción.
+// Validar el secreto OTP antes de iniciar en producciÃ³n.
 if (!builder.Environment.IsDevelopment())
 {
     var otpSecret = builder.Configuration["Otp:ClaveSecreta"];
@@ -40,7 +42,7 @@ if (!builder.Environment.IsDevelopment())
         System.Text.Encoding.UTF8.GetByteCount(otpSecret) < 32)
     {
         throw new InvalidOperationException(
-            "Producción requiere Otp:ClaveSecreta configurada con al menos 32 bytes.");
+            "ProducciÃ³n requiere Otp:ClaveSecreta configurada con al menos 32 bytes.");
     }
 }
 
@@ -112,7 +114,7 @@ builder.Services.AddScoped<IStagingService, StagingService>();
 builder.Services.AddScoped<ISesionCiudadanaService, SesionCiudadanaService>();
 builder.Services.AddScoped<SesionCiudadanaService>(); // concrete for CrearSesionConCodigoAsync
 
-// OTP sender: Telesign en producción, simulado en desarrollo
+// OTP sender: Telesign en producciÃ³n, simulado en desarrollo
 if (builder.Environment.IsDevelopment())
 {
     builder.Services.AddSingleton<IOtpSender, OtpSenderSimulado>();
@@ -126,14 +128,56 @@ else
 }
 builder.Services.AddScoped<ISolicitudInscripcionService, SolicitudInscripcionService>();
 builder.Services.AddScoped<ISolicitudRevalidacionService, SolicitudRevalidacionService>();
-builder.Services.AddScoped<IDocumentoService, DocumentoService>();
+if (builder.Environment.IsDevelopment())
+{
+    // Desarrollo: almacenamiento local.
+    builder.Services.AddScoped<IDocumentoService>(sp =>
+        new DocumentoService(
+            sp.GetRequiredService<AppDbContext>(),
+            sp.GetRequiredService<IConfiguration>()));
+}
+else
+{
+    // Producción: Azure Blob mediante identidad administrada.
+    var proveedorDocumentos =
+        builder.Configuration["Documentos:Proveedor"];
+
+    if (!string.Equals(
+        proveedorDocumentos,
+        "AzureBlob",
+        StringComparison.OrdinalIgnoreCase))
+    {
+        throw new InvalidOperationException(
+            "Producción requiere Documentos:Proveedor=AzureBlob.");
+    }
+
+    var cuentaUrl = builder.Configuration["Documentos:CuentaUrl"];
+
+    if (!Uri.TryCreate(cuentaUrl, UriKind.Absolute, out var blobUri) ||
+        blobUri.Scheme != Uri.UriSchemeHttps)
+    {
+        throw new InvalidOperationException(
+            "Documentos:CuentaUrl debe ser una URL HTTPS válida de Azure Blob.");
+    }
+
+    builder.Services.AddSingleton(_ =>
+        new BlobServiceClient(
+            blobUri,
+            new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned)));
+
+    builder.Services.AddScoped<IDocumentoService>(sp =>
+        new DocumentoService(
+            sp.GetRequiredService<AppDbContext>(),
+            sp.GetRequiredService<IConfiguration>(),
+            sp.GetRequiredService<BlobServiceClient>()));
+}
 builder.Services.AddScoped<
     Proyecto.Modules.InscripcionDigital.Interfaces.INotificacionCiudadanoService,
     Proyecto.Modules.InscripcionDigital.Services.NotificacionCiudadanoService>();
 
 var app = builder.Build();
 
-// Necesario para que HTTPS y cookies funcionen correctamente detrás del
+// Necesario para que HTTPS y cookies funcionen correctamente detrÃ¡s del
 // load balancer de Azure App Service (el SSL termina antes de llegar al contenedor).
 app.UseForwardedHeaders(new ForwardedHeadersOptions
 {
@@ -141,15 +185,6 @@ app.UseForwardedHeaders(new ForwardedHeadersOptions
 });
 
 await RoleSeeder.EnsureRolesAsync(app.Services);
-if (app.Environment.IsDevelopment())
-{
-    await DevelopmentDataSeeder.SeedAsync(app.Services);
-    if (app.Configuration.GetValue<bool>(
-            Proyecto.Modules.InscripcionDigital.Data.DemoSeeder.EnableDemoDataConfigurationKey))
-    {
-        await Proyecto.Modules.InscripcionDigital.Data.DemoSeeder.SeedAsync(app.Services);
-    }
-}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

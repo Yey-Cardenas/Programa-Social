@@ -368,3 +368,6 @@ pruebas/**/*cookie*
 pruebas/**/*Cookie*
 pruebas/**/*[Cc][Oo][Oo][Kk][Ii][Ee]*
 pruebas/**/*.local.json
+# Respaldos locales del proyecto (no subir a GitHub)
+*.bak_*
+*.backup_*

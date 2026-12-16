@@ -10,8 +10,16 @@ internal static class ImportacionCsvParser
         "dni",
         "nombres",
         "apellidos",
-        "direccion",
         "comite"
+    ];
+
+    private static readonly string[] ColumnasPermitidas =
+    [
+        "dni",
+        "nombres",
+        "apellidos",
+        "comite",
+        "direccion"
     ];
 
     public static IReadOnlyList<RegistroStaging> Parsear(byte[] contenido)
@@ -58,8 +66,10 @@ internal static class ImportacionCsvParser
 
             string Valor(string nombre)
             {
-                var columna = indices[nombre];
-                return columna < registro.Length ? registro[columna] : string.Empty;
+                return indices.TryGetValue(nombre, out var columna)
+                    && columna < registro.Length
+                    ? registro[columna]
+                    : string.Empty;
             }
 
             filas.Add(new RegistroStaging(
@@ -105,20 +115,23 @@ internal static class ImportacionCsvParser
             }
 
             var indices = new Dictionary<string, int>(StringComparer.Ordinal);
+            var encabezadosValidos = true;
+
             for (var index = 0; index < registros[0].Length; index++)
             {
                 var nombre = ImportacionTexto.NormalizarClave(registros[0][index]);
-                if (ColumnasRequeridas.Contains(nombre, StringComparer.Ordinal))
+
+                if (!ColumnasPermitidas.Contains(nombre, StringComparer.Ordinal)
+                    || !indices.TryAdd(nombre, index))
                 {
-                    if (!indices.TryAdd(nombre, index))
-                    {
-                        indices.Clear();
-                        break;
-                    }
+                    encabezadosValidos = false;
+                    break;
                 }
             }
 
-            if (registros[0].Length == ColumnasRequeridas.Length
+            if (encabezadosValidos
+                && registros[0].Length >= ColumnasRequeridas.Length
+                && registros[0].Length <= ColumnasPermitidas.Length
                 && ColumnasRequeridas.All(indices.ContainsKey))
             {
                 return (registros, indices);
@@ -132,7 +145,7 @@ internal static class ImportacionCsvParser
         }
 
         throw new ImportacionCsvException(
-            "Encabezados no reconocidos. Se requieren DNI, Nombres, Apellidos, Dirección y Comité.");
+            "Encabezados no reconocidos. Se requieren DNI, Nombres, Apellidos y Comité. Dirección es opcional.");
     }
 
     private static List<string[]> ParsearRegistros(string texto, char separador)

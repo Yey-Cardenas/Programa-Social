@@ -75,12 +75,34 @@
         }
     };
 
+    const desktopSidebarStorageKey = "programa-social-worker-sidebar-collapsed";
+
+    // Recuperar el estado guardado al entrar en cualquier módulo.
+    try {
+        if (window.localStorage.getItem(desktopSidebarStorageKey) === "true") {
+            shell.classList.add("is-sidebar-collapsed");
+        }
+    } catch (error) {
+        console.warn("No se pudo recuperar el estado de la barra lateral.", error);
+    }
+
     desktopToggle?.addEventListener("click", () => {
         if (mobileViewport.matches) {
             return;
         }
 
         shell.classList.toggle("is-sidebar-collapsed");
+
+        // Guardar el estado para conservarlo al navegar entre módulos.
+        try {
+            window.localStorage.setItem(
+                desktopSidebarStorageKey,
+                String(shell.classList.contains("is-sidebar-collapsed"))
+            );
+        } catch (error) {
+            console.warn("No se pudo guardar el estado de la barra lateral.", error);
+        }
+
         updateDesktopToggle();
     });
 
@@ -830,9 +852,10 @@
 })();
 
 (() => {
-    const hasTouchInput = navigator.maxTouchPoints > 0
-        || (typeof window.matchMedia === "function"
-            && window.matchMedia("(pointer: coarse)").matches);
+    const primaryTouchPointer = window.matchMedia("(pointer: coarse) and (hover: none)");
+    const hasTouchScreen = navigator.maxTouchPoints > 0
+        || ("ontouchstart" in window && primaryTouchPointer.matches);
+    const isTouchFirstDevice = () => hasTouchScreen && primaryTouchPointer.matches;
 
     const readPosition = (storageKey) => {
         let serialized;
@@ -866,14 +889,13 @@
     };
 
     const registerMovableBubble = (element, storageKey) => {
-        if (!element || !hasTouchInput || element.dataset.movableReady === "true") {
+        if (!element || element.dataset.movableReady === "true") {
             return;
         }
 
-        const initialRect = element.getBoundingClientRect();
         const state = {
-            left: initialRect.left,
-            top: initialRect.top,
+            left: 0,
+            top: 0,
             pointerId: null,
             captureTarget: null,
             startX: 0,
@@ -882,19 +904,15 @@
             originTop: 0,
             dragging: false,
             suppressPointerClick: false,
-            clickSuppressionTimer: null
+            clickSuppressionTimer: null,
+            enabled: false,
+            addedAriaDescription: false
         };
         element.dataset.movableReady = "true";
-        element.classList.add("is-movable");
 
         const focusTarget = element.matches("a, button, [tabindex]")
             ? element
             : element.querySelector("a, button, [tabindex]");
-        if (focusTarget && !focusTarget.hasAttribute("aria-description")) {
-            focusTarget.setAttribute(
-                "aria-description",
-                "Arrastre con un dedo para mover este control.");
-        }
 
         const savePosition = () => {
             try {
@@ -921,12 +939,7 @@
             }
         };
 
-        const savedPosition = readPosition(storageKey);
-        applyPosition(
-            savedPosition ? savedPosition.left : initialRect.left,
-            savedPosition ? savedPosition.top : initialRect.top);
-
-        element.addEventListener("pointerdown", (event) => {
+        const handlePointerDown = (event) => {
             if (state.pointerId === null) {
                 state.suppressPointerClick = false;
                 window.clearTimeout(state.clickSuppressionTimer);
@@ -949,9 +962,9 @@
             if (typeof state.captureTarget.setPointerCapture === "function") {
                 state.captureTarget.setPointerCapture(event.pointerId);
             }
-        });
+        };
 
-        element.addEventListener("pointermove", (event) => {
+        const handlePointerMove = (event) => {
             if (event.pointerId !== state.pointerId) {
                 return;
             }
@@ -966,7 +979,7 @@
                 event.preventDefault();
                 applyPosition(state.originLeft + deltaX, state.originTop + deltaY);
             }
-        }, { passive: false });
+        };
 
         const finishPointer = (event, canceled) => {
             if (event.pointerId !== state.pointerId) {
@@ -989,9 +1002,9 @@
             state.dragging = false;
         };
 
-        element.addEventListener("pointerup", (event) => finishPointer(event, false));
-        element.addEventListener("pointercancel", (event) => finishPointer(event, true));
-        element.addEventListener("click", (event) => {
+        const handlePointerUp = (event) => finishPointer(event, false);
+        const handlePointerCancel = (event) => finishPointer(event, true);
+        const handleClick = (event) => {
             if (!state.suppressPointerClick || event.detail === 0) {
                 return;
             }
@@ -999,7 +1012,7 @@
             window.clearTimeout(state.clickSuppressionTimer);
             event.preventDefault();
             event.stopPropagation();
-        }, true);
+        };
 
         const clampToViewport = () => {
             const previousLeft = state.left;
@@ -1009,8 +1022,92 @@
                 savePosition();
             }
         };
-        window.addEventListener("resize", clampToViewport, { passive: true });
-        window.addEventListener("orientationchange", clampToViewport, { passive: true });
+
+        const enableDragging = () => {
+            if (state.enabled) {
+                return;
+            }
+
+            const initialRect = element.getBoundingClientRect();
+            state.left = initialRect.left;
+            state.top = initialRect.top;
+            state.enabled = true;
+            element.classList.add("is-movable");
+
+            if (focusTarget && !focusTarget.hasAttribute("aria-description")) {
+                focusTarget.setAttribute(
+                    "aria-description",
+                    "Arrastre con un dedo para mover este control.");
+                state.addedAriaDescription = true;
+            }
+
+            const savedPosition = readPosition(storageKey);
+            applyPosition(
+                savedPosition ? savedPosition.left : initialRect.left,
+                savedPosition ? savedPosition.top : initialRect.top);
+
+            element.addEventListener("pointerdown", handlePointerDown);
+            element.addEventListener("pointermove", handlePointerMove, { passive: false });
+            element.addEventListener("pointerup", handlePointerUp);
+            element.addEventListener("pointercancel", handlePointerCancel);
+            element.addEventListener("click", handleClick, true);
+            window.addEventListener("resize", clampToViewport, { passive: true });
+            window.addEventListener("orientationchange", clampToViewport, { passive: true });
+        };
+
+        const disableDragging = () => {
+            if (!state.enabled) {
+                return;
+            }
+
+            if (state.pointerId !== null
+                && state.captureTarget
+                && typeof state.captureTarget.hasPointerCapture === "function"
+                && state.captureTarget.hasPointerCapture(state.pointerId)) {
+                state.captureTarget.releasePointerCapture(state.pointerId);
+            }
+
+            element.removeEventListener("pointerdown", handlePointerDown);
+            element.removeEventListener("pointermove", handlePointerMove);
+            element.removeEventListener("pointerup", handlePointerUp);
+            element.removeEventListener("pointercancel", handlePointerCancel);
+            element.removeEventListener("click", handleClick, true);
+            window.removeEventListener("resize", clampToViewport);
+            window.removeEventListener("orientationchange", clampToViewport);
+            window.clearTimeout(state.clickSuppressionTimer);
+            state.pointerId = null;
+            state.captureTarget = null;
+            state.dragging = false;
+            state.suppressPointerClick = false;
+            state.enabled = false;
+
+            element.classList.remove("is-movable", "is-dragging");
+            element.style.removeProperty("position");
+            element.style.removeProperty("left");
+            element.style.removeProperty("right");
+            element.style.removeProperty("top");
+            element.style.removeProperty("bottom");
+            delete element.dataset.labelSide;
+            if (state.addedAriaDescription) {
+                focusTarget?.removeAttribute("aria-description");
+                state.addedAriaDescription = false;
+            }
+        };
+
+        const updateDraggingMode = () => {
+            if (isTouchFirstDevice()) {
+                enableDragging();
+            } else {
+                disableDragging();
+            }
+        };
+
+        if (typeof primaryTouchPointer.addEventListener === "function") {
+            primaryTouchPointer.addEventListener("change", updateDraggingMode);
+        } else {
+            primaryTouchPointer.addListener(updateDraggingMode);
+        }
+        updateDraggingMode();
     };
 
     window.registerProgramSocialMovableBubble = registerMovableBubble;

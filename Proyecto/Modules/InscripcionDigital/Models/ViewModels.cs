@@ -14,16 +14,21 @@ public sealed class NuevaInscripcionViewModel
     [MaxLength(150)]
     public string Apellidos { get; set; } = string.Empty;
 
+    [Required(ErrorMessage = "Ingrese su fecha de nacimiento.")]
     [MaxLength(20)]
     public string? FechaNacimiento { get; set; }
 
+    [Required(ErrorMessage = "Ingrese su teléfono.")]
     [MaxLength(20)]
     public string? Telefono { get; set; }
 
+    [Required(ErrorMessage = "Ingrese su dirección.")]
     [MaxLength(500)]
     public string? Direccion { get; set; }
 
+    [Required(ErrorMessage = "Seleccione un comité.")]
     public int? ComiteId { get; set; }
+    [Required(ErrorMessage = "Seleccione un programa.")]
     public int? ProgramaId { get; set; }
 }
 
@@ -34,6 +39,7 @@ public sealed class RevalidacionDigitalViewModel
     public string ComiteNombre { get; set; } = string.Empty;
     public int BeneficiarioId { get; set; }
 
+    [Required(ErrorMessage = "Ingrese su teléfono.")]
     [MaxLength(20)]
     public string? Telefono { get; set; }
 

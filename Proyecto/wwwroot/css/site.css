@@ -1020,9 +1020,13 @@ select:disabled {
   line-height: 1;
   text-decoration: none;
   cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.beneficiary-fab.is-movable {
   touch-action: none;
   user-select: none;
-  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  -webkit-user-select: none;
 }
 
 .beneficiary-fab:hover,
@@ -3030,7 +3034,7 @@ input[type="radio"] {
 }
 
 /* =====================================================================
-   PORTAL DEL CIUDADANO â€” estilos
+   PORTAL DEL CIUDADANO Ã¢â‚¬â€ estilos
    ===================================================================== */
 
 .portal-layout {
@@ -3173,8 +3177,12 @@ input[type="radio"] {
   align-items: flex-end;
   gap: .5rem;
   cursor: pointer;
+}
+
+#chatbot-bubble.is-movable {
   touch-action: none;
   user-select: none;
+  -webkit-user-select: none;
 }
 
 #chatbot-bubble.is-dragging {
@@ -3255,7 +3263,7 @@ input[type="radio"] {
   display: none;
 }
 
-/* â”€â”€ Ventana del chatbot â”€â”€ */
+/* Ã¢â€â‚¬Ã¢â€â‚¬ Ventana del chatbot Ã¢â€â‚¬Ã¢â€â‚¬ */
 #chatbot-window {
   position: fixed;
   bottom: 5rem;
@@ -4500,4 +4508,294 @@ a.pc-service-card:focus-visible {
   .worker-dashboard-committees .committee-row {
     padding: 0.85rem;
   }
+}
+
+/* AJUSTE_CONTRASTE_PORTAL_CIUDADANO */
+.site-navigation--citizen .navbar-ciudadano .brand-title {
+    color: #FFFFFF;
+}
+
+.site-navigation--citizen .navbar-ciudadano .brand-subtitle {
+    color: #FFFFFF;
+    opacity: 1;
+}
+
+
+/* AJUSTE_FONDO_BLANCO_LOGO_ENCABEZADO */
+.site-navigation--citizen .portal-brand-crest {
+    background-color: #FFFFFF;
+    padding: 4px;
+    border-radius: 8px;
+    object-fit: contain;
+}
+
+
+/* AJUSTE_FONDO_BLANCO_LOGO_TRABAJADORES */
+.navbar-trabajadores .portal-brand-crest {
+    background-color: #FFFFFF;
+    padding: 4px;
+    border-radius: 8px;
+    object-fit: contain;
+}
+
+
+/* AJUSTE_UNIFORMIDAD_ENCABEZADOS */
+
+/* Mismo tamaÃ±o de escudo en los tres encabezados */
+.navbar-trabajadores .portal-brand-crest,
+.navbar-ciudadano .portal-brand-crest {
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+    padding: 4px;
+    box-sizing: border-box;
+    object-fit: contain;
+    background-color: #FFFFFF;
+    border-radius: 10px;
+}
+
+/* Misma tipografÃ­a y jerarquÃ­a visual */
+.navbar-trabajadores .brand-title,
+.navbar-ciudadano .brand-title {
+    font-size: var(--type-body);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.navbar-trabajadores .brand-subtitle,
+.navbar-ciudadano .brand-subtitle {
+    font-size: var(--type-caption);
+    font-weight: 400;
+    line-height: 1.25;
+}
+
+/* Misma altura y espaciado vertical que Inicio */
+.navbar-trabajadores,
+.navbar-ciudadano {
+    padding: 0.6rem 0;
+}
+
+/* Uniformidad en pantallas pequeÃ±as */
+@media (max-width: 767.98px) {
+    .navbar-trabajadores .portal-brand-crest,
+    .navbar-ciudadano .portal-brand-crest {
+        width: 40px;
+        height: 40px;
+        flex-basis: 40px;
+        border-radius: 8px;
+    }
+
+    .navbar-trabajadores .brand-title,
+    .navbar-ciudadano .brand-title {
+        font-size: var(--type-small);
+    }
+
+    .navbar-trabajadores .brand-subtitle,
+    .navbar-ciudadano .brand-subtitle {
+        font-size: var(--type-caption);
+    }
+}
+
+
+/* AJUSTE_ESTILO_NAVBAR_MODELO_INICIO */
+
+/* Navegación de portales: mismas dimensiones que Inicio */
+.navbar-trabajadores .nav-link-staff,
+.navbar-ciudadano .nav-link-citizen {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.85rem;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #FFFFFF;
+    font-size: var(--type-nav);
+    font-weight: 600;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+    text-decoration: none;
+    box-shadow: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* Elemento seleccionado */
+.navbar-trabajadores .nav-link-staff.active,
+.navbar-ciudadano .nav-link-citizen.active {
+    background: #FFFFFF;
+    color: #142B4A;
+    font-weight: 700;
+    text-shadow: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* Efecto hover */
+.navbar-trabajadores .nav-link-staff:hover:not(.active),
+.navbar-ciudadano .nav-link-citizen:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+/* Botón de inicio de sesión */
+.navbar-trabajadores .worker-header-actions > a.btn-action {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.85rem;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #FFFFFF;
+    font-size: var(--type-nav);
+    font-weight: 600;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+    text-decoration: none;
+    box-shadow: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.navbar-trabajadores .worker-header-actions > a.btn-action:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+}
+
+/* Botón de cierre de sesión */
+.navbar-trabajadores .worker-logout-form .btn-portal-link {
+    min-height: 40px;
+    padding: 0.45rem 0.85rem;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #FFFFFF;
+    font-size: var(--type-nav);
+    font-weight: 600;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+    box-shadow: none;
+}
+
+.navbar-trabajadores .worker-logout-form .btn-portal-link:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+}/* FRANJA_UNIFORME_ENCABEZADOS */
+.site-navigation {
+    border-bottom: 3px solid var(--color-primary);
+}
+
+.site-navigation .navbar-trabajadores {
+    border-bottom: 0;
+}
+
+
+/* CORRECCION_COLOR_FRANJA_DORADA */
+.site-navigation {
+    border-bottom: 3px solid #D8B45A !important;
+    box-shadow: 0 3px 10px rgba(20, 43, 74, 0.12);
+}
+
+
+
+/* CORRECCION_UNA_SOLA_FRANJA_PORTAL_INICIO */
+.site-navigation > .site-header {
+    border-bottom: 0 !important;
+}
+
+
+
+/* Ajuste del recuadro de acceso institucional */
+.worker-landing__notice {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    text-align: left;
+    overflow-wrap: break-word;
+}
+
+.worker-landing__notice-label {
+    display: block;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.worker-landing__notice p {
+    margin: 0.35rem 0 0;
+    text-align: justify;
+    text-justify: inter-word;
+    line-height: 1.5;
+    max-width: 100%;
+}
+
+
+/* AJUSTE RESPONSIVE ENCABEZADO TABLET */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+
+    .navbar-shell {
+        flex-wrap: wrap !important;
+        align-items: center;
+    }
+
+    .header-primary {
+        display: flex !important;
+        width: 100%;
+        min-width: 0;
+        flex-wrap: wrap !important;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .navbar-brand {
+        flex: 1 1 360px;
+        min-width: 0;
+        max-width: 100%;
+        margin-right: 0;
+    }
+
+    .brand-copy {
+        min-width: 0;
+    }
+
+    .brand-title,
+    .brand-subtitle {
+        overflow-wrap: anywhere;
+    }
+
+    .header-account-controls {
+        flex: 0 0 auto;
+        margin-left: auto !important;
+    }
+
+    .navbar-collapse {
+        display: flex !important;
+        flex: 1 1 100% !important;
+        flex-basis: 100% !important;
+        width: 100% !important;
+        min-width: 0;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+
+    .header-links {
+        display: flex;
+        width: 100%;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .header-sync-controls {
+        display: flex;
+        width: 100%;
+        min-width: 0;
+        flex-wrap: wrap !important;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 0.5rem;
+        margin-left: 0;
+        padding-top: 0.5rem;
+    }
+
+    .header-sync-controls > * {
+        max-width: 100%;
+    }
 }

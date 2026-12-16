@@ -1,0 +1,1 @@
+2026-12-13T21:18:51  Startup Request, url: /api/commandstream/ping?shell=powershell&_=1797192219255, method: GET, type: request, pid: 11964,2,7, ScmType: None
